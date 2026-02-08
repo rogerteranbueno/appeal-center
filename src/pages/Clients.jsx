@@ -1,0 +1,139 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Plus, Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import ClientsTable from '@/components/clients/ClientsTable';
+import ClientFormDialog from '@/components/clients/ClientFormDialog';
+
+export default function Clients() {
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState(null);
+  const [deleteClient, setDeleteClient] = useState(null);
+  const queryClient = useQueryClient();
+
+  const { data: clients = [], isLoading: loadingClients } = useQuery({
+    queryKey: ['clients'],
+    queryFn: () => base44.entities.Client.list('-created_date')
+  });
+
+  const { data: credits = [], isLoading: loadingCredits } = useQuery({
+    queryKey: ['credits'],
+    queryFn: () => base44.entities.Credit.list('-created_date')
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Client.create(data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] })
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Client.update(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] })
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Client.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] })
+  });
+
+  const handleSave = async (data) => {
+    if (editingClient) {
+      await updateMutation.mutateAsync({ id: editingClient.id, data });
+    } else {
+      await createMutation.mutateAsync(data);
+    }
+    setEditingClient(null);
+  };
+
+  const handleEdit = (client) => {
+    setEditingClient(client);
+    setFormOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (deleteClient) {
+      await deleteMutation.mutateAsync(deleteClient.id);
+      setDeleteClient(null);
+    }
+  };
+
+  const handleOpenForm = () => {
+    setEditingClient(null);
+    setFormOpen(true);
+  };
+
+  const isLoading = loadingClients || loadingCredits;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Clientes</h1>
+          <p className="text-slate-500 mt-1">Gestión de clientes y seguimiento</p>
+        </div>
+        <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
+          <Plus className="h-4 w-4 mr-2" />
+          Nuevo Cliente
+        </Button>
+      </div>
+
+      {/* Table */}
+      {isLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      ) : (
+        <ClientsTable
+          clients={clients}
+          credits={credits}
+          onEdit={handleEdit}
+          onDelete={setDeleteClient}
+        />
+      )}
+
+      {/* Form Dialog */}
+      <ClientFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        client={editingClient}
+        onSave={handleSave}
+      />
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteClient} onOpenChange={() => setDeleteClient(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar cliente?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará permanentemente a "{deleteClient?.full_name}" y todos sus registros asociados.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

@@ -1,0 +1,521 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { 
+  ArrowLeft, 
+  User, 
+  Phone, 
+  Calendar, 
+  Building2,
+  DollarSign,
+  FileText,
+  Key,
+  CreditCard,
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+  EyeOff,
+  Loader2
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { formatCurrency, formatDate, calculateOpportunityStatus } from '@/components/utils/creditUtils';
+import AccessFormDialog from '@/components/clients/AccessFormDialog';
+import CreditFormDialog from '@/components/clients/CreditFormDialog';
+
+export default function ClientDetail() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const clientId = urlParams.get('id');
+  const queryClient = useQueryClient();
+
+  const [accessFormOpen, setAccessFormOpen] = useState(false);
+  const [creditFormOpen, setCreditFormOpen] = useState(false);
+  const [editingAccess, setEditingAccess] = useState(null);
+  const [editingCredit, setEditingCredit] = useState(null);
+  const [deleteItem, setDeleteItem] = useState(null);
+  const [showPasswords, setShowPasswords] = useState({});
+
+  const { data: client, isLoading: loadingClient } = useQuery({
+    queryKey: ['client', clientId],
+    queryFn: async () => {
+      const clients = await base44.entities.Client.filter({ id: clientId });
+      return clients[0];
+    },
+    enabled: !!clientId
+  });
+
+  const { data: accesses = [], isLoading: loadingAccesses } = useQuery({
+    queryKey: ['accesses', clientId],
+    queryFn: () => base44.entities.ClientAccess.filter({ client_id: clientId }, '-updated_date'),
+    enabled: !!clientId
+  });
+
+  const { data: credits = [], isLoading: loadingCredits } = useQuery({
+    queryKey: ['credits', clientId],
+    queryFn: () => base44.entities.Credit.filter({ client_id: clientId }, 'created_date'),
+    enabled: !!clientId
+  });
+
+  const { data: advisors = [] } = useQuery({
+    queryKey: ['advisors'],
+    queryFn: () => base44.entities.Advisor.list()
+  });
+
+  // Mutations
+  const createAccessMutation = useMutation({
+    mutationFn: (data) => base44.entities.ClientAccess.create(data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accesses', clientId] })
+  });
+
+  const updateAccessMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.ClientAccess.update(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accesses', clientId] })
+  });
+
+  const deleteAccessMutation = useMutation({
+    mutationFn: (id) => base44.entities.ClientAccess.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['accesses', clientId] })
+  });
+
+  const createCreditMutation = useMutation({
+    mutationFn: (data) => base44.entities.Credit.create(data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits', clientId] })
+  });
+
+  const updateCreditMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Credit.update(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits', clientId] })
+  });
+
+  const deleteCreditMutation = useMutation({
+    mutationFn: (id) => base44.entities.Credit.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits', clientId] })
+  });
+
+  const handleSaveAccess = async (data) => {
+    if (editingAccess) {
+      await updateAccessMutation.mutateAsync({ id: editingAccess.id, data });
+    } else {
+      await createAccessMutation.mutateAsync(data);
+    }
+    setEditingAccess(null);
+  };
+
+  const handleSaveCredit = async (data) => {
+    if (editingCredit) {
+      await updateCreditMutation.mutateAsync({ id: editingCredit.id, data });
+    } else {
+      await createCreditMutation.mutateAsync(data);
+    }
+    setEditingCredit(null);
+  };
+
+  const handleDelete = async () => {
+    if (deleteItem?.type === 'access') {
+      await deleteAccessMutation.mutateAsync(deleteItem.id);
+    } else if (deleteItem?.type === 'credit') {
+      await deleteCreditMutation.mutateAsync(deleteItem.id);
+    }
+    setDeleteItem(null);
+  };
+
+  const classificationColors = {
+    VIP: 'bg-amber-100 text-amber-800',
+    Regular: 'bg-slate-100 text-slate-700',
+    Blacklist: 'bg-red-100 text-red-800'
+  };
+
+  const statusColors = {
+    'En Proceso': 'bg-blue-100 text-blue-800',
+    'Autorizado': 'bg-emerald-100 text-emerald-800',
+    'Cancelado': 'bg-red-100 text-red-800'
+  };
+
+  const commissionColors = {
+    'Pendiente': 'bg-amber-100 text-amber-800',
+    'Pagada': 'bg-emerald-100 text-emerald-800'
+  };
+
+  if (loadingClient) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (!client) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-slate-500">Cliente no encontrado</p>
+        <Link to={createPageUrl('Clients')}>
+          <Button variant="link" className="mt-2">Volver a clientes</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Link to={createPageUrl('Clients')}>
+          <Button variant="ghost" size="icon">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{client.full_name}</h1>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge className={classificationColors[client.classification]}>
+              {client.classification || 'Regular'}
+            </Badge>
+          </div>
+        </div>
+      </div>
+
+      {/* Client Info Card */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <User className="h-5 w-5 text-emerald-600" />
+            Información del Cliente
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="flex items-start gap-3">
+              <Phone className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">Teléfono</p>
+                <p className="font-medium">{client.phone || '-'}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Calendar className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">Fecha de nacimiento</p>
+                <p className="font-medium">{formatDate(client.birth_date)}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Building2 className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">Banco</p>
+                <p className="font-medium">{client.bank || '-'}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <DollarSign className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">Ingreso ({client.income_frequency || 'Quincenal'})</p>
+                <p className="font-medium">{formatCurrency(client.income)}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <FileText className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">RFC</p>
+                <p className="font-medium font-mono">{client.rfc || '-'}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <FileText className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">CURP</p>
+                <p className="font-medium font-mono">{client.curp || '-'}</p>
+              </div>
+            </div>
+          </div>
+          {client.notes && (
+            <div className="mt-6 pt-6 border-t">
+              <p className="text-sm text-slate-500 mb-2">Notas</p>
+              <p className="text-slate-700">{client.notes}</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Tabs */}
+      <Tabs defaultValue="credits" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="credits" className="gap-2">
+            <CreditCard className="h-4 w-4" />
+            Créditos ({credits.length})
+          </TabsTrigger>
+          <TabsTrigger value="accesses" className="gap-2">
+            <Key className="h-4 w-4" />
+            Accesos ({accesses.length})
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Credits Tab */}
+        <TabsContent value="credits">
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg">Historial de Créditos</CardTitle>
+              <Button 
+                onClick={() => { setEditingCredit(null); setCreditFormOpen(true); }}
+                className="bg-emerald-600 hover:bg-emerald-700"
+                size="sm"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Nuevo Crédito
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {loadingCredits ? (
+                <div className="space-y-4">
+                  {[1,2].map(i => <Skeleton key={i} className="h-32 w-full" />)}
+                </div>
+              ) : credits.length === 0 ? (
+                <p className="text-slate-500 text-center py-8">No hay créditos registrados</p>
+              ) : (
+                <div className="space-y-4">
+                  {credits.map((credit, index) => {
+                    const opportunity = credit.status === 'Autorizado' ? calculateOpportunityStatus(credit) : null;
+                    const advisor = advisors.find(a => a.id === credit.advisor_id);
+                    
+                    return (
+                      <div key={credit.id} className="p-4 border rounded-lg hover:bg-slate-50">
+                        <div className="flex items-start justify-between mb-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm text-slate-500">#{index + 1}</span>
+                              <h4 className="font-semibold">{credit.product}</h4>
+                            </div>
+                            <p className="text-2xl font-bold text-emerald-700 mt-1">
+                              {formatCurrency(credit.amount)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              onClick={() => { setEditingCredit(credit); setCreditFormOpen(true); }}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              onClick={() => setDeleteItem({ type: 'credit', id: credit.id, name: credit.product })}
+                            >
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          <Badge className={statusColors[credit.status]}>{credit.status}</Badge>
+                          <Badge className={commissionColors[credit.commission_status]}>
+                            Comisión: {credit.commission_status}
+                          </Badge>
+                          {opportunity && (
+                            <Badge className={opportunity.color}>{opportunity.status}</Badge>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                          <div>
+                            <p className="text-slate-500">Plazo</p>
+                            <p className="font-medium">{credit.term_months ? `${credit.term_months} meses` : '-'}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Institución</p>
+                            <p className="font-medium">{credit.financial_institution || '-'}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Modalidad</p>
+                            <p className="font-medium">{credit.modality || '-'}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Asesor</p>
+                            <p className="font-medium">{advisor?.name || '-'}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Inicio</p>
+                            <p className="font-medium">{formatDate(credit.start_date)}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Término</p>
+                            <p className="font-medium">{formatDate(credit.end_date)}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">CAT</p>
+                            <p className="font-medium">{credit.cat ? `${credit.cat}%` : '-'}</p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Descuento</p>
+                            <p className="font-medium">{credit.discount ? `${credit.discount}%` : '-'}</p>
+                          </div>
+                        </div>
+
+                        {credit.comments && (
+                          <div className="mt-3 pt-3 border-t">
+                            <p className="text-sm text-slate-500">{credit.comments}</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Accesses Tab */}
+        <TabsContent value="accesses">
+          <Card className="border-0 shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg">Registros de Acceso</CardTitle>
+              <Button 
+                onClick={() => { setEditingAccess(null); setAccessFormOpen(true); }}
+                className="bg-emerald-600 hover:bg-emerald-700"
+                size="sm"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Nuevo Acceso
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {loadingAccesses ? (
+                <div className="space-y-4">
+                  {[1,2].map(i => <Skeleton key={i} className="h-24 w-full" />)}
+                </div>
+              ) : accesses.length === 0 ? (
+                <p className="text-slate-500 text-center py-8">No hay accesos registrados</p>
+              ) : (
+                <div className="space-y-4">
+                  {accesses.map((access) => (
+                    <div key={access.id} className="p-4 border rounded-lg hover:bg-slate-50">
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h4 className="font-semibold">{access.platform || 'Sin plataforma'}</h4>
+                          <p className="text-sm text-slate-500">
+                            Actualizado: {formatDate(access.updated_date)}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => { setEditingAccess(access); setAccessFormOpen(true); }}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => setDeleteItem({ type: 'access', id: access.id, name: access.platform })}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <p className="text-slate-500">NSS / No. Empleado</p>
+                          <p className="font-medium font-mono">{access.nss_employee_id || '-'}</p>
+                        </div>
+                        <div>
+                          <p className="text-slate-500">Email</p>
+                          <p className="font-medium">{access.email || '-'}</p>
+                        </div>
+                        <div>
+                          <p className="text-slate-500">Contraseña</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium font-mono">
+                              {showPasswords[access.id] ? access.password : '••••••••'}
+                            </p>
+                            <Button 
+                              variant="ghost" 
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => setShowPasswords({
+                                ...showPasswords,
+                                [access.id]: !showPasswords[access.id]
+                              })}
+                            >
+                              {showPasswords[access.id] 
+                                ? <EyeOff className="h-3 w-3" />
+                                : <Eye className="h-3 w-3" />
+                              }
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {access.comments && (
+                        <div className="mt-3 pt-3 border-t">
+                          <p className="text-sm text-slate-500">{access.comments}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Dialogs */}
+      <AccessFormDialog
+        open={accessFormOpen}
+        onOpenChange={setAccessFormOpen}
+        access={editingAccess}
+        clientId={clientId}
+        onSave={handleSaveAccess}
+      />
+
+      <CreditFormDialog
+        open={creditFormOpen}
+        onOpenChange={setCreditFormOpen}
+        credit={editingCredit}
+        clientId={clientId}
+        advisors={advisors}
+        onSave={handleSaveCredit}
+      />
+
+      <AlertDialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar registro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará permanentemente "{deleteItem?.name}".
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

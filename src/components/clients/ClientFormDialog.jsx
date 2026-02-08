@@ -1,0 +1,216 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
+
+const INITIAL_STATE = {
+  full_name: '',
+  birth_date: '',
+  phone: '',
+  rfc: '',
+  curp: '',
+  bank: '',
+  income: '',
+  income_frequency: 'Quincenal',
+  classification: 'Regular',
+  notes: ''
+};
+
+export default function ClientFormDialog({ open, onOpenChange, client, onSave }) {
+  const [formData, setFormData] = useState(INITIAL_STATE);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (client) {
+      setFormData({
+        full_name: client.full_name || '',
+        birth_date: client.birth_date || '',
+        phone: client.phone || '',
+        rfc: client.rfc || '',
+        curp: client.curp || '',
+        bank: client.bank || '',
+        income: client.income || '',
+        income_frequency: client.income_frequency || 'Quincenal',
+        classification: client.classification || 'Regular',
+        notes: client.notes || ''
+      });
+    } else {
+      setFormData(INITIAL_STATE);
+    }
+  }, [client, open]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    
+    const dataToSave = {
+      ...formData,
+      income: formData.income ? parseFloat(formData.income) : null
+    };
+    
+    await onSave(dataToSave);
+    setSaving(false);
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{client ? 'Editar Cliente' : 'Nuevo Cliente'}</DialogTitle>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-6 py-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <Label htmlFor="full_name">Nombre completo *</Label>
+              <Input
+                id="full_name"
+                value={formData.full_name}
+                onChange={(e) => setFormData({...formData, full_name: e.target.value})}
+                required
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="phone">Teléfono *</Label>
+              <Input
+                id="phone"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                required
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="birth_date">Fecha de nacimiento</Label>
+              <Input
+                id="birth_date"
+                type="date"
+                value={formData.birth_date}
+                onChange={(e) => setFormData({...formData, birth_date: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="rfc">RFC</Label>
+              <Input
+                id="rfc"
+                value={formData.rfc}
+                onChange={(e) => setFormData({...formData, rfc: e.target.value.toUpperCase()})}
+                maxLength={13}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="curp">CURP</Label>
+              <Input
+                id="curp"
+                value={formData.curp}
+                onChange={(e) => setFormData({...formData, curp: e.target.value.toUpperCase()})}
+                maxLength={18}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="bank">Banco</Label>
+              <Input
+                id="bank"
+                value={formData.bank}
+                onChange={(e) => setFormData({...formData, bank: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="income">Ingreso (MXN)</Label>
+              <Input
+                id="income"
+                type="number"
+                value={formData.income}
+                onChange={(e) => setFormData({...formData, income: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="income_frequency">Frecuencia de ingreso</Label>
+              <Select
+                value={formData.income_frequency}
+                onValueChange={(value) => setFormData({...formData, income_frequency: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Semanal">Semanal</SelectItem>
+                  <SelectItem value="Catorcenal">Catorcenal</SelectItem>
+                  <SelectItem value="Quincenal">Quincenal</SelectItem>
+                  <SelectItem value="Mensual">Mensual</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="classification">Clasificación</Label>
+              <Select
+                value={formData.classification}
+                onValueChange={(value) => setFormData({...formData, classification: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="VIP">VIP</SelectItem>
+                  <SelectItem value="Regular">Regular</SelectItem>
+                  <SelectItem value="Blacklist">Blacklist</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="md:col-span-2">
+              <Label htmlFor="notes">Notas</Label>
+              <Textarea
+                id="notes"
+                value={formData.notes}
+                onChange={(e) => setFormData({...formData, notes: e.target.value})}
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-700">
+              {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {client ? 'Guardar cambios' : 'Crear cliente'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
