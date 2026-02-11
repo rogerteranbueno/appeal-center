@@ -55,6 +55,7 @@ import Comisiones from './pages/Comisiones';
 import Dashboard from './pages/Dashboard';
 import MesaControl from './pages/MesaControl';
 import Opportunities from './pages/Opportunities';
+import SabanaPagos from './pages/SabanaPagos';
 import __Layout from './Layout.jsx';
 
 
@@ -67,6 +68,7 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "MesaControl": MesaControl,
     "Opportunities": Opportunities,
+    "SabanaPagos": SabanaPagos,
 }
 
 export const pagesConfig = {

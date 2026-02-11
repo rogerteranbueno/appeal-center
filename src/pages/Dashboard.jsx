@@ -1,28 +1,47 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { 
   Users, 
   CreditCard, 
-  AlertCircle, 
   Cake,
   Search,
   ArrowRight,
   TrendingUp,
-  Clock
+  Clock,
+  ClipboardList,
+  DollarSign,
+  Trophy,
+  TrendingDown
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { calculateOpportunityStatus, formatCurrency, getBirthdaysThisMonth } from '@/components/utils/creditUtils';
+
+const MONTHS = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
 
 export default function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth().toString());
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -34,13 +53,78 @@ export default function Dashboard() {
     queryFn: () => base44.entities.Credit.list('-created_date')
   });
 
+  const { data: advisors = [] } = useQuery({
+    queryKey: ['advisors'],
+    queryFn: () => base44.entities.Advisor.list()
+  });
+
   // Calculate stats
   const activeCredits = credits.filter(c => c.status === 'Autorizado');
-  const prontoLiquidar = activeCredits.filter(c => {
-    const opp = calculateOpportunityStatus(c);
-    return opp?.status === 'Pronto a liquidar';
-  });
+  const creditsInProcess = credits.filter(c => c.status === 'En Proceso');
   const birthdaysThisMonth = getBirthdaysThisMonth(clients);
+
+  // Sales data
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+
+  const salesThisMonth = useMemo(() => {
+    return credits.filter(c => {
+      if (c.status !== 'Autorizado' || !c.created_date) return false;
+      const date = new Date(c.created_date);
+      return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+    });
+  }, [credits, currentMonth, currentYear]);
+
+  const salesLastMonth = useMemo(() => {
+    const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+    const year = currentMonth === 0 ? currentYear - 1 : currentYear;
+    return credits.filter(c => {
+      if (c.status !== 'Autorizado' || !c.created_date) return false;
+      const date = new Date(c.created_date);
+      return date.getMonth() === lastMonth && date.getFullYear() === year;
+    });
+  }, [credits, currentMonth, currentYear]);
+
+  const totalSalesThisMonth = salesThisMonth.reduce((sum, c) => sum + (c.amount || 0), 0);
+  const totalSalesLastMonth = salesLastMonth.reduce((sum, c) => sum + (c.amount || 0), 0);
+  const salesChange = totalSalesLastMonth > 0 
+    ? ((totalSalesThisMonth - totalSalesLastMonth) / totalSalesLastMonth * 100).toFixed(0)
+    : 0;
+
+  // Monthly chart data
+  const chartData = useMemo(() => {
+    const monthLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    return monthLabels.map((label, index) => {
+      const monthCredits = credits.filter(c => {
+        if (c.status !== 'Autorizado' || !c.created_date) return false;
+        const date = new Date(c.created_date);
+        return date.getMonth() === index && date.getFullYear() === currentYear;
+      });
+      const total = monthCredits.reduce((sum, c) => sum + (c.amount || 0), 0);
+      return { name: label, ventas: total / 1000 };
+    });
+  }, [credits, currentYear]);
+
+  // Top advisors
+  const topAdvisors = useMemo(() => {
+    const month = parseInt(selectedMonth);
+    const year = parseInt(selectedYear);
+    
+    const advisorSales = advisors.map(advisor => {
+      const advisorCredits = credits.filter(c => {
+        if (c.advisor_id !== advisor.id || c.status !== 'Autorizado' || !c.created_date) return false;
+        const date = new Date(c.created_date);
+        return date.getMonth() === month && date.getFullYear() === year;
+      });
+      const total = advisorCredits.reduce((sum, c) => sum + (c.amount || 0), 0);
+      return { ...advisor, sales: total, count: advisorCredits.length };
+    });
+
+    return advisorSales
+      .filter(a => a.sales > 0)
+      .sort((a, b) => b.sales - a.sales)
+      .slice(0, 10);
+  }, [advisors, credits, selectedMonth, selectedYear]);
 
   // Search functionality
   useEffect(() => {
@@ -58,36 +142,13 @@ export default function Dashboard() {
     }
   }, [searchQuery, clients]);
 
-  const StatCard = ({ title, value, icon: Icon, color, link, subtitle }) => (
-    <Link to={link}>
-      <Card className="hover:shadow-lg transition-all duration-300 cursor-pointer border-0 shadow-sm">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">{title}</p>
-              {value !== undefined ? (
-                <p className="text-3xl font-bold text-slate-900 mt-1">{value}</p>
-              ) : (
-                <Skeleton className="h-9 w-16 mt-1" />
-              )}
-              {subtitle && (
-                <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
-              )}
-            </div>
-            <div className={`p-3 rounded-xl ${color}`}>
-              <Icon className="h-6 w-6 text-white" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  );
+  const isLoading = loadingClients || loadingCredits;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Panel</h1>
         <p className="text-slate-500 mt-1">Resumen operativo del día</p>
       </div>
 
@@ -104,7 +165,6 @@ export default function Dashboard() {
             />
           </div>
           
-          {/* Search Results */}
           {searchResults.length > 0 && (
             <div className="mt-3 border-t pt-3">
               <p className="text-xs text-slate-500 mb-2">Resultados de búsqueda</p>
@@ -128,44 +188,254 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Clientes"
-          value={loadingClients ? undefined : clients.length}
-          icon={Users}
-          color="bg-emerald-600"
-          link={createPageUrl('Clients')}
-          subtitle="Registrados en el sistema"
-        />
-        <StatCard
-          title="Créditos Activos"
-          value={loadingCredits ? undefined : activeCredits.length}
-          icon={CreditCard}
-          color="bg-blue-600"
-          link={createPageUrl('Clients')}
-          subtitle="Estado: Autorizado"
-        />
-        <StatCard
-          title="+24 Meses Pagando"
-          value={loadingCredits ? undefined : activeCredits.filter(c => {
-            const opp = calculateOpportunityStatus(c);
-            return opp?.status === '+24 meses pagando';
-          }).length}
-          icon={TrendingUp}
-          color="bg-amber-500"
-          link={createPageUrl('Opportunities')}
-          subtitle="Oportunidades de renovación"
-        />
-        <StatCard
-          title="Cumpleaños del Mes"
-          value={loadingClients ? undefined : birthdaysThisMonth.length}
-          icon={Cake}
-          color="bg-pink-500"
-          link={createPageUrl('Birthdays')}
-          subtitle="Este mes"
-        />
+      {/* Tabs for Clients and Mesa de Control */}
+      <Tabs defaultValue="clients" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="clients" className="gap-2">
+            <Users className="h-4 w-4" />
+            Clientes
+          </TabsTrigger>
+          <TabsTrigger value="mesa" className="gap-2">
+            <ClipboardList className="h-4 w-4" />
+            Mesa de Control
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="clients">
+          {/* Client Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-slate-500 uppercase">Total</p>
+                <p className="text-3xl font-bold text-slate-900">{clients.length}</p>
+                <p className="text-xs text-slate-500 mt-1">Total de clientes activos</p>
+              </CardContent>
+            </Card>
+            <Link to={createPageUrl('Opportunities')}>
+              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                <CardContent className="p-4">
+                  <p className="text-xs text-red-500 uppercase">Prospectos</p>
+                  <p className="text-3xl font-bold text-red-500">
+                    {activeCredits.filter(c => {
+                      const opp = calculateOpportunityStatus(c);
+                      return opp?.status === '+24 meses pagando';
+                    }).length}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">+24 meses pagando</p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to={createPageUrl('Opportunities')}>
+              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                <CardContent className="p-4">
+                  <p className="text-xs text-blue-500 uppercase">Interesados</p>
+                  <p className="text-3xl font-bold text-blue-500">
+                    {activeCredits.filter(c => {
+                      const opp = calculateOpportunityStatus(c);
+                      return opp?.status === '+6 meses pagando';
+                    }).length}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">+6 meses pagando</p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link to={createPageUrl('Opportunities')}>
+              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                <CardContent className="p-4">
+                  <p className="text-xs text-amber-500 uppercase">Pronto a liquidar</p>
+                  <p className="text-3xl font-bold text-amber-500">
+                    {activeCredits.filter(c => {
+                      const opp = calculateOpportunityStatus(c);
+                      return opp?.status === 'Pronto a liquidar';
+                    }).length}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">≤12 meses restantes</p>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="mesa">
+          {/* Mesa de Control Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-slate-500 uppercase">Total</p>
+                <p className="text-3xl font-bold text-emerald-600">{creditsInProcess.length}</p>
+                <p className="text-xs text-slate-500 mt-1">Total de solicitudes del mes</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-blue-500 uppercase">Abiertas</p>
+                <p className="text-3xl font-bold text-blue-500">
+                  {creditsInProcess.length}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">En proceso</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-emerald-500 uppercase">Cerradas</p>
+                <p className="text-3xl font-bold text-emerald-500">
+                  {salesThisMonth.length}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">Completadas</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm">
+              <CardContent className="p-4">
+                <p className="text-xs text-red-500 uppercase">Canceladas</p>
+                <p className="text-3xl font-bold text-red-500">
+                  {credits.filter(c => c.status === 'Cancelado').length}
+                </p>
+                <p className="text-xs text-slate-500 mt-1">No procesadas</p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Sales Chart */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-base">Análisis de Ventas Mensual</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : (
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="name" fontSize={12} />
+                <YAxis fontSize={12} tickFormatter={(v) => `$${v}K`} />
+                <Tooltip formatter={(v) => [`$${v.toFixed(0)}K`, 'Ventas']} />
+                <Line 
+                  type="monotone" 
+                  dataKey="ventas" 
+                  stroke="#10b981" 
+                  strokeWidth={2}
+                  dot={{ fill: '#10b981', r: 4 }}
+                  name="Este Año"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Sales Stats Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="border-0 shadow-sm">
+          <CardContent className="p-6">
+            <p className="text-xs text-slate-500 uppercase">Ventas Este Mes</p>
+            <p className="text-3xl font-bold text-emerald-600 mt-2">
+              {formatCurrency(totalSalesThisMonth)}
+            </p>
+            <p className="text-sm text-slate-500">{salesThisMonth.length} transacciones</p>
+            {totalSalesLastMonth > 0 && (
+              <div className={`flex items-center gap-1 mt-2 text-sm ${parseInt(salesChange) >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                {parseInt(salesChange) >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+                {salesChange}%
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm">
+          <CardContent className="p-6">
+            <p className="text-xs text-slate-500 uppercase">Ventas Mes Anterior</p>
+            <p className="text-3xl font-bold text-blue-600 mt-2">
+              {formatCurrency(totalSalesLastMonth)}
+            </p>
+            <p className="text-sm text-slate-500">{salesLastMonth.length} transacciones</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm">
+          <CardContent className="p-6">
+            <p className="text-xs text-slate-500 uppercase">Promedio del Año</p>
+            <p className="text-3xl font-bold text-purple-600 mt-2">
+              {formatCurrency(
+                credits.filter(c => {
+                  if (c.status !== 'Autorizado' || !c.created_date) return false;
+                  return new Date(c.created_date).getFullYear() === currentYear;
+                }).reduce((sum, c) => sum + (c.amount || 0), 0) / 12
+              )}
+            </p>
+            <p className="text-sm text-slate-500">
+              {credits.filter(c => {
+                if (c.status !== 'Autorizado' || !c.created_date) return false;
+                return new Date(c.created_date).getFullYear() === currentYear;
+              }).length} transacciones
+            </p>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Top Advisors */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-amber-500" />
+            Top 10 Asesores del Mes
+          </CardTitle>
+          <div className="flex gap-2">
+            <Select value={selectedMonth} onValueChange={setSelectedMonth}>
+              <SelectTrigger className="w-[130px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MONTHS.map((month, i) => (
+                  <SelectItem key={i} value={i.toString()}>{month}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-[100px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[2024, 2025, 2026].map(year => (
+                  <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {topAdvisors.length === 0 ? (
+            <p className="text-slate-500 text-center py-8">No hay datos para mostrar</p>
+          ) : (
+            <div className="space-y-3">
+              {topAdvisors.map((advisor, index) => (
+                <div 
+                  key={advisor.id}
+                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                      index === 0 ? 'bg-amber-400 text-white' :
+                      index === 1 ? 'bg-slate-300 text-slate-700' :
+                      index === 2 ? 'bg-amber-700 text-white' :
+                      'bg-slate-200 text-slate-600'
+                    }`}>
+                      {index + 1}
+                    </span>
+                    <span className="font-medium">{advisor.name}</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-emerald-600">{formatCurrency(advisor.sales)}</p>
+                    <p className="text-xs text-slate-500">{advisor.count} trans.</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Quick Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -183,7 +453,7 @@ export default function Dashboard() {
             </Link>
           </CardHeader>
           <CardContent>
-            {loadingCredits ? (
+            {isLoading ? (
               <div className="space-y-3">
                 {[1,2,3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
               </div>

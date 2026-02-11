@@ -11,7 +11,8 @@ import {
   LogOut,
   ChevronRight,
   ClipboardList,
-  DollarSign
+  DollarSign,
+  Calendar
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -35,6 +36,7 @@ export default function Layout({ children, currentPageName }) {
   const navigation = [
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
     { name: 'Clientes', page: 'Clients', icon: Users },
+    { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar },
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
     { name: 'Asesores', page: 'Advisors', icon: UserCog },
