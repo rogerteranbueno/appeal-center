@@ -18,7 +18,9 @@ import {
   Trash2,
   Eye,
   EyeOff,
-  Loader2
+  Loader2,
+  MessageSquare,
+  Briefcase
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -38,6 +40,7 @@ import {
 import { formatCurrency, formatDate, calculateOpportunityStatus } from '@/components/utils/creditUtils';
 import AccessFormDialog from '@/components/clients/AccessFormDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
+import CommentsDialog from '@/components/clients/CommentsDialog';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -50,6 +53,8 @@ export default function ClientDetail() {
   const [editingCredit, setEditingCredit] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [showPasswords, setShowPasswords] = useState({});
+  const [commentsDialogOpen, setCommentsDialogOpen] = useState(false);
+  const [selectedCreditForComments, setSelectedCreditForComments] = useState(null);
 
   const { data: client, isLoading: loadingClient } = useQuery({
     queryKey: ['client', clientId],
@@ -243,6 +248,13 @@ export default function ClientDetail() {
                 <p className="font-medium font-mono">{client.curp || '-'}</p>
               </div>
             </div>
+            <div className="flex items-start gap-3">
+              <Briefcase className="h-5 w-5 text-slate-400 mt-0.5" />
+              <div>
+                <p className="text-sm text-slate-500">Convenio</p>
+                <p className="font-medium">{client.convenio || '-'}</p>
+              </div>
+            </div>
           </div>
           {client.notes && (
             <div className="mt-6 pt-6 border-t">
@@ -299,13 +311,24 @@ export default function ClientDetail() {
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="text-sm text-slate-500">#{index + 1}</span>
-                              <h4 className="font-semibold">{credit.product}</h4>
+                              <h4 className="font-semibold">{credit.product_type || 'Crédito'}</h4>
                             </div>
                             <p className="text-2xl font-bold text-emerald-700 mt-1">
                               {formatCurrency(credit.amount)}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => { 
+                                setSelectedCreditForComments(credit.id); 
+                                setCommentsDialogOpen(true); 
+                              }}
+                            >
+                              <MessageSquare className="h-4 w-4 mr-1" />
+                              Bitácora
+                            </Button>
                             <Button 
                               variant="ghost" 
                               size="icon"
@@ -316,7 +339,7 @@ export default function ClientDetail() {
                             <Button 
                               variant="ghost" 
                               size="icon"
-                              onClick={() => setDeleteItem({ type: 'credit', id: credit.id, name: credit.product })}
+                              onClick={() => setDeleteItem({ type: 'credit', id: credit.id, name: credit.product_type })}
                             >
                               <Trash2 className="h-4 w-4 text-red-500" />
                             </Button>
@@ -325,9 +348,6 @@ export default function ClientDetail() {
                         
                         <div className="flex flex-wrap gap-2 mb-3">
                           <Badge className={statusColors[credit.status]}>{credit.status}</Badge>
-                          <Badge className={commissionColors[credit.commission_status]}>
-                            Comisión: {credit.commission_status}
-                          </Badge>
                           {opportunity && (
                             <Badge className={opportunity.color}>{opportunity.status}</Badge>
                           )}
@@ -339,8 +359,8 @@ export default function ClientDetail() {
                             <p className="font-medium">{credit.term_months ? `${credit.term_months} meses` : '-'}</p>
                           </div>
                           <div>
-                            <p className="text-slate-500">Institución</p>
-                            <p className="font-medium">{credit.financial_institution || '-'}</p>
+                            <p className="text-slate-500">Financiera</p>
+                            <p className="font-medium">{credit.financiera || '-'}</p>
                           </div>
                           <div>
                             <p className="text-slate-500">Modalidad</p>
@@ -367,12 +387,6 @@ export default function ClientDetail() {
                             <p className="font-medium">{credit.discount ? `${credit.discount}%` : '-'}</p>
                           </div>
                         </div>
-
-                        {credit.comments && (
-                          <div className="mt-3 pt-3 border-t">
-                            <p className="text-sm text-slate-500">{credit.comments}</p>
-                          </div>
-                        )}
                       </div>
                     );
                   })}
@@ -495,6 +509,12 @@ export default function ClientDetail() {
         clientId={clientId}
         advisors={advisors}
         onSave={handleSaveCredit}
+      />
+
+      <CommentsDialog
+        open={commentsDialogOpen}
+        onOpenChange={setCommentsDialogOpen}
+        creditId={selectedCreditForComments}
       />
 
       <AlertDialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
