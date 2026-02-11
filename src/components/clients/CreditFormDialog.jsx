@@ -8,7 +8,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -19,19 +18,18 @@ import {
 import { Loader2 } from 'lucide-react';
 
 const INITIAL_STATE = {
-  product: '',
+  product_type: 'Nuevo',
+  financiera: '',
   amount: '',
   term_months: '',
   discount: '',
   cat: '',
+  tasa: '',
   advisor_id: '',
-  financial_institution: '',
   start_date: '',
   end_date: '',
   modality: 'Nómina',
-  status: 'En Proceso',
-  commission_status: 'Pendiente',
-  comments: ''
+  status: 'En Proceso'
 };
 
 export default function CreditFormDialog({ open, onOpenChange, credit, clientId, advisors = [], onSave }) {
@@ -41,19 +39,18 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
   useEffect(() => {
     if (credit) {
       setFormData({
-        product: credit.product || '',
+        product_type: credit.product_type || 'Nuevo',
+        financiera: credit.financiera || '',
         amount: credit.amount || '',
         term_months: credit.term_months || '',
         discount: credit.discount || '',
         cat: credit.cat || '',
+        tasa: credit.tasa || '',
         advisor_id: credit.advisor_id || '',
-        financial_institution: credit.financial_institution || '',
         start_date: credit.start_date || '',
         end_date: credit.end_date || '',
         modality: credit.modality || 'Nómina',
-        status: credit.status || 'En Proceso',
-        commission_status: credit.commission_status || 'Pendiente',
-        comments: credit.comments || ''
+        status: credit.status || 'En Proceso'
       });
     } else {
       setFormData(INITIAL_STATE);
@@ -71,12 +68,21 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
       term_months: formData.term_months ? parseInt(formData.term_months) : null,
       discount: formData.discount ? parseFloat(formData.discount) : null,
       cat: formData.cat ? parseFloat(formData.cat) : null,
+      tasa: formData.tasa ? parseFloat(formData.tasa) : null,
       advisor_id: formData.advisor_id || null
     };
     
     await onSave(dataToSave);
     setSaving(false);
     onOpenChange(false);
+  };
+
+  // Opciones de producto según modalidad
+  const getProductOptions = () => {
+    if (formData.modality === 'Domiciliado') {
+      return ['Nuevo', 'Renovación'];
+    }
+    return ['Nuevo', 'Compra', 'Renovación'];
   };
 
   return (
@@ -88,16 +94,73 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
         
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Label htmlFor="product">Producto *</Label>
+            <div>
+              <Label htmlFor="modality">Modalidad</Label>
+              <Select
+                value={formData.modality}
+                onValueChange={(value) => {
+                  setFormData({
+                    ...formData, 
+                    modality: value,
+                    product_type: value === 'Domiciliado' && formData.product_type === 'Compra' ? 'Nuevo' : formData.product_type
+                  });
+                }}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Nómina">Nómina</SelectItem>
+                  <SelectItem value="Domiciliado">Domiciliado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="product_type">Producto</Label>
+              <Select
+                value={formData.product_type}
+                onValueChange={(value) => setFormData({...formData, product_type: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {getProductOptions().map(opt => (
+                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="financiera">Financiera</Label>
               <Input
-                id="product"
-                value={formData.product}
-                onChange={(e) => setFormData({...formData, product: e.target.value})}
-                required
-                placeholder="Ej: Crédito Personal, Nómina, etc."
+                id="financiera"
+                value={formData.financiera}
+                onChange={(e) => setFormData({...formData, financiera: e.target.value})}
                 className="mt-1"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="advisor_id">Asesor</Label>
+              <Select
+                value={formData.advisor_id}
+                onValueChange={(value) => setFormData({...formData, advisor_id: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Seleccionar asesor" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={null}>Sin asignar</SelectItem>
+                  {advisors.map(advisor => (
+                    <SelectItem key={advisor.id} value={advisor.id}>
+                      {advisor.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
@@ -135,47 +198,31 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
               />
             </div>
 
-            <div>
-              <Label htmlFor="cat">CAT (%)</Label>
-              <Input
-                id="cat"
-                type="number"
-                step="0.01"
-                value={formData.cat}
-                onChange={(e) => setFormData({...formData, cat: e.target.value})}
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="financial_institution">Institución Financiera</Label>
-              <Input
-                id="financial_institution"
-                value={formData.financial_institution}
-                onChange={(e) => setFormData({...formData, financial_institution: e.target.value})}
-                className="mt-1"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="advisor_id">Asesor</Label>
-              <Select
-                value={formData.advisor_id}
-                onValueChange={(value) => setFormData({...formData, advisor_id: value})}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Seleccionar asesor" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={null}>Sin asignar</SelectItem>
-                  {advisors.map(advisor => (
-                    <SelectItem key={advisor.id} value={advisor.id}>
-                      {advisor.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {formData.modality === 'Nómina' ? (
+              <div>
+                <Label htmlFor="cat">CAT (%)</Label>
+                <Input
+                  id="cat"
+                  type="number"
+                  step="0.01"
+                  value={formData.cat}
+                  onChange={(e) => setFormData({...formData, cat: e.target.value})}
+                  className="mt-1"
+                />
+              </div>
+            ) : (
+              <div>
+                <Label htmlFor="tasa">Tasa (%)</Label>
+                <Input
+                  id="tasa"
+                  type="number"
+                  step="0.01"
+                  value={formData.tasa}
+                  onChange={(e) => setFormData({...formData, tasa: e.target.value})}
+                  className="mt-1"
+                />
+              </div>
+            )}
 
             <div>
               <Label htmlFor="start_date">Fecha de inicio</Label>
@@ -200,22 +247,6 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
 
             <div>
-              <Label htmlFor="modality">Modalidad</Label>
-              <Select
-                value={formData.modality}
-                onValueChange={(value) => setFormData({...formData, modality: value})}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Nómina">Nómina</SelectItem>
-                  <SelectItem value="Domiciliado">Domiciliado</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
               <Label htmlFor="status">Estado</Label>
               <Select
                 value={formData.status}
@@ -230,33 +261,6 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
                   <SelectItem value="Cancelado">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-
-            <div>
-              <Label htmlFor="commission_status">Comisión</Label>
-              <Select
-                value={formData.commission_status}
-                onValueChange={(value) => setFormData({...formData, commission_status: value})}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Pendiente">Pendiente</SelectItem>
-                  <SelectItem value="Pagada">Pagada</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="md:col-span-2">
-              <Label htmlFor="comments">Comentarios</Label>
-              <Textarea
-                id="comments"
-                value={formData.comments}
-                onChange={(e) => setFormData({...formData, comments: e.target.value})}
-                className="mt-1"
-                rows={3}
-              />
             </div>
           </div>
 

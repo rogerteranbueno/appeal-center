@@ -25,6 +25,7 @@ const INITIAL_STATE = {
   rfc: '',
   curp: '',
   bank: '',
+  convenio: '',
   income: '',
   income_frequency: 'Quincenal',
   classification: 'Regular',
@@ -44,6 +45,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, onSave })
         rfc: client.rfc || '',
         curp: client.curp || '',
         bank: client.bank || '',
+        convenio: client.convenio || '',
         income: client.income || '',
         income_frequency: client.income_frequency || 'Quincenal',
         classification: client.classification || 'Regular',
@@ -138,6 +140,16 @@ export default function ClientFormDialog({ open, onOpenChange, client, onSave })
                 id="bank"
                 value={formData.bank}
                 onChange={(e) => setFormData({...formData, bank: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="convenio">Convenio</Label>
+              <Input
+                id="convenio"
+                value={formData.convenio}
+                onChange={(e) => setFormData({...formData, convenio: e.target.value})}
                 className="mt-1"
               />
             </div>
