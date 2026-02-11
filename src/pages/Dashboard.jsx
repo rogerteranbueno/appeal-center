@@ -146,72 +146,91 @@ export default function Dashboard() {
           subtitle="Estado: Autorizado"
         />
         <StatCard
-          title="Pronto a Liquidar"
-          value={loadingCredits ? undefined : prontoLiquidar.length}
-          icon={AlertCircle}
+          title="+24 Meses Pagando"
+          value={loadingCredits ? undefined : activeCredits.filter(c => {
+            const opp = calculateOpportunityStatus(c);
+            return opp?.status === '+24 meses pagando';
+          }).length}
+          icon={TrendingUp}
           color="bg-amber-500"
-          link={createPageUrl('Clients')}
-          subtitle="≤12 meses restantes"
+          link={createPageUrl('Opportunities')}
+          subtitle="Oportunidades de renovación"
         />
         <StatCard
           title="Cumpleaños del Mes"
           value={loadingClients ? undefined : birthdaysThisMonth.length}
           icon={Cake}
           color="bg-pink-500"
-          link={createPageUrl('Clients')}
+          link={createPageUrl('Birthdays')}
           subtitle="Este mes"
         />
       </div>
 
       {/* Quick Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Pronto a Liquidar List */}
+        {/* +24 Meses Pagando List */}
         <Card className="border-0 shadow-sm">
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <CardTitle className="text-lg flex items-center gap-2">
-              <Clock className="h-5 w-5 text-amber-500" />
-              Próximos a Liquidar
+              <TrendingUp className="h-5 w-5 text-amber-500" />
+              +24 Meses Pagando
             </CardTitle>
+            <Link to={createPageUrl('Opportunities')}>
+              <Button variant="ghost" size="sm" className="text-emerald-700">
+                Ver todos <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
           </CardHeader>
           <CardContent>
             {loadingCredits ? (
               <div className="space-y-3">
                 {[1,2,3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
               </div>
-            ) : prontoLiquidar.length === 0 ? (
-              <p className="text-slate-500 text-sm py-4 text-center">No hay créditos próximos a liquidar</p>
-            ) : (
-              <div className="space-y-3">
-                {prontoLiquidar.slice(0, 5).map(credit => {
-                  const client = clients.find(c => c.id === credit.client_id);
-                  return (
-                    <Link
-                      key={credit.id}
-                      to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
-                      className="flex items-center justify-between p-3 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors"
-                    >
-                      <div>
-                        <p className="font-medium text-slate-900">{client?.full_name || 'Cliente'}</p>
-                        <p className="text-sm text-slate-500">{credit.product} • {formatCurrency(credit.amount)}</p>
-                      </div>
-                      <Badge className="bg-amber-100 text-amber-800">
-                        Vence: {new Date(credit.end_date).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' })}
-                      </Badge>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+            ) : (() => {
+              const credits24 = activeCredits.filter(c => {
+                const opp = calculateOpportunityStatus(c);
+                return opp?.status === '+24 meses pagando';
+              });
+              return credits24.length === 0 ? (
+                <p className="text-slate-500 text-sm py-4 text-center">No hay clientes con +24 meses pagando</p>
+              ) : (
+                <div className="space-y-3">
+                  {credits24.slice(0, 5).map(credit => {
+                    const client = clients.find(c => c.id === credit.client_id);
+                    return (
+                      <Link
+                        key={credit.id}
+                        to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
+                        className="flex items-center justify-between p-3 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors"
+                      >
+                        <div>
+                          <p className="font-medium text-slate-900">{client?.full_name || 'Cliente'}</p>
+                          <p className="text-sm text-slate-500">{credit.product_type || 'Crédito'} • {formatCurrency(credit.amount)}</p>
+                        </div>
+                        <Badge className="bg-amber-100 text-amber-800">
+                          +24 meses
+                        </Badge>
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
 
         {/* Birthdays */}
         <Card className="border-0 shadow-sm">
-          <CardHeader className="pb-3">
+          <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <CardTitle className="text-lg flex items-center gap-2">
               <Cake className="h-5 w-5 text-pink-500" />
               Cumpleaños del Mes
             </CardTitle>
+            <Link to={createPageUrl('Birthdays')}>
+              <Button variant="ghost" size="sm" className="text-emerald-700">
+                Ver todos <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
           </CardHeader>
           <CardContent>
             {loadingClients ? (
@@ -233,7 +252,7 @@ export default function Dashboard() {
                       <p className="text-sm text-slate-500">{client.phone}</p>
                     </div>
                     <Badge className="bg-pink-100 text-pink-800">
-                      {new Date(client.birth_date).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}
+                      {new Date(client.birth_date).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}
                     </Badge>
                   </Link>
                 ))}
