@@ -57,6 +57,8 @@ import MesaControl from './pages/MesaControl';
 import Opportunities from './pages/Opportunities';
 import SabanaPagos from './pages/SabanaPagos';
 import UsersAdmin from './pages/UsersAdmin';
+import Reportes from './pages/Reportes';
+import RolesAdmin from './pages/RolesAdmin';
 import __Layout from './Layout.jsx';
 
 
@@ -71,6 +73,8 @@ export const PAGES = {
     "Opportunities": Opportunities,
     "SabanaPagos": SabanaPagos,
     "UsersAdmin": UsersAdmin,
+    "Reportes": Reportes,
+    "RolesAdmin": RolesAdmin,
 }
 
 export const pagesConfig = {

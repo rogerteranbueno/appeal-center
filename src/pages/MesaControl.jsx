@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus } from 'lucide-react';
+import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus, XCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -67,6 +67,13 @@ export default function MesaControl() {
     });
   };
 
+  const handleReject = async (credit) => {
+    await updateCreditMutation.mutateAsync({
+      id: credit.id,
+      data: { status: 'Cancelado' }
+    });
+  };
+
   const handleSelectClient = (client) => {
     setSelectedClient(client);
     setCreditDialogOpen(true);
@@ -86,8 +93,8 @@ export default function MesaControl() {
     setCreditDialogOpen(true);
   };
 
-  // Créditos en proceso
-  const creditsInProcess = credits.filter(c => c.status === 'En Proceso');
+  // Créditos en proceso (incluye "En espera de saldos" y "En Proceso")
+  const creditsInProcess = credits.filter(c => c.status === 'En Proceso' || c.status === 'En espera de saldos');
 
   // Filter credits by search
   const filteredCredits = creditsInProcess.filter(credit => {
@@ -216,6 +223,15 @@ export default function MesaControl() {
                             >
                               <CheckCircle className="h-4 w-4 mr-1" />
                               Autorizar
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20"
+                              onClick={() => handleReject(credit)}
+                            >
+                              <XCircle className="h-4 w-4 mr-1" />
+                              Rechazar
                             </Button>
                           </div>
                         </TableCell>

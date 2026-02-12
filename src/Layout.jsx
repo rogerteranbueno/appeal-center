@@ -13,7 +13,9 @@ import {
   ClipboardList,
   DollarSign,
   Calendar,
-  Shield
+  Shield,
+  FileText,
+  Key
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -62,8 +64,10 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar },
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
+    { name: 'Reportes', page: 'Reportes', icon: FileText },
     { name: 'Asesores', page: 'Advisors', icon: UserCog },
     { name: 'Usuarios', page: 'UsersAdmin', icon: Shield },
+    { name: 'Roles', page: 'RolesAdmin', icon: Key },
   ];
 
   const handleLogout = () => {
