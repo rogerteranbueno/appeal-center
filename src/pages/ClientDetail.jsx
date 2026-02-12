@@ -20,7 +20,8 @@ import {
   EyeOff,
   Loader2,
   MessageSquare,
-  Briefcase
+  Briefcase,
+  Sparkles
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,9 @@ import { formatCurrency, formatDate, calculateOpportunityStatus } from '@/compon
 import AccessFormDialog from '@/components/clients/AccessFormDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import CommentsDialog from '@/components/clients/CommentsDialog';
+import DocumentsSection from '@/components/clients/DocumentsSection';
+import RemindersWidget from '@/components/reminders/RemindersWidget';
+import { AISuggestProduct, AIGenerateContract } from '@/components/ai/AISuggestions';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -55,6 +59,8 @@ export default function ClientDetail() {
   const [showPasswords, setShowPasswords] = useState({});
   const [commentsDialogOpen, setCommentsDialogOpen] = useState(false);
   const [selectedCreditForComments, setSelectedCreditForComments] = useState(null);
+  const [contractDialogOpen, setContractDialogOpen] = useState(false);
+  const [selectedCreditForContract, setSelectedCreditForContract] = useState(null);
 
   const { data: client, isLoading: loadingClient } = useQuery({
     queryKey: ['client', clientId],
@@ -276,22 +282,48 @@ export default function ClientDetail() {
             <Key className="h-4 w-4" />
             Accesos ({accesses.length})
           </TabsTrigger>
-        </TabsList>
+          <TabsTrigger value="documents" className="gap-2">
+            <FileText className="h-4 w-4" />
+            Documentos
+          </TabsTrigger>
+          <TabsTrigger value="reminders" className="gap-2">
+            <Calendar className="h-4 w-4" />
+            Recordatorios
+          </TabsTrigger>
+          </TabsList>
 
         {/* Credits Tab */}
         <TabsContent value="credits">
           <Card className="border-0 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">Historial de Créditos</CardTitle>
-              <Button 
-                onClick={() => { setEditingCredit(null); setCreditFormOpen(true); }}
-                className="bg-emerald-600 hover:bg-emerald-700"
-                size="sm"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Nuevo Crédito
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  onClick={() => { setEditingCredit(null); setCreditFormOpen(true); }}
+                  className="bg-emerald-600 hover:bg-emerald-700"
+                  size="sm"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nuevo Crédito
+                </Button>
+              </div>
             </CardHeader>
+            {client && (
+              <div className="px-6 pb-4">
+                <AISuggestProduct 
+                  client={client} 
+                  onSelect={(suggestion) => {
+                    setEditingCredit({
+                      product_type: suggestion.product_type,
+                      modality: suggestion.modality,
+                      amount: suggestion.suggested_amount,
+                      term_months: suggestion.suggested_term
+                    });
+                    setCreditFormOpen(true);
+                  }}
+                />
+              </div>
+            )}
             <CardContent>
               {loadingCredits ? (
                 <div className="space-y-4">
@@ -329,6 +361,20 @@ export default function ClientDetail() {
                               <MessageSquare className="h-4 w-4 mr-1" />
                               Bitácora
                             </Button>
+                            {credit.status === 'Autorizado' && (
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => { 
+                                  setSelectedCreditForContract(credit); 
+                                  setContractDialogOpen(true); 
+                                }}
+                                className="border-purple-200 text-purple-700 hover:bg-purple-50"
+                              >
+                                <Sparkles className="h-4 w-4 mr-1" />
+                                Contrato IA
+                              </Button>
+                            )}
                             <Button 
                               variant="ghost" 
                               size="icon"
@@ -394,6 +440,16 @@ export default function ClientDetail() {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Documents Tab */}
+        <TabsContent value="documents">
+          <DocumentsSection clientId={clientId} />
+        </TabsContent>
+
+        {/* Reminders Tab */}
+        <TabsContent value="reminders">
+          <RemindersWidget clientId={clientId} />
         </TabsContent>
 
         {/* Accesses Tab */}
@@ -516,6 +572,15 @@ export default function ClientDetail() {
         onOpenChange={setCommentsDialogOpen}
         creditId={selectedCreditForComments}
       />
+
+      {client && selectedCreditForContract && (
+        <AIGenerateContract
+          open={contractDialogOpen}
+          onOpenChange={setContractDialogOpen}
+          client={client}
+          credit={selectedCreditForContract}
+        />
+      )}
 
       <AlertDialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
         <AlertDialogContent>

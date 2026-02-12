@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Loader2, LayoutGrid, Table as TableIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,11 +17,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import ClientsTable from '@/components/clients/ClientsTable';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
+import ClientPipeline from '@/components/clients/ClientPipeline';
 
 export default function Clients() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [deleteClient, setDeleteClient] = useState(null);
+  const [viewMode, setViewMode] = useState('table');
   const queryClient = useQueryClient();
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
@@ -81,28 +84,50 @@ export default function Clients() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Clientes</h1>
-          <p className="text-slate-500 mt-1">Gestión de clientes y seguimiento</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Clientes</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Gestión de clientes y seguimiento</p>
         </div>
-        <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
-          <Plus className="h-4 w-4 mr-2" />
-          Nuevo Cliente
-        </Button>
+        <div className="flex items-center gap-3">
+          <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className={viewMode === 'table' ? 'bg-white dark:bg-slate-700 shadow-sm' : ''}
+            >
+              <TableIcon className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'pipeline' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('pipeline')}
+              className={viewMode === 'pipeline' ? 'bg-white dark:bg-slate-700 shadow-sm' : ''}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </Button>
+          </div>
+          <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
+            <Plus className="h-4 w-4 mr-2" />
+            Nuevo Cliente
+          </Button>
+        </div>
       </div>
 
-      {/* Table */}
+      {/* Content */}
       {isLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
-      ) : (
+      ) : viewMode === 'table' ? (
         <ClientsTable
           clients={clients}
           credits={credits}
           onEdit={handleEdit}
           onDelete={setDeleteClient}
         />
+      ) : (
+        <ClientPipeline clients={clients} />
       )}
 
       {/* Form Dialog */}
