@@ -175,7 +175,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, onSave })
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Semanal">Semanal</SelectItem>
+                  
                   <SelectItem value="Catorcenal">Catorcenal</SelectItem>
                   <SelectItem value="Quincenal">Quincenal</SelectItem>
                   <SelectItem value="Mensual">Mensual</SelectItem>

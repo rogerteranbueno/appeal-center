@@ -12,13 +12,18 @@ import {
   ChevronRight,
   ClipboardList,
   DollarSign,
-  Calendar
+  Calendar,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import ThemeToggle from '@/components/layout/ThemeToggle';
+import NotificationsDropdown from '@/components/layout/NotificationsDropdown';
+import NotesPanel from '@/components/layout/NotesPanel';
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [isDark, setIsDark] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -31,7 +36,25 @@ export default function Layout({ children, currentPageName }) {
       }
     };
     loadUser();
+
+    // Load dark mode preference
+    const savedTheme = localStorage.getItem('portal_theme');
+    if (savedTheme === 'dark') {
+      setIsDark(true);
+      document.documentElement.classList.add('dark');
+    }
   }, []);
+
+  const toggleDarkMode = (dark) => {
+    setIsDark(dark);
+    if (dark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('portal_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('portal_theme', 'light');
+    }
+  };
 
   const navigation = [
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
@@ -40,6 +63,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
     { name: 'Asesores', page: 'Advisors', icon: UserCog },
+    { name: 'Usuarios', page: 'UsersAdmin', icon: Shield },
   ];
 
   const handleLogout = () => {
@@ -47,16 +71,20 @@ export default function Layout({ children, currentPageName }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className={`min-h-screen ${isDark ? 'dark bg-slate-900' : 'bg-slate-50'}`}>
       <style>{`
         :root {
           --primary: 156 39% 24%;
           --primary-foreground: 0 0% 100%;
         }
+        .dark {
+          --background: 222.2 84% 4.9%;
+          --foreground: 210 40% 98%;
+        }
       `}</style>
       
       {/* Mobile header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-slate-200 px-4 py-3">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button 
@@ -66,9 +94,19 @@ export default function Layout({ children, currentPageName }) {
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
-            <span className="font-bold text-lg text-emerald-800">Portal Makleri</span>
+            <span className="font-bold text-lg text-emerald-800 dark:text-emerald-400">Portal Makleri</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
+            <NotificationsDropdown />
           </div>
         </div>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden lg:flex fixed top-0 left-64 right-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3 items-center justify-end gap-4">
+        <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
+        <NotificationsDropdown />
       </div>
 
       {/* Sidebar */}
@@ -86,7 +124,7 @@ export default function Layout({ children, currentPageName }) {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-3 py-4 space-y-1">
+          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = currentPageName === item.page;
               return (
@@ -139,11 +177,14 @@ export default function Layout({ children, currentPageName }) {
       )}
 
       {/* Main content */}
-      <main className="lg:ml-64 min-h-screen pt-16 lg:pt-0">
+      <main className="lg:ml-64 min-h-screen pt-16 lg:pt-14">
         <div className="p-4 lg:p-8">
           {children}
         </div>
       </main>
+
+      {/* Notes Panel */}
+      <NotesPanel />
     </div>
   );
 }
