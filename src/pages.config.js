@@ -55,10 +55,10 @@ import Comisiones from './pages/Comisiones';
 import Dashboard from './pages/Dashboard';
 import MesaControl from './pages/MesaControl';
 import Opportunities from './pages/Opportunities';
-import SabanaPagos from './pages/SabanaPagos';
-import UsersAdmin from './pages/UsersAdmin';
 import Reportes from './pages/Reportes';
 import RolesAdmin from './pages/RolesAdmin';
+import SabanaPagos from './pages/SabanaPagos';
+import UsersAdmin from './pages/UsersAdmin';
 import __Layout from './Layout.jsx';
 
 
@@ -71,10 +71,10 @@ export const PAGES = {
     "Dashboard": Dashboard,
     "MesaControl": MesaControl,
     "Opportunities": Opportunities,
-    "SabanaPagos": SabanaPagos,
-    "UsersAdmin": UsersAdmin,
     "Reportes": Reportes,
     "RolesAdmin": RolesAdmin,
+    "SabanaPagos": SabanaPagos,
+    "UsersAdmin": UsersAdmin,
 }
 
 export const pagesConfig = {

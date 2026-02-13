@@ -148,12 +148,12 @@ export default function Dashboard() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Panel</h1>
-        <p className="text-slate-500 mt-1">Resumen operativo del día</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Panel</h1>
+        <p className="text-slate-500 dark:text-slate-400 mt-1">Resumen operativo del día</p>
       </div>
 
       {/* Global Search */}
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardContent className="p-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
@@ -161,23 +161,23 @@ export default function Dashboard() {
               placeholder="Buscar cliente por nombre, teléfono, RFC o CURP..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-12 text-base border-slate-200"
+              className="pl-10 h-12 text-base border-slate-200 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             />
           </div>
           
           {searchResults.length > 0 && (
-            <div className="mt-3 border-t pt-3">
-              <p className="text-xs text-slate-500 mb-2">Resultados de búsqueda</p>
+            <div className="mt-3 border-t dark:border-slate-700 pt-3">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Resultados de búsqueda</p>
               <div className="space-y-2">
                 {searchResults.map(client => (
                   <Link
                     key={client.id}
                     to={createPageUrl(`ClientDetail?id=${client.id}`)}
-                    className="flex items-center justify-between p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors"
+                    className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{client.full_name}</p>
-                      <p className="text-sm text-slate-500">{client.phone}</p>
+                      <p className="font-medium text-slate-900 dark:text-white">{client.full_name}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{client.phone}</p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-slate-400" />
                   </Link>
@@ -204,15 +204,15 @@ export default function Dashboard() {
         <TabsContent value="clients">
           {/* Client Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="p-4">
-                <p className="text-xs text-slate-500 uppercase">Total</p>
-                <p className="text-3xl font-bold text-slate-900">{clients.length}</p>
-                <p className="text-xs text-slate-500 mt-1">Total de clientes activos</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Total</p>
+                <p className="text-3xl font-bold text-slate-900 dark:text-white">{clients.length}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total de clientes activos</p>
               </CardContent>
             </Card>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="p-4">
                   <p className="text-xs text-red-500 uppercase">Prospectos</p>
                   <p className="text-3xl font-bold text-red-500">
@@ -221,12 +221,12 @@ export default function Dashboard() {
                       return opp?.status === '+24 meses pagando';
                     }).length}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">+24 meses pagando</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">+24 meses pagando</p>
                 </CardContent>
               </Card>
             </Link>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="p-4">
                   <p className="text-xs text-blue-500 uppercase">Interesados</p>
                   <p className="text-3xl font-bold text-blue-500">
@@ -235,12 +235,12 @@ export default function Dashboard() {
                       return opp?.status === '+6 meses pagando';
                     }).length}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">+6 meses pagando</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">+6 meses pagando</p>
                 </CardContent>
               </Card>
             </Link>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="p-4">
                   <p className="text-xs text-amber-500 uppercase">Pronto a liquidar</p>
                   <p className="text-3xl font-bold text-amber-500">
@@ -249,7 +249,7 @@ export default function Dashboard() {
                       return opp?.status === 'Pronto a liquidar';
                     }).length}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">≤12 meses restantes</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">≤12 meses restantes</p>
                 </CardContent>
               </Card>
             </Link>
@@ -259,38 +259,38 @@ export default function Dashboard() {
         <TabsContent value="mesa">
           {/* Mesa de Control Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="p-4">
-                <p className="text-xs text-slate-500 uppercase">Total</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Total</p>
                 <p className="text-3xl font-bold text-emerald-600">{creditsInProcess.length}</p>
-                <p className="text-xs text-slate-500 mt-1">Total de solicitudes del mes</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total de solicitudes del mes</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="p-4">
                 <p className="text-xs text-blue-500 uppercase">Abiertas</p>
                 <p className="text-3xl font-bold text-blue-500">
                   {creditsInProcess.length}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">En proceso</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">En proceso</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="p-4">
                 <p className="text-xs text-emerald-500 uppercase">Cerradas</p>
                 <p className="text-3xl font-bold text-emerald-500">
                   {salesThisMonth.length}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">Completadas</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Completadas</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm">
+            <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="p-4">
                 <p className="text-xs text-red-500 uppercase">Canceladas</p>
                 <p className="text-3xl font-bold text-red-500">
                   {credits.filter(c => c.status === 'Cancelado').length}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">No procesadas</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">No procesadas</p>
               </CardContent>
             </Card>
           </div>
@@ -298,9 +298,9 @@ export default function Dashboard() {
       </Tabs>
 
       {/* Sales Chart */}
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
-          <CardTitle className="text-base">Análisis de Ventas Mensual</CardTitle>
+          <CardTitle className="text-base dark:text-white">Análisis de Ventas Mensual</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -328,13 +328,13 @@ export default function Dashboard() {
 
       {/* Sales Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
           <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase">Ventas Este Mes</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Ventas Este Mes</p>
             <p className="text-3xl font-bold text-emerald-600 mt-2">
               {formatCurrency(totalSalesThisMonth)}
             </p>
-            <p className="text-sm text-slate-500">{salesThisMonth.length} transacciones</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{salesThisMonth.length} transacciones</p>
             {totalSalesLastMonth > 0 && (
               <div className={`flex items-center gap-1 mt-2 text-sm ${parseInt(salesChange) >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
                 {parseInt(salesChange) >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
@@ -344,19 +344,19 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-sm">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
           <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase">Ventas Mes Anterior</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Ventas Mes Anterior</p>
             <p className="text-3xl font-bold text-blue-600 mt-2">
               {formatCurrency(totalSalesLastMonth)}
             </p>
-            <p className="text-sm text-slate-500">{salesLastMonth.length} transacciones</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{salesLastMonth.length} transacciones</p>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-sm">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
           <CardContent className="p-6">
-            <p className="text-xs text-slate-500 uppercase">Promedio del Año</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Promedio del Año</p>
             <p className="text-3xl font-bold text-purple-600 mt-2">
               {formatCurrency(
                 credits.filter(c => {
@@ -365,7 +365,7 @@ export default function Dashboard() {
                 }).reduce((sum, c) => sum + (c.amount || 0), 0) / 12
               )}
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {credits.filter(c => {
                 if (c.status !== 'Autorizado' || !c.created_date) return false;
                 return new Date(c.created_date).getFullYear() === currentYear;
@@ -376,9 +376,9 @@ export default function Dashboard() {
       </div>
 
       {/* Top Advisors */}
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base flex items-center gap-2">
+          <CardTitle className="text-base flex items-center gap-2 dark:text-white">
             <Trophy className="h-5 w-5 text-amber-500" />
             Top 10 Asesores del Mes
           </CardTitle>
@@ -407,13 +407,13 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent>
           {topAdvisors.length === 0 ? (
-            <p className="text-slate-500 text-center py-8">No hay datos para mostrar</p>
+            <p className="text-slate-500 dark:text-slate-400 text-center py-8">No hay datos para mostrar</p>
           ) : (
             <div className="space-y-3">
               {topAdvisors.map((advisor, index) => (
                 <div 
                   key={advisor.id}
-                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-700 rounded-lg"
                 >
                   <div className="flex items-center gap-3">
                     <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
@@ -424,11 +424,11 @@ export default function Dashboard() {
                     }`}>
                       {index + 1}
                     </span>
-                    <span className="font-medium">{advisor.name}</span>
+                    <span className="font-medium dark:text-white">{advisor.name}</span>
                   </div>
                   <div className="text-right">
                     <p className="font-bold text-emerald-600">{formatCurrency(advisor.sales)}</p>
-                    <p className="text-xs text-slate-500">{advisor.count} trans.</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{advisor.count} trans.</p>
                   </div>
                 </div>
               ))}
@@ -440,9 +440,9 @@ export default function Dashboard() {
       {/* Quick Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* +24 Meses Pagando List */}
-        <Card className="border-0 shadow-sm">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-lg flex items-center gap-2">
+            <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
               <TrendingUp className="h-5 w-5 text-amber-500" />
               +24 Meses Pagando
             </CardTitle>
@@ -491,9 +491,9 @@ export default function Dashboard() {
         </Card>
 
         {/* Birthdays */}
-        <Card className="border-0 shadow-sm">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-lg flex items-center gap-2">
+            <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
               <Cake className="h-5 w-5 text-pink-500" />
               Cumpleaños del Mes
             </CardTitle>
@@ -509,20 +509,20 @@ export default function Dashboard() {
                 {[1,2,3].map(i => <Skeleton key={i} className="h-16 w-full" />)}
               </div>
             ) : birthdaysThisMonth.length === 0 ? (
-              <p className="text-slate-500 text-sm py-4 text-center">No hay cumpleaños este mes</p>
+              <p className="text-slate-500 dark:text-slate-400 text-sm py-4 text-center">No hay cumpleaños este mes</p>
             ) : (
               <div className="space-y-3">
                 {birthdaysThisMonth.slice(0, 5).map(client => (
                   <Link
                     key={client.id}
                     to={createPageUrl(`ClientDetail?id=${client.id}`)}
-                    className="flex items-center justify-between p-3 bg-pink-50 rounded-lg hover:bg-pink-100 transition-colors"
+                    className="flex items-center justify-between p-3 bg-pink-50 dark:bg-pink-900/20 rounded-lg hover:bg-pink-100 dark:hover:bg-pink-900/30 transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-slate-900">{client.full_name}</p>
-                      <p className="text-sm text-slate-500">{client.phone}</p>
+                      <p className="font-medium text-slate-900 dark:text-white">{client.full_name}</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">{client.phone}</p>
                     </div>
-                    <Badge className="bg-pink-100 text-pink-800">
+                    <Badge className="bg-pink-100 text-pink-800 dark:bg-pink-800 dark:text-pink-100">
                       {new Date(client.birth_date).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })}
                     </Badge>
                   </Link>

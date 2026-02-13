@@ -126,9 +126,10 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
   };
 
   const statusColors = {
-    'En Proceso': 'bg-blue-100 text-blue-800',
-    'Autorizado': 'bg-emerald-100 text-emerald-800',
-    'Cancelado': 'bg-red-100 text-red-800'
+    'En espera de saldos': 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+    'En Proceso': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+    'Autorizado': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+    'Cancelado': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
   };
 
   return (
@@ -158,10 +159,10 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
       </div>
 
       {/* Table */}
-      <div className="border rounded-lg overflow-hidden bg-white">
+      <div className="border dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-800">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-slate-50 sticky top-0">
+            <TableHeader className="bg-slate-50 dark:bg-slate-700 sticky top-0">
               <TableRow>
                 <TableHead 
                   className="cursor-pointer hover:bg-slate-100 whitespace-nowrap"
@@ -214,18 +215,18 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
                 </TableRow>
               ) : (
                 filteredClients.map((client) => (
-                  <TableRow key={client.id} className="hover:bg-slate-50">
+                  <TableRow key={client.id} className="hover:bg-slate-50 dark:hover:bg-slate-700">
                     <TableCell className="font-medium">
                       <Link 
                         to={createPageUrl(`ClientDetail?id=${client.id}`)}
-                        className="text-emerald-700 hover:text-emerald-800 hover:underline"
+                        className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 hover:underline"
                       >
                         {client.full_name}
                       </Link>
                     </TableCell>
-                    <TableCell>{client.phone || '-'}</TableCell>
-                    <TableCell>{client.bank || '-'}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(client.income)}</TableCell>
+                    <TableCell className="dark:text-slate-300">{client.phone || '-'}</TableCell>
+                    <TableCell className="dark:text-slate-300">{client.bank || '-'}</TableCell>
+                    <TableCell className="text-right dark:text-slate-300">{formatCurrency(client.income)}</TableCell>
                     <TableCell>
                       <Badge className={classificationColors[client.classification] || 'bg-slate-100'}>
                         {client.classification || 'Regular'}
