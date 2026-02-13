@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
@@ -7,7 +7,8 @@ import {
   Check, 
   Clock,
   AlertTriangle,
-  Calendar
+  Calendar,
+  User
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -42,12 +43,23 @@ const priorityColors = {
 export default function RemindersWidget({ clientId, creditId, compact = false }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     due_date: '',
     priority: 'Media'
   });
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const user = await base44.auth.me();
+        setCurrentUser(user);
+      } catch (e) {}
+    };
+    loadUser();
+  }, []);
 
   const { data: reminders = [], isLoading } = useQuery({
     queryKey: ['reminders', clientId, creditId],
@@ -77,7 +89,8 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
     await createMutation.mutateAsync({
       ...formData,
       client_id: clientId || null,
-      credit_id: creditId || null
+      credit_id: creditId || null,
+      assigned_to: currentUser?.email || null
     });
     setDialogOpen(false);
     setFormData({ title: '', description: '', due_date: '', priority: 'Media' });
@@ -232,10 +245,18 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
                   {reminder.description && (
                     <p className="text-sm text-slate-500 mt-1">{reminder.description}</p>
                   )}
-                  <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
-                    <Calendar className="h-3 w-3" />
-                    {formatDate(reminder.due_date)}
-                  </p>
+                  <div className="flex items-center gap-3 mt-1">
+                    <p className="text-xs text-slate-400 flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      {formatDate(reminder.due_date)}
+                    </p>
+                    {reminder.created_by && (
+                      <p className="text-xs text-slate-400 flex items-center gap-1">
+                        <User className="h-3 w-3" />
+                        {reminder.created_by}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

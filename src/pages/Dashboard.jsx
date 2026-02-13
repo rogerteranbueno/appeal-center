@@ -60,7 +60,7 @@ export default function Dashboard() {
 
   // Calculate stats
   const activeCredits = credits.filter(c => c.status === 'Autorizado');
-  const creditsInProcess = credits.filter(c => c.status === 'En Proceso');
+  const creditsInProcess = credits.filter(c => c.status === 'En Proceso' || c.status === 'En espera de saldos');
   const birthdaysThisMonth = getBirthdaysThisMonth(clients);
 
   // Sales data

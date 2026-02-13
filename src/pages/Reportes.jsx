@@ -39,7 +39,8 @@ export default function Reportes() {
     dateFrom: '',
     dateTo: '',
     product: 'all',
-    modality: 'all'
+    modality: 'all',
+    convenio: 'all'
   });
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
@@ -57,6 +58,12 @@ export default function Reportes() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
+  // Get unique convenios from clients
+  const convenios = useMemo(() => {
+    const uniqueConvenios = [...new Set(clients.map(c => c.convenio).filter(Boolean))];
+    return uniqueConvenios.sort();
+  }, [clients]);
+
   // Filter credits
   const filteredCredits = useMemo(() => {
     return credits.filter(credit => {
@@ -66,6 +73,12 @@ export default function Reportes() {
       if (filters.advisor !== 'all' && credit.advisor_id !== filters.advisor) return false;
       if (filters.product !== 'all' && credit.product_type !== filters.product) return false;
       if (filters.modality !== 'all' && credit.modality !== filters.modality) return false;
+      
+      // Filter by convenio
+      if (filters.convenio !== 'all') {
+        const client = clients.find(c => c.id === credit.client_id);
+        if (!client || client.convenio !== filters.convenio) return false;
+      }
       
       if (filters.dateFrom) {
         const creditDate = new Date(credit.created_date);
@@ -82,7 +95,7 @@ export default function Reportes() {
 
       return true;
     });
-  }, [credits, filters]);
+  }, [credits, clients, filters]);
 
   // Calculate metrics
   const metrics = useMemo(() => {
@@ -119,12 +132,13 @@ export default function Reportes() {
       dateFrom: '',
       dateTo: '',
       product: 'all',
-      modality: 'all'
+      modality: 'all',
+      convenio: 'all'
     });
   };
 
   const exportToCSV = () => {
-    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'Asesor', 'Financiera'];
+    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Convenio', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'Asesor', 'Financiera'];
     
     const rows = filteredCredits.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
@@ -133,6 +147,7 @@ export default function Reportes() {
         formatDate(credit.created_date),
         client?.full_name || '',
         client?.phone || '',
+        client?.convenio || '',
         credit.product_type || '',
         credit.modality || '',
         credit.amount || 0,
@@ -244,6 +259,23 @@ export default function Reportes() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-4">
+            <div>
+              <Label className="text-xs">Convenio / Dependencia</Label>
+              <Select value={filters.convenio} onValueChange={(v) => setFilters({...filters, convenio: v})}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Todos" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los convenios</SelectItem>
+                  {convenios.map(c => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           <Button variant="outline" size="sm" onClick={clearFilters} className="mt-4">
             Limpiar filtros
           </Button>
@@ -339,6 +371,7 @@ export default function Reportes() {
                   <TableRow>
                     <TableHead>Fecha</TableHead>
                     <TableHead>Cliente</TableHead>
+                    <TableHead>Convenio</TableHead>
                     <TableHead>Producto</TableHead>
                     <TableHead>Modalidad</TableHead>
                     <TableHead>Monto</TableHead>
@@ -354,6 +387,7 @@ export default function Reportes() {
                       <TableRow key={credit.id}>
                         <TableCell className="text-sm">{formatDate(credit.created_date)}</TableCell>
                         <TableCell className="font-medium">{client?.full_name || '-'}</TableCell>
+                        <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
                         <TableCell>{credit.product_type || '-'}</TableCell>
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>

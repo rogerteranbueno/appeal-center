@@ -10,6 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Loader2 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const INITIAL_STATE = {
   name: '',
@@ -17,12 +24,17 @@ const INITIAL_STATE = {
   location: '',
   phone: '',
   email: '',
-  active: true
+  active: true,
+  is_coordinator: false,
+  coordinator_id: ''
 };
 
-export default function AdvisorFormDialog({ open, onOpenChange, advisor, onSave }) {
+export default function AdvisorFormDialog({ open, onOpenChange, advisor, advisors = [], onSave }) {
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
+
+  // Get coordinators for dropdown
+  const coordinators = advisors.filter(a => a.is_coordinator && a.id !== advisor?.id);
 
   useEffect(() => {
     if (advisor) {
@@ -32,7 +44,9 @@ export default function AdvisorFormDialog({ open, onOpenChange, advisor, onSave 
         location: advisor.location || '',
         phone: advisor.phone || '',
         email: advisor.email || '',
-        active: advisor.active !== false
+        active: advisor.active !== false,
+        is_coordinator: advisor.is_coordinator || false,
+        coordinator_id: advisor.coordinator_id || ''
       });
     } else {
       setFormData(INITIAL_STATE);
@@ -42,7 +56,14 @@ export default function AdvisorFormDialog({ open, onOpenChange, advisor, onSave 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    await onSave(formData);
+    
+    // If is_coordinator is true, clear coordinator_id
+    const dataToSave = { ...formData };
+    if (dataToSave.is_coordinator) {
+      dataToSave.coordinator_id = null;
+    }
+    
+    await onSave(dataToSave);
     setSaving(false);
     onOpenChange(false);
   };
@@ -107,6 +128,39 @@ export default function AdvisorFormDialog({ open, onOpenChange, advisor, onSave 
               className="mt-1"
             />
           </div>
+
+          <div className="flex items-center justify-between">
+            <Label htmlFor="is_coordinator">Es Coordinador</Label>
+            <Switch
+              id="is_coordinator"
+              checked={formData.is_coordinator}
+              onCheckedChange={(checked) => setFormData({
+                ...formData, 
+                is_coordinator: checked,
+                coordinator_id: checked ? '' : formData.coordinator_id
+              })}
+            />
+          </div>
+
+          {!formData.is_coordinator && coordinators.length > 0 && (
+            <div>
+              <Label htmlFor="coordinator">Coordinador asignado</Label>
+              <Select 
+                value={formData.coordinator_id || 'none'} 
+                onValueChange={(v) => setFormData({...formData, coordinator_id: v === 'none' ? '' : v})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Sin coordinador (independiente)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin coordinador (independiente)</SelectItem>
+                  {coordinators.map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="flex items-center justify-between">
             <Label htmlFor="active">Activo</Label>
