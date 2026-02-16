@@ -47,6 +47,7 @@ export default function UsersAdmin() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteUser, setDeleteUser] = useState(null);
   const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteName, setInviteName] = useState('');
   const [inviteRole, setInviteRole] = useState('user');
   const [loading, setLoading] = useState(false);
 
@@ -60,9 +61,23 @@ export default function UsersAdmin() {
     setLoading(true);
     try {
       await base44.users.inviteUser(inviteEmail, inviteRole);
+      
+      // Si se proporcionó un nombre, actualizarlo después de la invitación
+      if (inviteName) {
+        // Esperar un poco para que el usuario se cree
+        setTimeout(async () => {
+          const users = await base44.entities.User.filter({ email: inviteEmail });
+          if (users[0]) {
+            await base44.entities.User.update(users[0].id, { full_name: inviteName });
+          }
+          queryClient.invalidateQueries({ queryKey: ['users'] });
+        }, 2000);
+      }
+      
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setDialogOpen(false);
       setInviteEmail('');
+      setInviteName('');
       setInviteRole('user');
     } catch (error) {
       console.error('Error inviting user:', error);
@@ -148,7 +163,7 @@ export default function UsersAdmin() {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Email</Label>
+              <Label>Email *</Label>
               <Input
                 type="email"
                 placeholder="correo@ejemplo.com"
@@ -156,6 +171,18 @@ export default function UsersAdmin() {
                 onChange={(e) => setInviteEmail(e.target.value)}
                 className="mt-1"
               />
+            </div>
+            <div>
+              <Label>Nombre Completo</Label>
+              <Input
+                placeholder="Nombre completo del usuario"
+                value={inviteName}
+                onChange={(e) => setInviteName(e.target.value)}
+                className="mt-1"
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                Opcional: Se asignará automáticamente al crear el usuario
+              </p>
             </div>
             <div>
               <Label>Rol</Label>
