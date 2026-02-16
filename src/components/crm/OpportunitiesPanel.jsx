@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import { toast } from 'sonner';
+import OpportunityPredictor from '@/components/ai/OpportunityPredictor';
 
 const stageColors = {
   'Prospecto': 'bg-slate-100 text-slate-700',
@@ -37,6 +38,7 @@ const stageColors = {
 export default function OpportunitiesPanel({ clientId }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [predictingOpp, setPredictingOpp] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     value: '',
@@ -53,6 +55,20 @@ export default function OpportunitiesPanel({ clientId }) {
     queryKey: ['opportunities', clientId],
     queryFn: () => base44.entities.Opportunity.filter({ client_id: clientId }, '-created_date'),
     enabled: !!clientId
+  });
+
+  const { data: client } = useQuery({
+    queryKey: ['client', clientId],
+    queryFn: async () => {
+      const clients = await base44.entities.Client.filter({ id: clientId });
+      return clients[0];
+    },
+    enabled: !!clientId
+  });
+
+  const { data: allOpportunities = [] } = useQuery({
+    queryKey: ['all-opportunities'],
+    queryFn: () => base44.entities.Opportunity.list()
   });
 
   const saveMutation = useMutation({
@@ -191,6 +207,28 @@ export default function OpportunitiesPanel({ clientId }) {
 
                 {opp.notes && (
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">{opp.notes}</p>
+                )}
+
+                {opp.stage !== 'Ganado' && opp.stage !== 'Perdido' && (
+                  <div className="mt-3">
+                    {predictingOpp?.id === opp.id ? (
+                      <OpportunityPredictor 
+                        opportunity={opp}
+                        client={client}
+                        allOpportunities={allOpportunities}
+                      />
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setPredictingOpp(opp)}
+                      >
+                        <Target className="h-3 w-3 mr-1" />
+                        Predecir con IA
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
             ))}

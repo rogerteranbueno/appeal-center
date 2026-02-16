@@ -51,6 +51,8 @@ import LeadScoringPanel from '@/components/leads/LeadScoringPanel';
 import CreditContractGenerator from '@/components/credits/CreditContractGenerator';
 import CommunicationHistory from '@/components/crm/CommunicationHistory';
 import OpportunitiesPanel from '@/components/crm/OpportunitiesPanel';
+import AIActionSuggestions from '@/components/ai/AIActionSuggestions';
+import ContentGenerator from '@/components/ai/ContentGenerator';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -475,12 +477,26 @@ export default function ClientDetail() {
 
         {/* Communications Tab */}
         <TabsContent value="communications">
-          <CommunicationHistory clientId={clientId} />
+          <div className="space-y-6">
+            <AIActionSuggestions 
+              client={client} 
+              communications={communications} 
+              opportunities={opportunities}
+            />
+            <CommunicationHistory clientId={clientId} />
+          </div>
         </TabsContent>
 
         {/* Opportunities Tab */}
         <TabsContent value="opportunities">
-          <OpportunitiesPanel clientId={clientId} />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2">
+              <OpportunitiesPanel clientId={clientId} />
+            </div>
+            <div>
+              <ContentGenerator client={client} />
+            </div>
+          </div>
         </TabsContent>
 
         {/* Accesses Tab */}
