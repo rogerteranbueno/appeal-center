@@ -53,15 +53,17 @@ import ClientDetail from './pages/ClientDetail';
 import Clients from './pages/Clients';
 import Comisiones from './pages/Comisiones';
 import Dashboard from './pages/Dashboard';
+import LeadScoring from './pages/LeadScoring';
 import MesaControl from './pages/MesaControl';
+import NotificationSettings from './pages/NotificationSettings';
 import Opportunities from './pages/Opportunities';
 import Reportes from './pages/Reportes';
 import RolesAdmin from './pages/RolesAdmin';
 import SabanaPagos from './pages/SabanaPagos';
-import UsersAdmin from './pages/UsersAdmin';
-import NotificationSettings from './pages/NotificationSettings';
-import LeadScoring from './pages/LeadScoring';
 import Tasks from './pages/Tasks';
+import UsersAdmin from './pages/UsersAdmin';
+import WorkflowAdmin from './pages/WorkflowAdmin';
+import CRMDashboard from './pages/CRMDashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -72,15 +74,17 @@ export const PAGES = {
     "Clients": Clients,
     "Comisiones": Comisiones,
     "Dashboard": Dashboard,
+    "LeadScoring": LeadScoring,
     "MesaControl": MesaControl,
+    "NotificationSettings": NotificationSettings,
     "Opportunities": Opportunities,
     "Reportes": Reportes,
     "RolesAdmin": RolesAdmin,
     "SabanaPagos": SabanaPagos,
-    "UsersAdmin": UsersAdmin,
-    "NotificationSettings": NotificationSettings,
-    "LeadScoring": LeadScoring,
     "Tasks": Tasks,
+    "UsersAdmin": UsersAdmin,
+    "WorkflowAdmin": WorkflowAdmin,
+    "CRMDashboard": CRMDashboard,
 }
 
 export const pagesConfig = {

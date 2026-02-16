@@ -17,7 +17,9 @@ import {
         FileText,
         Key,
         Flame,
-        CheckSquare
+        CheckSquare,
+        Workflow,
+        TrendingUp
       } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -62,6 +64,7 @@ export default function Layout({ children, currentPageName }) {
 
   const navigation = [
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
+    { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp },
     { name: 'Clientes', page: 'Clients', icon: Users },
     { name: 'Tareas', page: 'Tasks', icon: CheckSquare },
     { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame },
@@ -70,6 +73,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
     { name: 'Reportes', page: 'Reportes', icon: FileText },
     { name: 'Asesores', page: 'Advisors', icon: UserCog },
+    { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow },
     { name: 'Usuarios', page: 'UsersAdmin', icon: Shield },
     { name: 'Roles', page: 'RolesAdmin', icon: Key },
   ];

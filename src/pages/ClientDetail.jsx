@@ -22,7 +22,8 @@ import {
   MessageSquare,
   Briefcase,
   Sparkles,
-  Clipboard
+  Clipboard,
+  TrendingUp
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,8 @@ import RemindersWidget from '@/components/reminders/RemindersWidget';
 import { AISuggestProduct } from '@/components/ai/AISuggestions';
 import LeadScoringPanel from '@/components/leads/LeadScoringPanel';
 import CreditContractGenerator from '@/components/credits/CreditContractGenerator';
+import CommunicationHistory from '@/components/crm/CommunicationHistory';
+import OpportunitiesPanel from '@/components/crm/OpportunitiesPanel';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -298,6 +301,14 @@ export default function ClientDetail() {
             <Calendar className="h-4 w-4" />
             Recordatorios
           </TabsTrigger>
+          <TabsTrigger value="communications" className="gap-2">
+            <Phone className="h-4 w-4" />
+            Comunicaciones
+          </TabsTrigger>
+          <TabsTrigger value="opportunities" className="gap-2">
+            <TrendingUp className="h-4 w-4" />
+            Oportunidades
+          </TabsTrigger>
           </TabsList>
 
         {/* Credits Tab */}
@@ -460,6 +471,16 @@ export default function ClientDetail() {
         {/* Reminders Tab */}
         <TabsContent value="reminders">
           <RemindersWidget clientId={clientId} />
+        </TabsContent>
+
+        {/* Communications Tab */}
+        <TabsContent value="communications">
+          <CommunicationHistory clientId={clientId} />
+        </TabsContent>
+
+        {/* Opportunities Tab */}
+        <TabsContent value="opportunities">
+          <OpportunitiesPanel clientId={clientId} />
         </TabsContent>
 
         {/* Accesses Tab */}
