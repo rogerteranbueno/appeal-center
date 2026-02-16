@@ -74,23 +74,28 @@ export default function Comisiones() {
   );
 
   const exportToExcel = () => {
-    const headers = ['Fecha', 'Cliente', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Asesor', 'Guía', 'Pantallazo', 'CFDI'];
+    const headers = ['Fecha DE AUTORIZADO', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Asesor', 'Financiera', 'COMPLEMENTO'];
     const rows = creditsForCommission.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
+      const complemento = [
+        credit.cfdi ? '✓CFD' : '',
+        credit.pantallazo ? '✓PANT' : '',
+        credit.guia ? '✓GUIA' : ''
+      ].filter(Boolean).join('      ');
+      
       return [
-        formatDate(credit.created_date),
+        credit.authorized_date ? formatDate(credit.authorized_date) : formatDate(credit.created_date),
         client?.full_name || '',
+        client?.phone || '',
         credit.product_type || '',
         credit.modality || '',
         credit.amount || 0,
         credit.term_months || '',
-        credit.cat || '',
-        credit.tasa || '',
+        credit.cat ? `${credit.cat}%` : '',
         advisor?.name || '',
-        credit.guia ? 'Sí' : 'No',
-        credit.pantallazo ? 'Sí' : 'No',
-        credit.cfdi ? 'Sí' : 'No'
+        credit.financiera || '',
+        complemento
       ];
     });
 
@@ -112,20 +117,20 @@ export default function Comisiones() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Comisiones</h1>
-          <p className="text-slate-500">Control de pagos a asesores</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Comisiones</h1>
+          <p className="text-slate-500 dark:text-slate-400">Control de pagos a asesores</p>
         </div>
         {isAdmin && (
           <Button onClick={exportToExcel} variant="outline">
             <Download className="h-4 w-4 mr-2" />
-            Exportar Excel
+            Exportar CSV
           </Button>
         )}
       </div>
 
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
             <DollarSign className="h-5 w-5 text-amber-600" />
             Comisiones Pendientes ({creditsForCommission.length})
           </CardTitle>
@@ -152,7 +157,7 @@ export default function Comisiones() {
                     <TableHead>Monto</TableHead>
                     <TableHead>Plazo</TableHead>
                     <TableHead>CAT</TableHead>
-                    <TableHead>Tasa</TableHead>
+                    <TableHead>Financiera</TableHead>
                     <TableHead>Asesor</TableHead>
                     <TableHead>Comisión</TableHead>
                     <TableHead>Detalle</TableHead>
@@ -198,7 +203,7 @@ export default function Comisiones() {
                         </TableCell>
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
-                        <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
                         <TableCell>
                           <Button 

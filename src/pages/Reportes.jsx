@@ -32,6 +32,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
+import PDFReport from '@/components/reports/PDFReport';
 
 export default function Reportes() {
   const [filters, setFilters] = useState({
@@ -178,10 +179,18 @@ export default function Reportes() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Reportes</h1>
           <p className="text-slate-500 dark:text-slate-400">Genera reportes personalizados de ventas</p>
         </div>
-        <Button onClick={exportToCSV} className="bg-emerald-600 hover:bg-emerald-700">
-          <Download className="h-4 w-4 mr-2" />
-          Exportar CSV
-        </Button>
+        <div className="flex gap-2">
+          <PDFReport 
+            credits={filteredCredits} 
+            clients={clients} 
+            advisors={advisors}
+            filters={filters}
+          />
+          <Button onClick={exportToCSV} variant="outline">
+            <Download className="h-4 w-4 mr-2" />
+            CSV
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

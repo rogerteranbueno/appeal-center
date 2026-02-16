@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus, XCircle } from 'lucide-react';
+import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus, XCircle, Clipboard, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import AddTramiteDialog from '@/components/mesa/AddTramiteDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
+import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 
 export default function MesaControl() {
   const queryClient = useQueryClient();
@@ -29,6 +30,19 @@ export default function MesaControl() {
   const [clientDialogOpen, setClientDialogOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [searchFilter, setSearchFilter] = useState('');
+  const [bitacoraDialogOpen, setBitacoraDialogOpen] = useState(false);
+  const [selectedCreditForBitacora, setSelectedCreditForBitacora] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  React.useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const user = await base44.auth.me();
+        setCurrentUser(user);
+      } catch (e) {}
+    };
+    loadUser();
+  }, []);
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -63,7 +77,10 @@ export default function MesaControl() {
   const handleAuthorize = async (credit) => {
     await updateCreditMutation.mutateAsync({
       id: credit.id,
-      data: { status: 'Autorizado' }
+      data: { 
+        status: 'Autorizado',
+        authorized_date: new Date().toISOString().split('T')[0]
+      }
     });
   };
 
@@ -80,9 +97,51 @@ export default function MesaControl() {
   };
 
   const handleSaveCredit = async (data) => {
-    await createCreditMutation.mutateAsync(data);
+    await createCreditMutation.mutateAsync({
+      ...data,
+      registered_by: currentUser?.email || 'Desconocido'
+    });
     setCreditDialogOpen(false);
     setSelectedClient(null);
+  };
+
+  const exportToCSV = () => {
+    const headers = ['Fecha DE AUTORIZADO', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Asesor', 'Financiera', 'COMPLEMENTO'];
+    
+    const rows = filteredCredits.map(credit => {
+      const client = clients.find(c => c.id === credit.client_id);
+      const advisor = advisors.find(a => a.id === credit.advisor_id);
+      const complemento = [
+        credit.cfdi ? '✓CFD' : '',
+        credit.pantallazo ? '✓PANT' : '',
+        credit.guia ? '✓GUIA' : ''
+      ].filter(Boolean).join('  ');
+      
+      return [
+        credit.authorized_date ? formatDate(credit.authorized_date) : formatDate(credit.created_date),
+        client?.full_name || '',
+        client?.phone || '',
+        credit.product_type || '',
+        credit.modality || '',
+        credit.amount || 0,
+        credit.term_months || '',
+        credit.cat ? `${credit.cat}%` : '',
+        advisor?.name || '',
+        credit.financiera || '',
+        complemento
+      ];
+    });
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `mesa_control_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
   };
 
   const handleSaveClient = async (data) => {
@@ -109,9 +168,15 @@ export default function MesaControl() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mesa de Control</h1>
-        <p className="text-slate-500 dark:text-slate-400">Créditos en proceso de autorización</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mesa de Control</h1>
+          <p className="text-slate-500 dark:text-slate-400">Créditos en proceso de autorización</p>
+        </div>
+        <Button onClick={exportToCSV} variant="outline">
+          <Download className="h-4 w-4 mr-2" />
+          Exportar CSV
+        </Button>
       </div>
 
       {/* Action Buttons */}
@@ -176,6 +241,7 @@ export default function MesaControl() {
                     <TableHead>Plazo</TableHead>
                     <TableHead>Modalidad</TableHead>
                     <TableHead>Asesor</TableHead>
+                    <TableHead>Estado</TableHead>
                     <TableHead>Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -209,7 +275,22 @@ export default function MesaControl() {
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
                         <TableCell>
+                          <Badge className={credit.status === 'En espera de saldos' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}>
+                            {credit.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
                           <div className="flex gap-2">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => {
+                                setSelectedCreditForBitacora(credit.id);
+                                setBitacoraDialogOpen(true);
+                              }}
+                            >
+                              <Clipboard className="h-4 w-4" />
+                            </Button>
                             <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}>
                               <Button variant="ghost" size="sm">
                                 <Eye className="h-4 w-4" />
@@ -267,6 +348,12 @@ export default function MesaControl() {
         onOpenChange={setClientDialogOpen}
         client={null}
         onSave={handleSaveClient}
+      />
+
+      <BitacoraDialog
+        open={bitacoraDialogOpen}
+        onOpenChange={setBitacoraDialogOpen}
+        creditId={selectedCreditForBitacora}
       />
     </div>
   );

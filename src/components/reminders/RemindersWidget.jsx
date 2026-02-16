@@ -8,7 +8,9 @@ import {
   Clock,
   AlertTriangle,
   Calendar,
-  User
+  User,
+  Pencil,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +46,7 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [editingReminder, setEditingReminder] = useState(null);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -85,15 +88,45 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reminders'] })
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Reminder.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reminders'] })
+  });
+
   const handleCreate = async () => {
-    await createMutation.mutateAsync({
-      ...formData,
-      client_id: clientId || null,
-      credit_id: creditId || null,
-      assigned_to: currentUser?.email || null
-    });
+    if (editingReminder) {
+      await updateMutation.mutateAsync({
+        id: editingReminder.id,
+        data: formData
+      });
+    } else {
+      await createMutation.mutateAsync({
+        ...formData,
+        client_id: clientId || null,
+        credit_id: creditId || null,
+        assigned_to: currentUser?.email || null
+      });
+    }
     setDialogOpen(false);
+    setEditingReminder(null);
     setFormData({ title: '', description: '', due_date: '', priority: 'Media' });
+  };
+
+  const handleEdit = (reminder) => {
+    setEditingReminder(reminder);
+    setFormData({
+      title: reminder.title,
+      description: reminder.description || '',
+      due_date: reminder.due_date,
+      priority: reminder.priority
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (reminderId) => {
+    if (confirm('¿Eliminar este recordatorio?')) {
+      await deleteMutation.mutateAsync(reminderId);
+    }
   };
 
   const toggleComplete = async (reminder) => {
@@ -231,16 +264,36 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
                   className="mt-1"
                 />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`font-medium ${reminder.completed ? 'line-through text-slate-400' : ''}`}>
-                      {reminder.title}
-                    </span>
-                    <Badge className={priorityColors[reminder.priority]}>
-                      {reminder.priority}
-                    </Badge>
-                    {isOverdue(reminder.due_date) && !reminder.completed && (
-                      <AlertTriangle className="h-4 w-4 text-red-500" />
-                    )}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className={`font-medium ${reminder.completed ? 'line-through text-slate-400' : ''}`}>
+                        {reminder.title}
+                      </span>
+                      <Badge className={priorityColors[reminder.priority]}>
+                        {reminder.priority}
+                      </Badge>
+                      {isOverdue(reminder.due_date) && !reminder.completed && (
+                        <AlertTriangle className="h-4 w-4 text-red-500" />
+                      )}
+                    </div>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7"
+                        onClick={() => handleEdit(reminder)}
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-7 w-7"
+                        onClick={() => handleDelete(reminder.id)}
+                      >
+                        <Trash2 className="h-3 w-3 text-red-500" />
+                      </Button>
+                    </div>
                   </div>
                   {reminder.description && (
                     <p className="text-sm text-slate-500 mt-1">{reminder.description}</p>
@@ -267,7 +320,7 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nuevo Recordatorio</DialogTitle>
+            <DialogTitle>{editingReminder ? 'Editar Recordatorio' : 'Nuevo Recordatorio'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>

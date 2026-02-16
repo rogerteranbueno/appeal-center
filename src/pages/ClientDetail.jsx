@@ -21,7 +21,8 @@ import {
   Loader2,
   MessageSquare,
   Briefcase,
-  Sparkles
+  Sparkles,
+  Clipboard
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,7 @@ import {
 import { formatCurrency, formatDate, calculateOpportunityStatus } from '@/components/utils/creditUtils';
 import AccessFormDialog from '@/components/clients/AccessFormDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
-import CommentsDialog from '@/components/clients/CommentsDialog';
+import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import DocumentsSection from '@/components/clients/DocumentsSection';
 import RemindersWidget from '@/components/reminders/RemindersWidget';
 import { AISuggestProduct, AIGenerateContract } from '@/components/ai/AISuggestions';
@@ -57,8 +58,8 @@ export default function ClientDetail() {
   const [editingCredit, setEditingCredit] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [showPasswords, setShowPasswords] = useState({});
-  const [commentsDialogOpen, setCommentsDialogOpen] = useState(false);
-  const [selectedCreditForComments, setSelectedCreditForComments] = useState(null);
+  const [bitacoraDialogOpen, setBitacoraDialogOpen] = useState(false);
+  const [selectedCreditForBitacora, setSelectedCreditForBitacora] = useState(null);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [selectedCreditForContract, setSelectedCreditForContract] = useState(null);
 
@@ -350,17 +351,19 @@ export default function ClientDetail() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => { 
-                                setSelectedCreditForComments(credit.id); 
-                                setCommentsDialogOpen(true); 
-                              }}
-                            >
-                              <MessageSquare className="h-4 w-4 mr-1" />
-                              Bitácora
-                            </Button>
+                            {credit.status === 'En Proceso' || credit.status === 'En espera de saldos' ? (
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => { 
+                                  setSelectedCreditForBitacora(credit.id); 
+                                  setBitacoraDialogOpen(true); 
+                                }}
+                              >
+                                <Clipboard className="h-4 w-4 mr-1" />
+                                Bitácora
+                              </Button>
+                            ) : null}
                             {credit.status === 'Autorizado' && (
                               <Button 
                                 variant="outline" 
@@ -567,10 +570,10 @@ export default function ClientDetail() {
         onSave={handleSaveCredit}
       />
 
-      <CommentsDialog
-        open={commentsDialogOpen}
-        onOpenChange={setCommentsDialogOpen}
-        creditId={selectedCreditForComments}
+      <BitacoraDialog
+        open={bitacoraDialogOpen}
+        onOpenChange={setBitacoraDialogOpen}
+        creditId={selectedCreditForBitacora}
       />
 
       {client && selectedCreditForContract && (
