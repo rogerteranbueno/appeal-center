@@ -36,6 +36,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { formatCurrency, calculateOpportunityStatus } from '@/components/utils/creditUtils';
+import { LeadScoreDisplay } from '@/components/leads/LeadScoreCalculator';
 
 export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
   const [search, setSearch] = useState('');
@@ -201,6 +202,7 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
                   </div>
                 </TableHead>
                 <TableHead>Clasificación</TableHead>
+                <TableHead>Score</TableHead>
                 <TableHead>Último crédito</TableHead>
                 <TableHead>Oportunidad</TableHead>
                 <TableHead className="w-12"></TableHead>
@@ -231,6 +233,18 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
                       <Badge className={classificationColors[client.classification] || 'bg-slate-100'}>
                         {client.classification || 'Regular'}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {client.lead_score > 0 && (
+                        <div className="flex items-center gap-2">
+                          <LeadScoreDisplay 
+                            score={client.lead_score} 
+                            temperature={client.lead_temperature || 'Frío'} 
+                            size="sm" 
+                          />
+                          <span className="text-xs text-slate-500">{client.lead_score}</span>
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell>
                       {client.latestCreditStatus ? (

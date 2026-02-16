@@ -3,23 +3,24 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from './utils';
 import { base44 } from '@/api/base44Client';
 import { 
-  LayoutDashboard, 
-  Users, 
-  UserCog,
-  Menu,
-  X,
-  LogOut,
-  ChevronRight,
-  ClipboardList,
-  DollarSign,
-  Calendar,
-  Shield,
-  FileText,
-  Key
-} from 'lucide-react';
+        LayoutDashboard, 
+        Users, 
+        UserCog,
+        Menu,
+        X,
+        LogOut,
+        ChevronRight,
+        ClipboardList,
+        DollarSign,
+        Calendar,
+        Shield,
+        FileText,
+        Key,
+        Flame
+      } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
-import NotificationsDropdown from '@/components/layout/NotificationsDropdown';
+import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotesPanel from '@/components/layout/NotesPanel';
 
 export default function Layout({ children, currentPageName }) {
@@ -61,6 +62,7 @@ export default function Layout({ children, currentPageName }) {
   const navigation = [
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
     { name: 'Clientes', page: 'Clients', icon: Users },
+    { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame },
     { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar },
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
@@ -102,7 +104,7 @@ export default function Layout({ children, currentPageName }) {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
-            <NotificationsDropdown />
+            <NotificationCenter />
           </div>
         </div>
       </div>
@@ -110,7 +112,7 @@ export default function Layout({ children, currentPageName }) {
       {/* Desktop header */}
       <div className="hidden lg:flex fixed top-0 left-64 right-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3 items-center justify-end gap-4">
         <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
-        <NotificationsDropdown />
+        <NotificationCenter />
       </div>
 
       {/* Sidebar */}

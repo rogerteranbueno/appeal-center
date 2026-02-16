@@ -59,6 +59,8 @@ import Reportes from './pages/Reportes';
 import RolesAdmin from './pages/RolesAdmin';
 import SabanaPagos from './pages/SabanaPagos';
 import UsersAdmin from './pages/UsersAdmin';
+import NotificationSettings from './pages/NotificationSettings';
+import LeadScoring from './pages/LeadScoring';
 import __Layout from './Layout.jsx';
 
 
@@ -75,6 +77,8 @@ export const PAGES = {
     "RolesAdmin": RolesAdmin,
     "SabanaPagos": SabanaPagos,
     "UsersAdmin": UsersAdmin,
+    "NotificationSettings": NotificationSettings,
+    "LeadScoring": LeadScoring,
 }
 
 export const pagesConfig = {

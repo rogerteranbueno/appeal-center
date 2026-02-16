@@ -46,6 +46,7 @@ import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import DocumentsSection from '@/components/clients/DocumentsSection';
 import RemindersWidget from '@/components/reminders/RemindersWidget';
 import { AISuggestProduct, AIGenerateContract } from '@/components/ai/AISuggestions';
+import LeadScoringPanel from '@/components/leads/LeadScoringPanel';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -203,10 +204,15 @@ export default function ClientDetail() {
         </div>
       </div>
 
+      {/* Lead Scoring */}
+      {client.pipeline_stage !== 'Activo' && (
+        <LeadScoringPanel client={client} />
+      )}
+
       {/* Client Info Card */}
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
             <User className="h-5 w-5 text-emerald-600" />
             Información del Cliente
           </CardTitle>
