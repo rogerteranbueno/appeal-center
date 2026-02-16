@@ -27,6 +27,11 @@ export default function LeadScoring() {
     queryFn: () => base44.entities.Credit.list()
   });
 
+  const { data: allInteractions = [] } = useQuery({
+    queryKey: ['allInteractions'],
+    queryFn: () => base44.entities.ClientInteraction.list()
+  });
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Client.update(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] })
@@ -38,7 +43,8 @@ export default function LeadScoring() {
       let hotLeadsFound = 0;
       
       for (const client of clients) {
-        const score = calculateLeadScore(client, credits);
+        const clientInteractions = allInteractions.filter(i => i.client_id === client.id);
+        const score = calculateLeadScore(client, credits, clientInteractions);
         const temperature = getLeadTemperature(score);
         
         await updateMutation.mutateAsync({

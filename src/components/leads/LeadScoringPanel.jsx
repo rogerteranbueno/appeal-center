@@ -19,6 +19,12 @@ export default function LeadScoringPanel({ client }) {
     queryFn: () => base44.entities.Credit.list()
   });
 
+  const { data: interactions = [] } = useQuery({
+    queryKey: ['interactions', client.id],
+    queryFn: () => base44.entities.ClientInteraction.filter({ client_id: client.id }),
+    enabled: !!client.id
+  });
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Client.update(id, data),
     onSuccess: () => {
@@ -30,7 +36,7 @@ export default function LeadScoringPanel({ client }) {
   const handleRecalculate = async () => {
     setIsCalculating(true);
     try {
-      const { score, temperature } = await updateClientScore(client, credits);
+      const { score, temperature } = await updateClientScore(client, credits, interactions);
       
       // Check if lead became hot and notify
       if (temperature === 'Caliente' && client.lead_temperature !== 'Caliente') {
@@ -98,11 +104,11 @@ export default function LeadScoringPanel({ client }) {
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs text-slate-600 dark:text-slate-400">Información completa</span>
                   <span className="text-xs font-medium">
-                    {[client.phone, client.birth_date, client.bank, client.rfc, client.convenio].filter(Boolean).length * 4}/20
+                    {[client.phone, client.birth_date, client.bank, client.rfc, client.convenio].filter(Boolean).length * 3}/15
                   </span>
                 </div>
                 <Progress 
-                  value={[client.phone, client.birth_date, client.bank, client.rfc, client.convenio].filter(Boolean).length * 20} 
+                  value={([client.phone, client.birth_date, client.bank, client.rfc, client.convenio].filter(Boolean).length / 5) * 100} 
                   className="h-2" 
                 />
               </div>
@@ -111,7 +117,7 @@ export default function LeadScoringPanel({ client }) {
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs text-slate-600 dark:text-slate-400">Capacidad de ingreso</span>
                   <span className="text-xs font-medium">
-                    {Math.min(25, Math.floor((client.income || 0) / 2000))}/25
+                    {Math.min(20, Math.floor((client.income || 0) / 2500))}/20
                   </span>
                 </div>
                 <Progress 
@@ -122,9 +128,22 @@ export default function LeadScoringPanel({ client }) {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-slate-600 dark:text-slate-400">Interacciones</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400">Actividad digital</span>
                   <span className="text-xs font-medium">
-                    {Math.min(20, (client.interaction_count || 0) * 4)}/20
+                    {Math.min(15, interactions.length)}/15
+                  </span>
+                </div>
+                <Progress 
+                  value={Math.min(100, (interactions.length / 15) * 100)} 
+                  className="h-2" 
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-slate-600 dark:text-slate-400">Engagement</span>
+                  <span className="text-xs font-medium">
+                    {Math.min(15, (client.interaction_count || 0) * 3)}/15
                   </span>
                 </div>
                 <Progress 

@@ -45,8 +45,9 @@ import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import DocumentsSection from '@/components/clients/DocumentsSection';
 import RemindersWidget from '@/components/reminders/RemindersWidget';
-import { AISuggestProduct, AIGenerateContract } from '@/components/ai/AISuggestions';
+import { AISuggestProduct } from '@/components/ai/AISuggestions';
 import LeadScoringPanel from '@/components/leads/LeadScoringPanel';
+import CreditContractGenerator from '@/components/credits/CreditContractGenerator';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -583,7 +584,7 @@ export default function ClientDetail() {
       />
 
       {client && selectedCreditForContract && (
-        <AIGenerateContract
+        <CreditContractGenerator
           open={contractDialogOpen}
           onOpenChange={setContractDialogOpen}
           client={client}
