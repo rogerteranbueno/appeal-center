@@ -217,7 +217,7 @@ export default function RemindersWidget({ clientId, creditId, compact = false })
             {reminders.map(reminder => (
               <div 
                 key={reminder.id}
-                className={`flex items-start gap-3 p-3 rounded-lg ${
+                className={`group flex items-start gap-3 p-3 rounded-lg ${
                   reminder.completed 
                     ? 'bg-slate-50 dark:bg-slate-700' 
                     : isOverdue(reminder.due_date) 
