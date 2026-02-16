@@ -17,6 +17,7 @@ import TaskKanbanView from '@/components/tasks/TaskKanbanView';
 import TaskListView from '@/components/tasks/TaskListView';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
 import { toast } from 'sonner';
+import ProtectedAction from '@/components/permissions/ProtectedAction';
 
 export default function Tasks() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -156,16 +157,18 @@ export default function Tasks() {
             Organiza y da seguimiento a las tareas del equipo
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setEditingTask(null);
-            setTaskFormOpen(true);
-          }}
-          className="bg-emerald-600 hover:bg-emerald-700"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Nueva tarea
-        </Button>
+        <ProtectedAction entity="tasks" action="create">
+          <Button
+            onClick={() => {
+              setEditingTask(null);
+              setTaskFormOpen(true);
+            }}
+            className="bg-emerald-600 hover:bg-emerald-700"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Nueva tarea
+          </Button>
+        </ProtectedAction>
       </div>
 
       {/* Stats */}

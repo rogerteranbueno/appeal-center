@@ -25,12 +25,14 @@ import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotesPanel from '@/components/layout/NotesPanel';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
   const location = useLocation();
+  const { can, isAdmin } = usePermissions();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -63,19 +65,19 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navigation = [
-    { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
-    { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp },
-    { name: 'Clientes', page: 'Clients', icon: Users },
-    { name: 'Tareas', page: 'Tasks', icon: CheckSquare },
-    { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame },
-    { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar },
-    { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },
-    { name: 'Comisiones', page: 'Comisiones', icon: DollarSign },
-    { name: 'Reportes', page: 'Reportes', icon: FileText },
-    { name: 'Asesores', page: 'Advisors', icon: UserCog },
-    { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow },
-    { name: 'Usuarios', page: 'UsersAdmin', icon: Shield },
-    { name: 'Roles', page: 'RolesAdmin', icon: Key },
+    { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null },
+    { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp, requirePermission: { entity: 'communications', action: 'view' } },
+    { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
+    { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' } },
+    { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' } },
+    { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' } },
+    { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'credits', action: 'edit' } },
+    { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'credits', action: 'view' } },
+    { name: 'Reportes', page: 'Reportes', icon: FileText, requirePermission: { entity: 'credits', action: 'view' } },
+    { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
+    { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
+    { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, requirePermission: { entity: 'users', action: 'view' } },
+    { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
   ];
 
   const handleLogout = () => {
@@ -138,6 +140,10 @@ export default function Layout({ children, currentPageName }) {
           {/* Navigation */}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
+              // Check permissions
+              if (item.adminOnly && !isAdmin) return null;
+              if (item.requirePermission && !can(item.requirePermission.entity, item.requirePermission.action)) return null;
+
               const isActive = currentPageName === item.page;
               return (
                 <Link

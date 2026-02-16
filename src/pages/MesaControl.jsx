@@ -22,6 +22,7 @@ import AddTramiteDialog from '@/components/mesa/AddTramiteDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
 import BitacoraDialog from '@/components/mesa/BitacoraDialog';
+import ProtectedAction from '@/components/permissions/ProtectedAction';
 
 export default function MesaControl() {
   const queryClient = useQueryClient();
@@ -296,24 +297,28 @@ export default function MesaControl() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </Link>
-                            <Button 
-                              variant="default" 
-                              size="sm"
-                              className="bg-emerald-600 hover:bg-emerald-700"
-                              onClick={() => handleAuthorize(credit)}
-                            >
-                              <CheckCircle className="h-4 w-4 mr-1" />
-                              Autorizar
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20"
-                              onClick={() => handleReject(credit)}
-                            >
-                              <XCircle className="h-4 w-4 mr-1" />
-                              Rechazar
-                            </Button>
+                            <ProtectedAction entity="credits" action="edit">
+                             <Button 
+                               variant="default" 
+                               size="sm"
+                               className="bg-emerald-600 hover:bg-emerald-700"
+                               onClick={() => handleAuthorize(credit)}
+                             >
+                               <CheckCircle className="h-4 w-4 mr-1" />
+                               Autorizar
+                             </Button>
+                            </ProtectedAction>
+                            <ProtectedAction entity="credits" action="edit">
+                             <Button 
+                               variant="outline" 
+                               size="sm"
+                               className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20"
+                               onClick={() => handleReject(credit)}
+                             >
+                               <XCircle className="h-4 w-4 mr-1" />
+                               Rechazar
+                             </Button>
+                            </ProtectedAction>
                           </div>
                         </TableCell>
                       </TableRow>
