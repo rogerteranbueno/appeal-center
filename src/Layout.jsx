@@ -16,7 +16,8 @@ import {
         Shield,
         FileText,
         Key,
-        Flame
+        Flame,
+        CheckSquare
       } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -62,6 +63,7 @@ export default function Layout({ children, currentPageName }) {
   const navigation = [
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard },
     { name: 'Clientes', page: 'Clients', icon: Users },
+    { name: 'Tareas', page: 'Tasks', icon: CheckSquare },
     { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame },
     { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar },
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList },

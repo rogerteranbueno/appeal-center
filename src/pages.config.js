@@ -61,6 +61,7 @@ import SabanaPagos from './pages/SabanaPagos';
 import UsersAdmin from './pages/UsersAdmin';
 import NotificationSettings from './pages/NotificationSettings';
 import LeadScoring from './pages/LeadScoring';
+import Tasks from './pages/Tasks';
 import __Layout from './Layout.jsx';
 
 
@@ -79,6 +80,7 @@ export const PAGES = {
     "UsersAdmin": UsersAdmin,
     "NotificationSettings": NotificationSettings,
     "LeadScoring": LeadScoring,
+    "Tasks": Tasks,
 }
 
 export const pagesConfig = {
