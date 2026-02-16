@@ -53,11 +53,14 @@ import CommunicationHistory from '@/components/crm/CommunicationHistory';
 import OpportunitiesPanel from '@/components/crm/OpportunitiesPanel';
 import AIActionSuggestions from '@/components/ai/AIActionSuggestions';
 import ContentGenerator from '@/components/ai/ContentGenerator';
+import AuditHistory from '@/components/audit/AuditHistory';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const clientId = urlParams.get('id');
   const queryClient = useQueryClient();
+  const { logChange } = useAuditLog();
 
   const [accessFormOpen, setAccessFormOpen] = useState(false);
   const [creditFormOpen, setCreditFormOpen] = useState(false);
@@ -130,7 +133,11 @@ export default function ClientDetail() {
   });
 
   const updateCreditMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Credit.update(id, data),
+    mutationFn: async ({ id, data, oldData }) => {
+      const result = await base44.entities.Credit.update(id, data);
+      await logChange('Credit', id, 'update', oldData, data);
+      return result;
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits', clientId] })
   });
 
@@ -150,9 +157,10 @@ export default function ClientDetail() {
 
   const handleSaveCredit = async (data) => {
     if (editingCredit) {
-      await updateCreditMutation.mutateAsync({ id: editingCredit.id, data });
+      await updateCreditMutation.mutateAsync({ id: editingCredit.id, data, oldData: editingCredit });
     } else {
-      await createCreditMutation.mutateAsync(data);
+      const newCredit = await createCreditMutation.mutateAsync(data);
+      await logChange('Credit', newCredit.id, 'create', null, data);
     }
     setEditingCredit(null);
   };
@@ -322,6 +330,10 @@ export default function ClientDetail() {
           <TabsTrigger value="opportunities" className="gap-2">
             <TrendingUp className="h-4 w-4" />
             Oportunidades
+          </TabsTrigger>
+          <TabsTrigger value="audit" className="gap-2">
+            <History className="h-4 w-4" />
+            Historial
           </TabsTrigger>
           </TabsList>
 
@@ -509,6 +521,11 @@ export default function ClientDetail() {
               <ContentGenerator client={client} />
             </div>
           </div>
+        </TabsContent>
+
+        {/* Audit Tab */}
+        <TabsContent value="audit">
+          <AuditHistory entityType="Client" entityId={clientId} />
         </TabsContent>
 
         {/* Accesses Tab */}

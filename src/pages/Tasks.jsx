@@ -18,6 +18,7 @@ import TaskListView from '@/components/tasks/TaskListView';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
 import { toast } from 'sonner';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 export default function Tasks() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -27,6 +28,7 @@ export default function Tasks() {
   const [taskFormOpen, setTaskFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const queryClient = useQueryClient();
+  const { logChange } = useAuditLog();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -67,7 +69,11 @@ export default function Tasks() {
   });
 
   const updateTaskMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Task.update(id, data),
+    mutationFn: async ({ id, data, oldData }) => {
+      const result = await base44.entities.Task.update(id, data);
+      await logChange('Task', id, 'update', oldData, data);
+      return result;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       toast.success('Tarea actualizada');
@@ -76,9 +82,10 @@ export default function Tasks() {
 
   const handleSaveTask = async (data) => {
     if (editingTask) {
-      await updateTaskMutation.mutateAsync({ id: editingTask.id, data });
+      await updateTaskMutation.mutateAsync({ id: editingTask.id, data, oldData: editingTask });
     } else {
-      await createTaskMutation.mutateAsync(data);
+      const newTask = await createTaskMutation.mutateAsync(data);
+      await logChange('Task', newTask.id, 'create', null, data);
     }
     setEditingTask(null);
   };

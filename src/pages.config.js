@@ -49,6 +49,7 @@
  */
 import Advisors from './pages/Advisors';
 import Birthdays from './pages/Birthdays';
+import CRMDashboard from './pages/CRMDashboard';
 import ClientDetail from './pages/ClientDetail';
 import Clients from './pages/Clients';
 import Comisiones from './pages/Comisiones';
@@ -63,13 +64,13 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
-import CRMDashboard from './pages/CRMDashboard';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "Advisors": Advisors,
     "Birthdays": Birthdays,
+    "CRMDashboard": CRMDashboard,
     "ClientDetail": ClientDetail,
     "Clients": Clients,
     "Comisiones": Comisiones,
@@ -84,7 +85,6 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
-    "CRMDashboard": CRMDashboard,
 }
 
 export const pagesConfig = {

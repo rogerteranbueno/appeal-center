@@ -19,6 +19,7 @@ import ClientsTable from '@/components/clients/ClientsTable';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
 import ClientPipeline from '@/components/clients/ClientPipeline';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 export default function Clients() {
   const [formOpen, setFormOpen] = useState(false);

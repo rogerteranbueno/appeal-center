@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 const ENTITIES = [
   { key: 'clients', label: 'Clientes', description: 'Gestión de clientes' },
@@ -43,6 +44,7 @@ export default function RoleEditor({ open, onOpenChange, role }) {
     is_system: false
   });
   const queryClient = useQueryClient();
+  const { logChange } = useAuditLog();
 
   useEffect(() => {
     if (role) {
@@ -75,9 +77,13 @@ export default function RoleEditor({ open, onOpenChange, role }) {
   const saveMutation = useMutation({
     mutationFn: async (data) => {
       if (role) {
-        return await base44.entities.Role.update(role.id, data);
+        const result = await base44.entities.Role.update(role.id, data);
+        await logChange('Role', role.id, 'update', role, data);
+        return result;
       } else {
-        return await base44.entities.Role.create(data);
+        const newRole = await base44.entities.Role.create(data);
+        await logChange('Role', newRole.id, 'create', null, data);
+        return newRole;
       }
     },
     onSuccess: () => {

@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import RoleEditor from '@/components/roles/RoleEditor';
 import { toast } from 'sonner';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 export default function RolesAdmin() {
   const [editorOpen, setEditorOpen] = useState(false);
