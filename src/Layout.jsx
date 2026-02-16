@@ -26,6 +26,7 @@ import ThemeToggle from '@/components/layout/ThemeToggle';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotesPanel from '@/components/layout/NotesPanel';
 import { usePermissions } from '@/components/permissions/usePermissions';
+import InitialUsersSetup from '@/components/admin/InitialUsersSetup';
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -203,6 +204,9 @@ export default function Layout({ children, currentPageName }) {
 
       {/* Notes Panel */}
       <NotesPanel />
-    </div>
-  );
-}
+
+      {/* Initial Users Setup */}
+      <InitialUsersSetup />
+      </div>
+      );
+      }
