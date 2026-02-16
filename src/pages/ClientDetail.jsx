@@ -96,6 +96,18 @@ export default function ClientDetail() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
+  const { data: communications = [] } = useQuery({
+    queryKey: ['communications', clientId],
+    queryFn: () => base44.entities.Communication.filter({ client_id: clientId }, '-created_date'),
+    enabled: !!clientId
+  });
+
+  const { data: opportunities = [] } = useQuery({
+    queryKey: ['opportunities', clientId],
+    queryFn: () => base44.entities.Opportunity.filter({ client_id: clientId }),
+    enabled: !!clientId
+  });
+
   // Mutations
   const createAccessMutation = useMutation({
     mutationFn: (data) => base44.entities.ClientAccess.create(data),
