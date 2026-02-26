@@ -72,6 +72,7 @@ export default function ClientDetail() {
   const [selectedCreditForBitacora, setSelectedCreditForBitacora] = useState(null);
   const [contractDialogOpen, setContractDialogOpen] = useState(false);
   const [selectedCreditForContract, setSelectedCreditForContract] = useState(null);
+  const [scoringExpanded, setScoringExpanded] = useState(false);
 
   const { data: client, isLoading: loadingClient } = useQuery({
     queryKey: ['client', clientId],
@@ -175,6 +176,7 @@ export default function ClientDetail() {
   };
 
   const classificationColors = {
+    Nuevo: 'bg-blue-100 text-blue-800',
     VIP: 'bg-amber-100 text-amber-800',
     Regular: 'bg-slate-100 text-slate-700',
     Blacklist: 'bg-red-100 text-red-800'
@@ -230,9 +232,29 @@ export default function ClientDetail() {
         </div>
       </div>
 
-      {/* Lead Scoring */}
+      {/* Lead Scoring - Collapsible */}
       {client.pipeline_stage !== 'Activo' && (
-        <LeadScoringPanel client={client} />
+        <div className="border rounded-lg bg-white dark:bg-slate-800">
+          <button
+            onClick={() => setScoringExpanded(!scoringExpanded)}
+            className="w-full flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-purple-600" />
+              <span className="font-semibold text-slate-900 dark:text-white">Scoring de Lead</span>
+            </div>
+            {scoringExpanded ? (
+              <ChevronUp className="h-5 w-5 text-slate-400" />
+            ) : (
+              <ChevronDown className="h-5 w-5 text-slate-400" />
+            )}
+          </button>
+          {scoringExpanded && (
+            <div className="p-4 border-t">
+              <LeadScoringPanel client={client} />
+            </div>
+          )}
+        </div>
       )}
 
       {/* Client Info Card */}
@@ -353,22 +375,7 @@ export default function ClientDetail() {
                 </Button>
               </div>
             </CardHeader>
-            {client && (
-              <div className="px-6 pb-4">
-                <AISuggestProduct 
-                  client={client} 
-                  onSelect={(suggestion) => {
-                    setEditingCredit({
-                      product_type: suggestion.product_type,
-                      modality: suggestion.modality,
-                      amount: suggestion.suggested_amount,
-                      term_months: suggestion.suggested_term
-                    });
-                    setCreditFormOpen(true);
-                  }}
-                />
-              </div>
-            )}
+
             <CardContent>
               {loadingCredits ? (
                 <div className="space-y-4">
@@ -468,16 +475,20 @@ export default function ClientDetail() {
                             <p className="font-medium">{formatDate(credit.start_date)}</p>
                           </div>
                           <div>
-                            <p className="text-slate-500">Término</p>
-                            <p className="font-medium">{formatDate(credit.end_date)}</p>
+                            <p className="text-slate-500">Autorizado</p>
+                            <p className="font-medium">{formatDate(credit.authorized_date)}</p>
                           </div>
                           <div>
                             <p className="text-slate-500">CAT</p>
                             <p className="font-medium">{credit.cat ? `${credit.cat}%` : '-'}</p>
                           </div>
                           <div>
+                            <p className="text-slate-500">Tasa</p>
+                            <p className="font-medium">{credit.tasa ? `${credit.tasa}%` : '-'}</p>
+                          </div>
+                          <div>
                             <p className="text-slate-500">Descuento</p>
-                            <p className="font-medium">{credit.discount ? `${credit.discount}%` : '-'}</p>
+                            <p className="font-medium">{formatCurrency(credit.discount)}</p>
                           </div>
                         </div>
                       </div>
@@ -501,26 +512,12 @@ export default function ClientDetail() {
 
         {/* Communications Tab */}
         <TabsContent value="communications">
-          <div className="space-y-6">
-            <AIActionSuggestions 
-              client={client} 
-              communications={communications} 
-              opportunities={opportunities}
-            />
-            <CommunicationHistory clientId={clientId} />
-          </div>
+          <CommunicationHistory clientId={clientId} />
         </TabsContent>
 
         {/* Opportunities Tab */}
         <TabsContent value="opportunities">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <OpportunitiesPanel clientId={clientId} />
-            </div>
-            <div>
-              <ContentGenerator client={client} />
-            </div>
-          </div>
+          <OpportunitiesPanel clientId={clientId} />
         </TabsContent>
 
         {/* Audit Tab */}
