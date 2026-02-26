@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Plus, Loader2, LayoutGrid, Table as TableIcon } from 'lucide-react';
+import { Plus, Loader2, LayoutGrid, Table as TableIcon, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -37,6 +37,15 @@ export default function Clients() {
   const [deleteClient, setDeleteClient] = useState(null);
   const [viewMode, setViewMode] = useState('table');
   const queryClient = useQueryClient();
+  const { canDownloadReports, logChange } = usePermissions();
+  const [filters, setFilters] = useState({
+    search: '',
+    classification: 'all',
+    financiera: 'all',
+    convenio: 'all',
+    dateFrom: '',
+    dateTo: ''
+  });
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -89,6 +98,62 @@ export default function Clients() {
     setFormOpen(true);
   };
 
+  // Apply filters
+  const filteredClients = clients.filter(client => {
+    if (filters.search) {
+      const search = filters.search.toLowerCase();
+      const matchesSearch = 
+        client.full_name?.toLowerCase().includes(search) ||
+        client.phone?.includes(search) ||
+        client.rfc?.toLowerCase().includes(search);
+      if (!matchesSearch) return false;
+    }
+
+    if (filters.classification !== 'all' && client.classification !== filters.classification) {
+      return false;
+    }
+
+    if (filters.financiera !== 'all') {
+      const clientCredits = credits.filter(c => c.client_id === client.id);
+      const hasFinanciera = clientCredits.some(c => c.financiera === filters.financiera);
+      if (!hasFinanciera) return false;
+    }
+
+    if (filters.convenio !== 'all' && client.convenio !== filters.convenio) {
+      return false;
+    }
+
+    if (filters.dateFrom) {
+      const clientDate = new Date(client.created_date);
+      const fromDate = new Date(filters.dateFrom);
+      if (clientDate < fromDate) return false;
+    }
+
+    if (filters.dateTo) {
+      const clientDate = new Date(client.created_date);
+      const toDate = new Date(filters.dateTo);
+      if (clientDate > toDate) return false;
+    }
+
+    return true;
+  });
+
+  const prepareClientExportData = () => {
+    const headers = ['Nombre', 'Teléfono', 'Banco', 'Convenio', 'Ingreso', 'Clasificación', 'RFC', 'CURP', 'Fecha Registro'];
+    const rows = filteredClients.map(client => [
+      client.full_name || '',
+      client.phone || '',
+      client.bank || '',
+      client.convenio || '',
+      formatCurrency(client.income),
+      client.classification || 'Regular',
+      client.rfc || '',
+      client.curp || '',
+      new Date(client.created_date).toLocaleDateString('es-MX')
+    ]);
+    return { headers, rows };
+  };
+
   const isLoading = loadingClients || loadingCredits;
 
   return (
@@ -97,9 +162,37 @@ export default function Clients() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Clientes</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Gestión de clientes y seguimiento</p>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">
+            Gestión de clientes y seguimiento • {filteredClients.length} cliente(s)
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {canDownloadReports() && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => {
+                  const { headers, rows } = prepareClientExportData();
+                  exportToExcel(rows, headers, 'clientes');
+                }}>
+                  <FileSpreadsheet className="h-4 w-4 mr-2" />
+                  Excel (.xlsx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => {
+                  const { headers, rows } = prepareClientExportData();
+                  exportToPDF(rows, headers, 'clientes', 'Listado de Clientes');
+                }}>
+                  <FileText className="h-4 w-4 mr-2" />
+                  PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <div className="flex bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
             <Button
               variant={viewMode === 'table' ? 'default' : 'ghost'}
@@ -125,6 +218,8 @@ export default function Clients() {
         </div>
       </div>
 
+      <ClientFilters filters={filters} setFilters={setFilters} credits={credits} />
+
       {/* Content */}
       {isLoading ? (
         <div className="space-y-4">
@@ -133,13 +228,13 @@ export default function Clients() {
         </div>
       ) : viewMode === 'table' ? (
         <ClientsTable
-          clients={clients}
+          clients={filteredClients}
           credits={credits}
           onEdit={handleEdit}
           onDelete={setDeleteClient}
         />
       ) : (
-        <ClientPipeline clients={clients} />
+        <ClientPipeline clients={filteredClients} />
       )}
 
       {/* Form Dialog */}
