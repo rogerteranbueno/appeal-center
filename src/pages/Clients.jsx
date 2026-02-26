@@ -58,7 +58,29 @@ export default function Clients() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Client.create(data),
+    mutationFn: async (data) => {
+      const newClient = await base44.entities.Client.create(data);
+      // Auto-create onboarding
+      try {
+        await base44.entities.ClientOnboarding.create({
+          client_id: newClient.id,
+          current_step: 1,
+          status: 'En Progreso',
+          started_date: new Date().toISOString(),
+          steps_completed: {
+            personal_info: false,
+            financial_info: false,
+            documents: false,
+            initial_assessment: false,
+            final_review: false,
+          },
+          documents_required: [],
+        });
+      } catch (error) {
+        console.log('Onboarding creation skipped');
+      }
+      return newClient;
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] })
   });
 

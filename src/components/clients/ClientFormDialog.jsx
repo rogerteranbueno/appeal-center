@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 const INITIAL_STATE = {
   full_name: '',
@@ -65,9 +66,14 @@ export default function ClientFormDialog({ open, onOpenChange, client, onSave })
       income: formData.income ? parseFloat(formData.income) : null
     };
     
-    await onSave(dataToSave);
-    setSaving(false);
-    onOpenChange(false);
+    try {
+      await onSave(dataToSave);
+      onOpenChange(false);
+    } catch (error) {
+      console.error('Error saving client:', error);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
