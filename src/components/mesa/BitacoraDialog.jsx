@@ -25,13 +25,13 @@ import { Plus, FileText } from 'lucide-react';
 import { formatDate } from '@/components/utils/creditUtils';
 
 const actionTypeColors = {
-  'Bitácora': 'bg-blue-100 text-blue-800',
-  'Procesos': 'bg-purple-100 text-purple-800',
-  'Dispersión': 'bg-green-100 text-green-800',
-  'En Apertura': 'bg-yellow-100 text-yellow-800',
-  'Aperturada': 'bg-indigo-100 text-indigo-800',
-  'Autorizada': 'bg-emerald-100 text-emerald-800',
-  'Persona': 'bg-pink-100 text-pink-800',
+  'En proceso': 'bg-blue-100 text-blue-800',
+  'Se envió documentación': 'bg-purple-100 text-purple-800',
+  'Se envió condicionante': 'bg-yellow-100 text-yellow-800',
+  'En revisión': 'bg-amber-100 text-amber-800',
+  'Autorizado': 'bg-emerald-100 text-emerald-800',
+  'Dispersado': 'bg-green-100 text-green-800',
+  'Cancelado': 'bg-red-100 text-red-800',
   'Comentarios': 'bg-slate-100 text-slate-800'
 };
 
@@ -40,7 +40,7 @@ export default function BitacoraDialog({ open, onOpenChange, creditId }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [formData, setFormData] = useState({
-    action_type: 'Procesos',
+    action_type: 'En proceso',
     action_detail: ''
   });
 
@@ -68,7 +68,7 @@ export default function BitacoraDialog({ open, onOpenChange, creditId }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['creditLogs', creditId] });
       setFormOpen(false);
-      setFormData({ action_type: 'Procesos', action_detail: '' });
+      setFormData({ action_type: 'En proceso', action_detail: '' });
     }
   });
 
@@ -113,13 +113,13 @@ export default function BitacoraDialog({ open, onOpenChange, creditId }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Bitácora">Bitácora</SelectItem>
-                    <SelectItem value="Procesos">Procesos</SelectItem>
-                    <SelectItem value="Dispersión">Dispersión</SelectItem>
-                    <SelectItem value="En Apertura">En Apertura</SelectItem>
-                    <SelectItem value="Aperturada">Aperturada</SelectItem>
-                    <SelectItem value="Autorizada">Autorizada</SelectItem>
-                    <SelectItem value="Persona">Persona</SelectItem>
+                    <SelectItem value="En proceso">En proceso</SelectItem>
+                    <SelectItem value="Se envió documentación">Se envió documentación</SelectItem>
+                    <SelectItem value="Se envió condicionante">Se envió condicionante</SelectItem>
+                    <SelectItem value="En revisión">En revisión</SelectItem>
+                    <SelectItem value="Autorizado">Autorizado</SelectItem>
+                    <SelectItem value="Dispersado">Dispersado</SelectItem>
+                    <SelectItem value="Cancelado">Cancelado</SelectItem>
                     <SelectItem value="Comentarios">Comentarios</SelectItem>
                   </SelectContent>
                 </Select>

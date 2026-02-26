@@ -193,6 +193,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, onSave })
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="Nuevo">Nuevo</SelectItem>
                   <SelectItem value="VIP">VIP</SelectItem>
                   <SelectItem value="Regular">Regular</SelectItem>
                   <SelectItem value="Blacklist">Blacklist</SelectItem>

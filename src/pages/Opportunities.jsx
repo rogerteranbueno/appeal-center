@@ -120,10 +120,13 @@ export default function Opportunities() {
                     <div className="flex-1">
                       <Link 
                         to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
-                        className="font-medium text-emerald-700 hover:underline"
+                        className="font-medium text-emerald-700 hover:underline text-lg"
                       >
                         {credit.client?.full_name || 'Cliente'}
                       </Link>
+                      {credit.client?.phone && (
+                        <p className="text-sm text-slate-600 mt-0.5">{credit.client.phone}</p>
+                      )}
                       <p className="text-sm text-slate-500 mt-1">
                         {credit.product_type || 'Crédito'} • {formatCurrency(credit.amount)}
                       </p>
