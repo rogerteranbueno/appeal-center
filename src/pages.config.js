@@ -64,6 +64,8 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
+import CustomDashboard from './pages/CustomDashboard';
+import ClientOnboarding from './pages/ClientOnboarding';
 import __Layout from './Layout.jsx';
 
 
@@ -85,6 +87,8 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
+    "CustomDashboard": CustomDashboard,
+    "ClientOnboarding": ClientOnboarding,
 }
 
 export const pagesConfig = {
