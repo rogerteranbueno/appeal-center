@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Shield, Pencil, Trash2, Plus } from 'lucide-react';
+import { Users, Shield, Pencil, Trash2, Plus, Activity } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +51,7 @@ export default function UsersAdmin() {
   const [inviteName, setInviteName] = useState('');
   const [inviteRole, setInviteRole] = useState('user');
   const [loading, setLoading] = useState(false);
+  const [viewingActivity, setViewingActivity] = useState(null);
 
   const { data: users = [], isLoading } = useQuery({
     queryKey: ['users'],
@@ -60,6 +61,23 @@ export default function UsersAdmin() {
   const { data: roles = [] } = useQuery({
     queryKey: ['roles'],
     queryFn: () => base44.entities.Role.list()
+  });
+
+  const { data: auditLogs = [] } = useQuery({
+    queryKey: ['auditLogs', viewingActivity?.email],
+    queryFn: () => base44.entities.AuditLog.filter({ changed_by: viewingActivity?.email }, '-created_date', 50),
+    enabled: !!viewingActivity
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId) => {
+      // Note: Only admins can delete users through Base44's built-in User entity security
+      await base44.entities.User.delete(userId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      setDeleteUser(null);
+    }
   });
 
   const handleInvite = async () => {
@@ -133,17 +151,22 @@ export default function UsersAdmin() {
                   <TableRow>
                     <TableHead>Nombre</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Puesto</TableHead>
+                    <TableHead>Área</TableHead>
                     <TableHead>Rol</TableHead>
                     <TableHead>Fecha Registro</TableHead>
+                    <TableHead>Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {users.map(user => (
                     <TableRow key={user.id}>
-                      <TableCell className="font-medium">
+                      <TableCell className="font-medium dark:text-white">
                         {user.full_name || 'Sin nombre'}
                       </TableCell>
-                      <TableCell>{user.email}</TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-400">{user.position || '-'}</TableCell>
+                      <TableCell className="text-slate-600 dark:text-slate-400">{user.area || '-'}</TableCell>
                       <TableCell>
                         <Badge className={roleColors[user.role] || roleColors.user}>
                           {user.role === 'admin' ? 'Administrador' : 'Usuario'}
@@ -151,6 +174,26 @@ export default function UsersAdmin() {
                       </TableCell>
                       <TableCell className="text-sm text-slate-500">
                         {formatDate(user.created_date)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setViewingActivity(user)}
+                            title="Ver actividad"
+                          >
+                            <Activity className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setDeleteUser(user)}
+                            title="Eliminar usuario"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -160,6 +203,54 @@ export default function UsersAdmin() {
           )}
         </CardContent>
       </Card>
+
+      {/* Activity Dialog */}
+      <Dialog open={!!viewingActivity} onOpenChange={() => setViewingActivity(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Actividad de {viewingActivity?.full_name || viewingActivity?.email}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {auditLogs.length === 0 ? (
+              <p className="text-slate-500 text-center py-8">No hay actividad registrada</p>
+            ) : (
+              auditLogs.map(log => (
+                <div key={log.id} className="p-3 border rounded-lg">
+                  <div className="flex items-start justify-between mb-2">
+                    <Badge variant="outline">{log.entity_type}</Badge>
+                    <span className="text-xs text-slate-500">{formatDate(log.created_date)}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{log.description}</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Acción: <span className="font-medium">{log.action}</span>
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete User Confirmation */}
+      <AlertDialog open={!!deleteUser} onOpenChange={() => setDeleteUser(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar usuario?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará permanentemente a "{deleteUser?.full_name || deleteUser?.email}". Los datos creados por este usuario no se eliminarán.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => deleteUserMutation.mutate(deleteUser.id)}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Invite Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
