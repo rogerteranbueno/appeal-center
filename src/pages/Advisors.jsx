@@ -13,7 +13,10 @@ import {
   Users,
   Award,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  LayoutGrid,
+  List,
+  Search
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -36,7 +39,9 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import AdvisorFormDialog from '@/components/advisors/AdvisorFormDialog';
+import AdvisorsListView from '@/components/advisors/AdvisorsListView';
 import { formatCurrency } from '@/components/utils/creditUtils';
+import { Input } from '@/components/ui/input';
 
 const classificationColors = {
   'Oro': 'bg-amber-400 text-amber-900',
@@ -49,6 +54,8 @@ export default function Advisors() {
   const [editingAdvisor, setEditingAdvisor] = useState(null);
   const [deleteAdvisor, setDeleteAdvisor] = useState(null);
   const [expandedCoordinators, setExpandedCoordinators] = useState({});
+  const [viewMode, setViewMode] = useState('cards');
+  const [searchQuery, setSearchQuery] = useState('');
   const queryClient = useQueryClient();
 
   const { data: advisors = [], isLoading: loadingAdvisors } = useQuery({
@@ -60,6 +67,40 @@ export default function Advisors() {
     queryKey: ['credits'],
     queryFn: () => base44.entities.Credit.list()
   });
+
+  // Auto update advisor status based on sales
+  React.useEffect(() => {
+    const updateAdvisorStatus = async () => {
+      const twoMonthsAgo = new Date();
+      twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
+
+      for (const advisor of advisors) {
+        const advisorCredits = credits.filter(c => c.advisor_id === advisor.id);
+        const recentCredits = advisorCredits.filter(c => {
+          const createdDate = new Date(c.created_date);
+          return createdDate >= twoMonthsAgo;
+        });
+
+        const shouldBeActive = recentCredits.length > 0;
+        
+        if (advisor.active !== shouldBeActive) {
+          await updateMutation.mutateAsync({
+            id: advisor.id,
+            data: { active: shouldBeActive }
+          });
+        }
+      }
+    };
+
+    if (advisors.length > 0 && credits.length > 0) {
+      updateAdvisorStatus();
+    }
+  }, [advisors.length, credits.length]);
+
+  // Filter advisors by search
+  const searchFilteredAdvisors = searchQuery
+    ? advisors.filter(a => a.name?.toLowerCase().includes(searchQuery.toLowerCase()))
+    : advisors;
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Advisor.create(data),
@@ -137,10 +178,10 @@ export default function Advisors() {
 
   // Separate coordinators and regular advisors
   const coordinators = useMemo(() => 
-    advisors.filter(a => a.is_coordinator), [advisors]);
+    searchFilteredAdvisors.filter(a => a.is_coordinator), [searchFilteredAdvisors]);
   
   const independentAdvisors = useMemo(() => 
-    advisors.filter(a => !a.is_coordinator && !a.coordinator_id), [advisors]);
+    searchFilteredAdvisors.filter(a => !a.is_coordinator && !a.coordinator_id), [searchFilteredAdvisors]);
 
   const getTeamMembers = (coordinatorId) => 
     advisors.filter(a => a.coordinator_id === coordinatorId);
@@ -266,15 +307,46 @@ export default function Advisors() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Asesores</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Gestión del equipo de asesores</p>
         </div>
-        <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
-          <Plus className="h-4 w-4 mr-2" />
-          Nuevo Asesor
-        </Button>
+        <div className="flex gap-2">
+          <div className="flex border rounded-lg">
+            <Button
+              variant={viewMode === 'cards' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('cards')}
+              className={viewMode === 'cards' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className={viewMode === 'list' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
+            >
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
+          <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
+            <Plus className="h-4 w-4 mr-2" />
+            Nuevo Asesor
+          </Button>
+        </div>
+      </div>
+
+      {/* Search Bar */}
+      <div className="relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Input
+          placeholder="Buscar asesor por nombre..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10"
+        />
       </div>
 
       <Tabs defaultValue="all" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="all">Todos ({advisors.length})</TabsTrigger>
+          <TabsTrigger value="all">Todos ({searchFilteredAdvisors.length})</TabsTrigger>
           <TabsTrigger value="coordinators">Coordinadores ({coordinators.length})</TabsTrigger>
           <TabsTrigger value="independent">Independientes ({independentAdvisors.length})</TabsTrigger>
         </TabsList>
@@ -284,19 +356,30 @@ export default function Advisors() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1,2,3].map(i => <Skeleton key={i} className="h-64 w-full" />)}
             </div>
-          ) : advisors.length === 0 ? (
+          ) : searchFilteredAdvisors.length === 0 ? (
             <Card className="border-0 shadow-sm dark:bg-slate-800">
               <CardContent className="text-center py-12">
-                <p className="text-slate-500 dark:text-slate-400">No hay asesores registrados</p>
-                <Button onClick={handleOpenForm} variant="link" className="mt-2">
-                  Agregar el primer asesor
-                </Button>
+                <p className="text-slate-500 dark:text-slate-400">
+                  {searchQuery ? 'No se encontraron asesores' : 'No hay asesores registrados'}
+                </p>
+                {!searchQuery && (
+                  <Button onClick={handleOpenForm} variant="link" className="mt-2">
+                    Agregar el primer asesor
+                  </Button>
+                )}
               </CardContent>
             </Card>
-          ) : (
+          ) : viewMode === 'cards' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {advisors.map((advisor) => renderAdvisorCard(advisor))}
+              {searchFilteredAdvisors.map((advisor) => renderAdvisorCard(advisor))}
             </div>
+          ) : (
+            <AdvisorsListView
+              advisors={searchFilteredAdvisors}
+              getAdvisorStats={getAdvisorStats}
+              onEdit={handleEdit}
+              onDelete={setDeleteAdvisor}
+            />
           )}
         </TabsContent>
 
@@ -355,10 +438,17 @@ export default function Advisors() {
                 <p className="text-slate-500 dark:text-slate-400">No hay asesores independientes</p>
               </CardContent>
             </Card>
-          ) : (
+          ) : viewMode === 'cards' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {independentAdvisors.map((advisor) => renderAdvisorCard(advisor))}
             </div>
+          ) : (
+            <AdvisorsListView
+              advisors={independentAdvisors}
+              getAdvisorStats={getAdvisorStats}
+              onEdit={handleEdit}
+              onDelete={setDeleteAdvisor}
+            />
           )}
         </TabsContent>
       </Tabs>
