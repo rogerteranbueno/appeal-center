@@ -49,6 +49,13 @@ import {
 } from 'recharts';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import PDFReport from '@/components/reports/PDFReport';
+import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16'];
 
@@ -205,7 +212,7 @@ export default function Reportes() {
     });
   };
 
-  const exportToCSV = () => {
+  const prepareExportData = () => {
     const headers = ['Fecha', 'Cliente', 'Teléfono', 'Convenio', 'Producto', 'Modalidad', 'Canal', 'Monto', 'Plazo', 'Asesor', 'Financiera'];
     
     const rows = filteredCredits.map(credit => {
@@ -226,16 +233,7 @@ export default function Reportes() {
       ];
     });
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `reporte_ventas_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
+    return { headers, rows };
   };
 
   const isLoading = loadingCredits;
@@ -247,18 +245,34 @@ export default function Reportes() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Reportes</h1>
           <p className="text-slate-500 dark:text-slate-400">Análisis y reportes de ventas</p>
         </div>
-        <div className="flex gap-2">
-          <PDFReport 
-            credits={filteredCredits} 
-            clients={clients} 
-            advisors={advisors}
-            filters={filters}
-          />
-          <Button onClick={exportToCSV} variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            CSV
-          </Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToExcel(rows, headers, 'reporte_ventas');
+            }}>
+              Excel (.xlsx)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToPDF(rows, headers, 'reporte_ventas', 'Reporte de Ventas');
+            }}>
+              PDF
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToCSV(rows, headers, 'reporte_ventas');
+            }}>
+              CSV
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Filters */}
