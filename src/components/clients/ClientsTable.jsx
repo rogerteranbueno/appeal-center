@@ -121,6 +121,7 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
   };
 
   const classificationColors = {
+    Nuevo: 'bg-blue-100 text-blue-800',
     VIP: 'bg-amber-100 text-amber-800',
     Regular: 'bg-slate-100 text-slate-700',
     Blacklist: 'bg-red-100 text-red-800'
@@ -152,6 +153,7 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas las clasificaciones</SelectItem>
+            <SelectItem value="Nuevo">Nuevo</SelectItem>
             <SelectItem value="VIP">VIP</SelectItem>
             <SelectItem value="Regular">Regular</SelectItem>
             <SelectItem value="Blacklist">Blacklist</SelectItem>

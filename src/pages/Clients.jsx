@@ -21,6 +21,14 @@ import ClientPipeline from '@/components/clients/ClientPipeline';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
 import { useAuditLog } from '@/components/audit/useAuditLog';
 import ClientFilters from '@/components/clients/ClientFilters';
+import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { formatCurrency } from '@/components/utils/creditUtils';
 
 export default function Clients() {
   const [formOpen, setFormOpen] = useState(false);
