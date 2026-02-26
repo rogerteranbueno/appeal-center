@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatCurrency } from '@/components/utils/creditUtils';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 export default function Clients() {
   const [formOpen, setFormOpen] = useState(false);

@@ -41,6 +41,7 @@ import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
 import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 export default function MesaControl() {
   const queryClient = useQueryClient();
@@ -55,6 +56,7 @@ export default function MesaControl() {
   const [editingCredit, setEditingCredit] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
+  const { canDownloadReports } = usePermissions();
 
   React.useEffect(() => {
     const loadUser = async () => {
@@ -217,34 +219,36 @@ export default function MesaControl() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mesa de Control</h1>
           <p className="text-slate-500 dark:text-slate-400">Créditos en proceso de autorización</p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToExcel(rows, headers, 'mesa_control');
-            }}>
-              Excel (.xlsx)
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control');
-            }}>
-              PDF
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToCSV(rows, headers, 'mesa_control');
-            }}>
-              CSV
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {canDownloadReports() && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Download className="h-4 w-4 mr-2" />
+                Exportar
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToExcel(rows, headers, 'mesa_control');
+              }}>
+                Excel (.xlsx)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control');
+              }}>
+                PDF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToCSV(rows, headers, 'mesa_control');
+              }}>
+                CSV
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       {/* Action Buttons */}

@@ -42,11 +42,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 export default function Comisiones() {
   const queryClient = useQueryClient();
   const [confirmPaid, setConfirmPaid] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
+  const { canDownloadReports } = usePermissions();
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -131,7 +133,6 @@ export default function Comisiones() {
   };
 
   const isLoading = loadingClients || loadingCredits;
-  const isAdmin = currentUser?.role === 'admin';
 
   return (
     <div className="space-y-6">
@@ -140,7 +141,7 @@ export default function Comisiones() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Comisiones</h1>
           <p className="text-slate-500 dark:text-slate-400">Control de pagos a asesores</p>
         </div>
-        {isAdmin && (
+        {canDownloadReports() && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">

@@ -55,12 +55,14 @@ import AIActionSuggestions from '@/components/ai/AIActionSuggestions';
 import ContentGenerator from '@/components/ai/ContentGenerator';
 import AuditHistory from '@/components/audit/AuditHistory';
 import { useAuditLog } from '@/components/audit/useAuditLog';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const clientId = urlParams.get('id');
   const queryClient = useQueryClient();
   const { logChange } = useAuditLog();
+  const { canViewClientAccesses } = usePermissions();
 
   const [accessFormOpen, setAccessFormOpen] = useState(false);
   const [creditFormOpen, setCreditFormOpen] = useState(false);
@@ -333,10 +335,12 @@ export default function ClientDetail() {
             <CreditCard className="h-4 w-4" />
             Créditos ({credits.length})
           </TabsTrigger>
-          <TabsTrigger value="accesses" className="gap-2">
-            <Key className="h-4 w-4" />
-            Accesos ({accesses.length})
-          </TabsTrigger>
+          {canViewClientAccesses() && (
+            <TabsTrigger value="accesses" className="gap-2">
+              <Key className="h-4 w-4" />
+              Accesos ({accesses.length})
+            </TabsTrigger>
+          )}
           <TabsTrigger value="documents" className="gap-2">
             <FileText className="h-4 w-4" />
             Documentos
