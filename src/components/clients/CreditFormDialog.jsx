@@ -22,14 +22,18 @@ const INITIAL_STATE = {
   financiera: '',
   amount: '',
   term_months: '',
+  payment_frequency: 'Mensual',
   discount: '',
   cat: '',
   tasa: '',
   advisor_id: '',
   start_date: '',
-  end_date: '',
+  authorized_date: '',
   modality: 'Nómina',
-  status: 'En Proceso'
+  status: 'En Proceso',
+  guia: false,
+  pantallazo: false,
+  cfdi: false
 };
 
 export default function CreditFormDialog({ open, onOpenChange, credit, clientId, advisors = [], onSave }) {
@@ -43,14 +47,18 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
         financiera: credit.financiera || '',
         amount: credit.amount || '',
         term_months: credit.term_months || '',
+        payment_frequency: credit.payment_frequency || 'Mensual',
         discount: credit.discount || '',
         cat: credit.cat || '',
         tasa: credit.tasa || '',
         advisor_id: credit.advisor_id || '',
         start_date: credit.start_date || '',
-        end_date: credit.end_date || '',
+        authorized_date: credit.authorized_date || '',
         modality: credit.modality || 'Nómina',
-        status: credit.status || 'En Proceso'
+        status: credit.status || 'En Proceso',
+        guia: credit.guia || false,
+        pantallazo: credit.pantallazo || false,
+        cfdi: credit.cfdi || false
       });
     } else {
       setFormData(INITIAL_STATE);
@@ -69,7 +77,10 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
       discount: formData.discount ? parseFloat(formData.discount) : null,
       cat: formData.cat ? parseFloat(formData.cat) : null,
       tasa: formData.tasa ? parseFloat(formData.tasa) : null,
-      advisor_id: formData.advisor_id || null
+      advisor_id: formData.advisor_id || null,
+      guia: formData.guia,
+      pantallazo: formData.pantallazo,
+      cfdi: formData.cfdi
     };
     
     await onSave(dataToSave);
@@ -145,22 +156,22 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
 
             <div>
               <Label htmlFor="advisor_id">Asesor</Label>
-              <Select
-                value={formData.advisor_id}
-                onValueChange={(value) => setFormData({...formData, advisor_id: value})}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Seleccionar asesor" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={null}>Sin asignar</SelectItem>
-                  {advisors.map(advisor => (
-                    <SelectItem key={advisor.id} value={advisor.id}>
-                      {advisor.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input
+                id="advisor_id"
+                list="advisors-list"
+                value={advisors.find(a => a.id === formData.advisor_id)?.name || ''}
+                onChange={(e) => {
+                  const advisor = advisors.find(a => a.name.toLowerCase().includes(e.target.value.toLowerCase()));
+                  setFormData({...formData, advisor_id: advisor?.id || ''});
+                }}
+                placeholder="Buscar asesor..."
+                className="mt-1"
+              />
+              <datalist id="advisors-list">
+                {advisors.map(advisor => (
+                  <option key={advisor.id} value={advisor.name} />
+                ))}
+              </datalist>
             </div>
 
             <div>
@@ -187,7 +198,24 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
 
             <div>
-              <Label htmlFor="discount">Descuento (%)</Label>
+              <Label htmlFor="payment_frequency">Frecuencia de pago</Label>
+              <Select
+                value={formData.payment_frequency}
+                onValueChange={(value) => setFormData({...formData, payment_frequency: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Mensual">Mensual</SelectItem>
+                  <SelectItem value="Quincenal">Quincenal</SelectItem>
+                  <SelectItem value="Catorcenal">Catorcenal</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="discount">Descuento ($)</Label>
               <Input
                 id="discount"
                 type="number"
@@ -195,6 +223,7 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
                 value={formData.discount}
                 onChange={(e) => setFormData({...formData, discount: e.target.value})}
                 className="mt-1"
+                placeholder="Monto en pesos"
               />
             </div>
 
@@ -236,12 +265,12 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
 
             <div>
-              <Label htmlFor="end_date">Fecha de término</Label>
+              <Label htmlFor="authorized_date">Fecha de autorización</Label>
               <Input
-                id="end_date"
+                id="authorized_date"
                 type="date"
-                value={formData.end_date}
-                onChange={(e) => setFormData({...formData, end_date: e.target.value})}
+                value={formData.authorized_date}
+                onChange={(e) => setFormData({...formData, authorized_date: e.target.value})}
                 className="mt-1"
               />
             </div>
@@ -256,10 +285,11 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="Iniciado">Iniciado</SelectItem>
                   <SelectItem value="En espera de saldos">En espera de saldos</SelectItem>
-                                  <SelectItem value="En Proceso">En Proceso</SelectItem>
-                                  <SelectItem value="Autorizado">Autorizado</SelectItem>
-                                  <SelectItem value="Cancelado">Cancelado</SelectItem>
+                  <SelectItem value="En Proceso">En Proceso</SelectItem>
+                  <SelectItem value="Autorizado">Autorizado</SelectItem>
+                  <SelectItem value="Cancelado">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
