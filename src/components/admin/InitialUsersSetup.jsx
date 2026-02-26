@@ -17,18 +17,45 @@ export default function InitialUsersSetup() {
         const usersToInvite = [
           { 
             email: 'coorporativomakleri@gmail.com', 
-            name: 'Esmeralda Alfaro Dagnino',
-            role: 'admin'
-          },
-          { 
-            email: 'portalmakleri@gmail.com', 
             name: 'Esmeralda Alfaro',
+            position: 'Directora general',
+            area: 'Dirección',
             role: 'admin'
           },
           { 
-            email: 'joserogelioteran@gmail.com', 
-            name: 'Jose Rogelio Teran',
+            email: 'mesadecontrolmakleri@gmail.com', 
+            name: 'Janeth Coronel',
+            position: 'Especialista en gestión de trámites y control documental',
+            area: 'Mesa de control',
+            role: 'user'
+          },
+          { 
+            email: 'auxiliarmakleri@gmail.com', 
+            name: 'Nathaly Elenes',
+            position: 'Asistente ejecutiva de dirección general',
+            area: 'Administrativa',
+            role: 'user'
+          },
+          { 
+            email: 'gestionmakleri@gmail.com', 
+            name: 'Esmeralda Ortega',
+            position: 'Gerente de estrategia comercial',
+            area: 'Gestión comercial',
             role: 'admin'
+          },
+          { 
+            email: 'coordinacionmakleri@gmail.com', 
+            name: 'Erik Ortega',
+            position: 'Coordinador comercial',
+            area: 'Coordinación',
+            role: 'user'
+          },
+          { 
+            email: 'moramarpaola@gmail.com', 
+            name: 'Paola Morales',
+            position: 'Asesor Financiero Senior',
+            area: 'Asesoría',
+            role: 'user'
           }
         ];
 
@@ -41,15 +68,23 @@ export default function InitialUsersSetup() {
               // Invite user
               await base44.users.inviteUser(userData.email, userData.role);
               
-              // Wait a bit and update name
+              // Wait a bit and update user data
               await new Promise(resolve => setTimeout(resolve, 2000));
               const users = await base44.entities.User.filter({ email: userData.email });
               if (users[0]) {
-                await base44.entities.User.update(users[0].id, { full_name: userData.name });
+                await base44.entities.User.update(users[0].id, { 
+                  full_name: userData.name,
+                  position: userData.position,
+                  area: userData.area
+                });
               }
-            } else if (!existingUsers[0].full_name || existingUsers[0].full_name === '') {
-              // Update name if missing
-              await base44.entities.User.update(existingUsers[0].id, { full_name: userData.name });
+            } else {
+              // Update user data if exists
+              await base44.entities.User.update(existingUsers[0].id, { 
+                full_name: userData.name,
+                position: userData.position,
+                area: userData.area
+              });
             }
           } catch (err) {
             console.log(`User ${userData.email} might already exist:`, err);
