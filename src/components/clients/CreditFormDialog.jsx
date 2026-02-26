@@ -295,6 +295,45 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
           </div>
 
+          {/* Complementos - Only show in Mesa de Control context (when no credit is being edited) */}
+          {!credit && (
+            <div className="border-t pt-4">
+              <Label className="text-base font-semibold mb-3 block">Complementos</Label>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="guia"
+                    checked={formData.guia}
+                    onChange={(e) => setFormData({...formData, guia: e.target.checked})}
+                    className="rounded border-slate-300"
+                  />
+                  <Label htmlFor="guia" className="cursor-pointer">Guía</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="pantallazo"
+                    checked={formData.pantallazo}
+                    onChange={(e) => setFormData({...formData, pantallazo: e.target.checked})}
+                    className="rounded border-slate-300"
+                  />
+                  <Label htmlFor="pantallazo" className="cursor-pointer">Pantallazo</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="cfdi"
+                    checked={formData.cfdi}
+                    onChange={(e) => setFormData({...formData, cfdi: e.target.checked})}
+                    className="rounded border-slate-300"
+                  />
+                  <Label htmlFor="cfdi" className="cursor-pointer">CFDI</Label>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

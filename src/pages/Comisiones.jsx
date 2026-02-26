@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DollarSign, Download, Eye, CheckCircle } from 'lucide-react';
+import { DollarSign, Download, Eye, CheckCircle, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -24,10 +25,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 
 export default function Comisiones() {
   const queryClient = useQueryClient();
+  const [confirmPaid, setConfirmPaid] = useState(null);
+  const [deleteCredit, setDeleteCredit] = useState(null);
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -54,18 +67,30 @@ export default function Comisiones() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits'] })
   });
 
-  const handleCheckboxChange = async (credit, field, value) => {
-    await updateCreditMutation.mutateAsync({
-      id: credit.id,
-      data: { [field]: value }
-    });
-  };
+  const deleteCreditMutation = useMutation({
+    mutationFn: (id) => base44.entities.Credit.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits'] })
+  });
 
   const handleMarkAsPaid = async (credit) => {
-    await updateCreditMutation.mutateAsync({
-      id: credit.id,
-      data: { commission_status: 'Pagada' }
-    });
+    setConfirmPaid(credit);
+  };
+
+  const executeMarkAsPaid = async () => {
+    if (confirmPaid) {
+      await updateCreditMutation.mutateAsync({
+        id: confirmPaid.id,
+        data: { commission_status: 'Pagada' }
+      });
+      setConfirmPaid(null);
+    }
+  };
+
+  const handleDeleteCredit = async () => {
+    if (deleteCredit) {
+      await deleteCreditMutation.mutateAsync(deleteCredit.id);
+      setDeleteCredit(null);
+    }
   };
 
   // Créditos autorizados con comisión pendiente
@@ -74,28 +99,25 @@ export default function Comisiones() {
   );
 
   const exportToExcel = () => {
-    const headers = ['Fecha DE AUTORIZADO', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Asesor', 'Financiera', 'COMPLEMENTO'];
+    const headers = ['Fecha', 'Cliente', 'Guía', 'Pantallazo', 'CFDI', 'Modalidad', 'Producto', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Financiera', 'Asesor'];
     const rows = creditsForCommission.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
-      const complemento = [
-        credit.cfdi ? '✓CFD' : '',
-        credit.pantallazo ? '✓PANT' : '',
-        credit.guia ? '✓GUIA' : ''
-      ].filter(Boolean).join('      ');
       
       return [
-        credit.authorized_date ? formatDate(credit.authorized_date) : formatDate(credit.created_date),
+        formatDate(credit.created_date),
         client?.full_name || '',
-        client?.phone || '',
-        credit.product_type || '',
+        credit.guia ? 'Sí' : 'No',
+        credit.pantallazo ? 'Sí' : 'No',
+        credit.cfdi ? 'Sí' : 'No',
         credit.modality || '',
+        credit.product_type || '',
         credit.amount || 0,
         credit.term_months || '',
         credit.cat ? `${credit.cat}%` : '',
-        advisor?.name || '',
+        credit.tasa ? `${credit.tasa}%` : '',
         credit.financiera || '',
-        complemento
+        advisor?.name || ''
       ];
     });
 
@@ -157,10 +179,12 @@ export default function Comisiones() {
                     <TableHead>Monto</TableHead>
                     <TableHead>Plazo</TableHead>
                     <TableHead>CAT</TableHead>
+                    <TableHead>Tasa</TableHead>
                     <TableHead>Financiera</TableHead>
                     <TableHead>Asesor</TableHead>
                     <TableHead>Comisión</TableHead>
                     <TableHead>Detalle</TableHead>
+                    <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -177,22 +201,13 @@ export default function Comisiones() {
                           {client?.full_name || 'Cliente'}
                         </TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={credit.guia}
-                            onCheckedChange={(checked) => handleCheckboxChange(credit, 'guia', checked)}
-                          />
+                          <Checkbox checked={credit.guia} disabled />
                         </TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={credit.pantallazo}
-                            onCheckedChange={(checked) => handleCheckboxChange(credit, 'pantallazo', checked)}
-                          />
+                          <Checkbox checked={credit.pantallazo} disabled />
                         </TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={credit.cfdi}
-                            onCheckedChange={(checked) => handleCheckboxChange(credit, 'cfdi', checked)}
-                          />
+                          <Checkbox checked={credit.cfdi} disabled />
                         </TableCell>
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell>
@@ -203,6 +218,7 @@ export default function Comisiones() {
                         </TableCell>
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
+                        <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
                         <TableCell>{credit.financiera || '-'}</TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
                         <TableCell>
@@ -223,6 +239,16 @@ export default function Comisiones() {
                             </Button>
                           </Link>
                         </TableCell>
+                        <TableCell>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => setDeleteCredit(credit)}
+                            title="Eliminar"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     );
                   })}
@@ -232,6 +258,48 @@ export default function Comisiones() {
           )}
         </CardContent>
       </Card>
+
+      {/* Confirmation Dialog for Mark as Paid */}
+      <AlertDialog open={!!confirmPaid} onOpenChange={() => setConfirmPaid(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Marcar comisión como pagada?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción marcará la comisión como pagada y moverá el crédito fuera de la lista de pendientes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={executeMarkAsPaid}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Credit Confirmation */}
+      <AlertDialog open={!!deleteCredit} onOpenChange={() => setDeleteCredit(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar crédito?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción eliminará permanentemente el crédito. Esta acción no se puede deshacer.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteCredit}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
