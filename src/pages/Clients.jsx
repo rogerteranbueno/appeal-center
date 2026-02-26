@@ -75,10 +75,11 @@ export default function Clients() {
   const handleSave = async (data) => {
     if (editingClient) {
       await updateMutation.mutateAsync({ id: editingClient.id, data });
+      return editingClient;
     } else {
-      await createMutation.mutateAsync(data);
+      const newClient = await createMutation.mutateAsync(data);
+      return newClient;
     }
-    setEditingClient(null);
   };
 
   const handleEdit = (client) => {

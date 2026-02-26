@@ -56,6 +56,7 @@ import ContentGenerator from '@/components/ai/ContentGenerator';
 import AuditHistory from '@/components/audit/AuditHistory';
 import { useAuditLog } from '@/components/audit/useAuditLog';
 import { usePermissions } from '@/components/permissions/usePermissions';
+import { UserPlus } from 'lucide-react';
 
 export default function ClientDetail() {
   const urlParams = new URLSearchParams(window.location.search);

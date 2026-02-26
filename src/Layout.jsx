@@ -19,7 +19,9 @@ import {
         Flame,
         CheckSquare,
         Workflow,
-        TrendingUp
+        TrendingUp,
+        UserPlus,
+        BarChart3
       } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -69,12 +71,14 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null },
     { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp, requirePermission: { entity: 'communications', action: 'view' } },
     { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
+    { name: 'Onboarding', page: 'ClientOnboarding', icon: UserPlus, requirePermission: { entity: 'clients', action: 'create' } },
     { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' } },
     { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' } },
     { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' } },
     { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'credits', action: 'edit' } },
     { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'credits', action: 'view' } },
-    { name: 'Reportes', page: 'Reportes', icon: FileText, requirePermission: { entity: 'credits', action: 'view' } },
+    { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'credits', action: 'view' } },
+    { name: 'Dashboard Personalizado', page: 'CustomDashboard', icon: FileText, requirePermission: { entity: 'credits', action: 'view' } },
     { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
     { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
     { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, requirePermission: { entity: 'users', action: 'view' } },
