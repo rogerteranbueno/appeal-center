@@ -29,6 +29,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
+import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import AddTramiteDialog from '@/components/mesa/AddTramiteDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
@@ -149,16 +156,16 @@ export default function MesaControl() {
     setCreditDialogOpen(false);
   };
 
-  const exportToCSV = () => {
+  const prepareExportData = () => {
     const headers = ['Fecha de Autorizado', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Asesor', 'Financiera', 'Estatus', 'Complementos'];
     
     const rows = filteredCredits.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
       const complemento = [
-        credit.guia ? '✓Guía' : '',
-        credit.pantallazo ? '✓Pantallazo' : '',
-        credit.cfdi ? '✓CFDI' : ''
+        credit.guia ? 'Guía' : '',
+        credit.pantallazo ? 'Pantallazo' : '',
+        credit.cfdi ? 'CFDI' : ''
       ].filter(Boolean).join(', ');
       
       return [
@@ -178,16 +185,7 @@ export default function MesaControl() {
       ];
     });
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-    ].join('\n');
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `mesa_control_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
+    return { headers, rows };
   };
 
   const handleSaveClient = async (data) => {
@@ -219,10 +217,34 @@ export default function MesaControl() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mesa de Control</h1>
           <p className="text-slate-500 dark:text-slate-400">Créditos en proceso de autorización</p>
         </div>
-        <Button onClick={exportToCSV} variant="outline">
-          <Download className="h-4 w-4 mr-2" />
-          Exportar CSV
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToExcel(rows, headers, 'mesa_control');
+            }}>
+              Excel (.xlsx)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control');
+            }}>
+              PDF
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              const { headers, rows } = prepareExportData();
+              exportToCSV(rows, headers, 'mesa_control');
+            }}>
+              CSV
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Action Buttons */}

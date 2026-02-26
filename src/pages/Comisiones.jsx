@@ -35,6 +35,13 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
+import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function Comisiones() {
   const queryClient = useQueryClient();
@@ -97,7 +104,7 @@ export default function Comisiones() {
     c => c.status === 'Autorizado' && c.commission_status === 'Pendiente'
   );
 
-  const exportToExcel = () => {
+  const prepareExportData = () => {
     const headers = ['Fecha', 'Cliente', 'Guía', 'Pantallazo', 'CFDI', 'Modalidad', 'Producto', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Financiera', 'Asesor'];
     const rows = creditsForCommission.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
@@ -120,15 +127,7 @@ export default function Comisiones() {
       ];
     });
 
-    const csvContent = [headers, ...rows]
-      .map(row => row.map(cell => `"${cell}"`).join(','))
-      .join('\n');
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `comisiones_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
+    return { headers, rows };
   };
 
   const isLoading = loadingClients || loadingCredits;
@@ -142,10 +141,34 @@ export default function Comisiones() {
           <p className="text-slate-500 dark:text-slate-400">Control de pagos a asesores</p>
         </div>
         {isAdmin && (
-          <Button onClick={exportToExcel} variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Exportar CSV
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Download className="h-4 w-4 mr-2" />
+                Exportar
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToExcel(rows, headers, 'comisiones');
+              }}>
+                Excel (.xlsx)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToPDF(rows, headers, 'comisiones', 'Comisiones Pendientes');
+              }}>
+                PDF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => {
+                const { headers, rows } = prepareExportData();
+                exportToCSV(rows, headers, 'comisiones');
+              }}>
+                CSV
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
