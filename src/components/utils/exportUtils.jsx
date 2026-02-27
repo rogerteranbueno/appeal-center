@@ -28,7 +28,7 @@ export function exportToPDF(data, headers, filename, title) {
   doc.text(`Generado: ${new Date().toLocaleDateString('es-MX')}`, 14, 22);
   
   // Table
-  doc.autoTable({
+  autoTable(doc, {
     head: [headers],
     body: data,
     startY: 28,
