@@ -1,8 +1,6 @@
 
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-
 export function exportToExcel(data, headers, filename) {
+  // Export as CSV with .xls extension for Excel compatibility using tab delimiter
   const csvContent = [
     headers.join('\t'),
     ...data.map(row => row.map(cell => `${cell ?? ''}`).join('\t'))
@@ -16,22 +14,21 @@ export function exportToExcel(data, headers, filename) {
 }
 
 export function exportToPDF(data, headers, filename, title) {
-  const dateStr = new Date().toLocaleDateString('es-MX');
+  const date = new Date().toLocaleDateString('es-MX');
   const rows = data.map(row =>
-    `<tr>${row.map(cell => `<td style="border:1px solid #ccc;padding:4px;font-size:11px;">${cell ?? ''}</td>`).join('')}</tr>`
+    `<tr>${row.map(cell => `<td style="border:1px solid #ccc;padding:4px 8px;font-size:11px;">${cell ?? ''}</td>`).join('')}</tr>`
+  ).join('');
+  const head = headers.map(h =>
+    `<th style="background:#16a34a;color:#fff;border:1px solid #15803d;padding:5px 8px;font-size:11px;text-align:left;">${h}</th>`
   ).join('');
 
-  const html = `<html><head><style>
-    body{font-family:Arial,sans-serif;}
-    table{border-collapse:collapse;width:100%;}
-    th{background:#16a34a;color:white;padding:6px;font-size:11px;text-align:left;border:1px solid #ccc;}
-  </style></head><body>
-    <h2 style="margin-bottom:4px;">${title}</h2>
-    <p style="color:#666;font-size:12px;">Generado: ${dateStr}</p>
-    <table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-    <tbody>${rows}</tbody></table>
-    <script>window.onload=()=>{window.print();}<\/script>
-  </body></html>`;
+  const html = `<html><head><title>${title}</title>
+    <style>body{font-family:Arial,sans-serif;margin:20px;}h2{color:#15803d;}p{color:#666;font-size:12px;}table{border-collapse:collapse;width:100%;}@media print{button{display:none}}</style>
+    </head><body>
+    <h2>${title}</h2><p>Generado: ${date}</p>
+    <table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+    <br/><button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </body></html>`;
 
   const win = window.open('', '_blank');
   win.document.write(html);
