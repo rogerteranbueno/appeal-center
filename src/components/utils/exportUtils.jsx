@@ -3,7 +3,6 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 export function exportToExcel(data, headers, filename) {
-  // Export as CSV with .xls extension for Excel compatibility using tab delimiter
   const csvContent = [
     headers.join('\t'),
     ...data.map(row => row.map(cell => `${cell ?? ''}`).join('\t'))
@@ -17,32 +16,37 @@ export function exportToExcel(data, headers, filename) {
 }
 
 export function exportToPDF(data, headers, filename, title) {
-  const doc = new jsPDF('l', 'mm', 'a4');
-  
-  // Title
-  doc.setFontSize(16);
-  doc.text(title, 14, 15);
-  
-  // Date
-  doc.setFontSize(10);
-  doc.text(`Generado: ${new Date().toLocaleDateString('es-MX')}`, 14, 22);
-  
-  // Table
-  autoTable(doc, {
-    head: [headers],
-    body: data,
-    startY: 28,
-    styles: { fontSize: 8, cellPadding: 2 },
-    headStyles: { fillColor: [22, 163, 74] }
-  });
-  
-  doc.save(`${filename}_${new Date().toISOString().split('T')[0]}.pdf`);
+  const dateStr = new Date().toLocaleDateString('es-MX');
+  const rows = data.map(row =>
+    `<tr>${row.map(cell => `<td style="border:1px solid #ccc;padding:4px;font-size:11px;">${cell ?? ''}</td>`).join('')}</tr>`
+  ).join('');
+
+  const html = `
+    <html><head><style>
+      body { font-family: Arial, sans-serif; }
+      table { border-collapse: collapse; width: 100%; }
+      th { background: #16a34a; color: white; padding: 6px; font-size: 11px; text-align: left; border: 1px solid #ccc; }
+    </style></head>
+    <body>
+      <h2 style="margin-bottom:4px;">${title}</h2>
+      <p style="color:#666;font-size:12px;">Generado: ${dateStr}</p>
+      <table>
+        <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <script>window.onload = () => { window.print(); }<\/script>
+    </body></html>
+  `;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
 }
 
 export function exportToCSV(data, headers, filename) {
   const csvContent = [
     headers.join(','),
-    ...data.map(row => row.map(cell => `"${cell}"`).join(','))
+    ...data.map(row => row.map(cell => `"${cell ?? ''}"`).join(','))
   ].join('\n');
 
   const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
