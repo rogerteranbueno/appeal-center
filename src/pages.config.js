@@ -51,8 +51,10 @@ import Advisors from './pages/Advisors';
 import Birthdays from './pages/Birthdays';
 import CRMDashboard from './pages/CRMDashboard';
 import ClientDetail from './pages/ClientDetail';
+import ClientOnboarding from './pages/ClientOnboarding';
 import Clients from './pages/Clients';
 import Comisiones from './pages/Comisiones';
+import CustomDashboard from './pages/CustomDashboard';
 import Dashboard from './pages/Dashboard';
 import LeadScoring from './pages/LeadScoring';
 import MesaControl from './pages/MesaControl';
@@ -64,8 +66,6 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
-import CustomDashboard from './pages/CustomDashboard';
-import ClientOnboarding from './pages/ClientOnboarding';
 import __Layout from './Layout.jsx';
 
 
@@ -74,8 +74,10 @@ export const PAGES = {
     "Birthdays": Birthdays,
     "CRMDashboard": CRMDashboard,
     "ClientDetail": ClientDetail,
+    "ClientOnboarding": ClientOnboarding,
     "Clients": Clients,
     "Comisiones": Comisiones,
+    "CustomDashboard": CustomDashboard,
     "Dashboard": Dashboard,
     "LeadScoring": LeadScoring,
     "MesaControl": MesaControl,
@@ -87,8 +89,6 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
-    "CustomDashboard": CustomDashboard,
-    "ClientOnboarding": ClientOnboarding,
 }
 
 export const pagesConfig = {

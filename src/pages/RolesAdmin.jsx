@@ -58,8 +58,56 @@ export default function RolesAdmin() {
       if (roles.length === 0) {
         const defaultRoles = [
           {
+            name: 'Administrador',
+            description: 'Acceso completo a todas las secciones y funcionalidades',
+            is_system: true,
+            permissions: {
+              clients: { view: true, create: true, edit: true, delete: true },
+              credits: { view: true, create: true, edit: true, delete: true },
+              advisors: { view: true, create: true, edit: true, delete: true },
+              tasks: { view: true, create: true, edit: true, delete: true },
+              documents: { view: true, create: true, edit: true, delete: true },
+              workflows: { view: true, create: true, edit: true, delete: true },
+              communications: { view: true, create: true, edit: true, delete: true },
+              opportunities: { view: true, create: true, edit: true, delete: true },
+              users: { view: true, create: true, edit: true, delete: true }
+            }
+          },
+          {
+            name: 'Editor',
+            description: 'Puede ver, crear y editar registros, pero no eliminarlos',
+            is_system: true,
+            permissions: {
+              clients: { view: true, create: true, edit: true, delete: false },
+              credits: { view: true, create: true, edit: true, delete: false },
+              advisors: { view: true, create: true, edit: true, delete: false },
+              tasks: { view: true, create: true, edit: true, delete: false },
+              documents: { view: true, create: true, edit: true, delete: false },
+              workflows: { view: true, create: false, edit: false, delete: false },
+              communications: { view: true, create: true, edit: true, delete: false },
+              opportunities: { view: true, create: true, edit: true, delete: false },
+              users: { view: false, create: false, edit: false, delete: false }
+            }
+          },
+          {
+            name: 'Visualizador',
+            description: 'Solo puede consultar información, sin crear ni modificar',
+            is_system: true,
+            permissions: {
+              clients: { view: true, create: false, edit: false, delete: false },
+              credits: { view: true, create: false, edit: false, delete: false },
+              advisors: { view: true, create: false, edit: false, delete: false },
+              tasks: { view: true, create: false, edit: false, delete: false },
+              documents: { view: true, create: false, edit: false, delete: false },
+              workflows: { view: false, create: false, edit: false, delete: false },
+              communications: { view: true, create: false, edit: false, delete: false },
+              opportunities: { view: true, create: false, edit: false, delete: false },
+              users: { view: false, create: false, edit: false, delete: false }
+            }
+          },
+          {
             name: 'Coordinador',
-            description: 'Coordinador de equipo con acceso completo',
+            description: 'Coordinador de equipo con amplio acceso operativo',
             is_system: false,
             permissions: {
               clients: { view: true, create: true, edit: true, delete: false },
@@ -75,7 +123,7 @@ export default function RolesAdmin() {
           },
           {
             name: 'Asesor',
-            description: 'Asesor de créditos',
+            description: 'Asesor de créditos con acceso a clientes y trámites propios',
             is_system: false,
             permissions: {
               clients: { view: true, create: true, edit: true, delete: false },
