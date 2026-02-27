@@ -1,12 +1,19 @@
-import * as XLSX from 'xlsx';
+
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 
 export function exportToExcel(data, headers, filename) {
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Datos');
-  XLSX.writeFile(wb, `${filename}_${new Date().toISOString().split('T')[0]}.xlsx`);
+  // Export as CSV with .xls extension for Excel compatibility using tab delimiter
+  const csvContent = [
+    headers.join('\t'),
+    ...data.map(row => row.map(cell => `${cell ?? ''}`).join('\t'))
+  ].join('\n');
+
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `${filename}_${new Date().toISOString().split('T')[0]}.xls`;
+  link.click();
 }
 
 export function exportToPDF(data, headers, filename, title) {
