@@ -111,7 +111,17 @@ export default function UsersAdmin() {
 
   const roleColors = {
     admin: 'bg-purple-100 text-purple-800',
+    Administrador: 'bg-purple-100 text-purple-800',
+    Editor: 'bg-blue-100 text-blue-800',
+    Visualizador: 'bg-slate-100 text-slate-700',
+    Coordinador: 'bg-emerald-100 text-emerald-800',
+    Asesor: 'bg-amber-100 text-amber-800',
     user: 'bg-blue-100 text-blue-800'
+  };
+
+  const getRoleLabel = (role) => {
+    if (role === 'admin') return 'Administrador';
+    return role || 'Usuario';
   };
 
   return (
