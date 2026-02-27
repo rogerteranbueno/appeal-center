@@ -179,7 +179,7 @@ export default function UsersAdmin() {
                       <TableCell className="text-slate-600 dark:text-slate-400">{user.area || '-'}</TableCell>
                       <TableCell>
                         <Badge className={roleColors[user.role] || roleColors.user}>
-                          {user.role === 'admin' ? 'Administrador' : 'Usuario'}
+                          {getRoleLabel(user.role)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-sm text-slate-500">
