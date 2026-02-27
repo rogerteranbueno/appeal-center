@@ -1,6 +1,6 @@
 
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
 export function exportToExcel(data, headers, filename) {
   // Export as CSV with .xls extension for Excel compatibility using tab delimiter
