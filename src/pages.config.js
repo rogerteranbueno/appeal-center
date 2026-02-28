@@ -66,6 +66,7 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
+import GlobalSearch from './pages/GlobalSearch';
 import __Layout from './Layout.jsx';
 
 
@@ -89,6 +90,7 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
+    "GlobalSearch": GlobalSearch,
 }
 
 export const pagesConfig = {
