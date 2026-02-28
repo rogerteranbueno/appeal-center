@@ -152,28 +152,16 @@ export default function Layout({ children, currentPageName }) {
           {/* Navigation */}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
-              // Check permissions
               if (item.adminOnly && !isAdmin) return null;
               if (item.requirePermission && !can(item.requirePermission.entity, item.requirePermission.action)) return null;
-
               const isActive = currentPageName === item.page;
               return (
-                <Link
+                <NavItem
                   key={item.page}
-                  to={createPageUrl(item.page)}
-                  onClick={() => setSidebarOpen(false)}
-                  className={`
-                    flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200
-                    ${isActive 
-                      ? 'bg-emerald-800 text-white' 
-                      : 'text-emerald-100 hover:bg-emerald-800/50'
-                    }
-                  `}
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span className="font-medium">{item.name}</span>
-                  {isActive && <ChevronRight className="h-4 w-4 ml-auto" />}
-                </Link>
+                  item={item}
+                  isActive={isActive}
+                  onClose={() => setSidebarOpen(false)}
+                />
               );
             })}
           </nav>
