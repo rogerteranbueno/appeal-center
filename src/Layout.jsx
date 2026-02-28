@@ -9,7 +9,6 @@ import {
         Menu,
         X,
         LogOut,
-        ChevronRight,
         ClipboardList,
         DollarSign,
         Calendar,
