@@ -29,6 +29,7 @@ import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotesPanel from '@/components/layout/NotesPanel';
 import { usePermissions } from '@/components/permissions/usePermissions';
 import InitialUsersSetup from '@/components/admin/InitialUsersSetup';
+import GlobalSearchBar from '@/components/search/GlobalSearchBar';
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
