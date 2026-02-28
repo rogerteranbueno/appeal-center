@@ -42,10 +42,15 @@ export default function Layout({ children, currentPageName }) {
   useEffect(() => {
     const loadUser = async () => {
       try {
+        const isAuth = await base44.auth.isAuthenticated();
+        if (!isAuth) {
+          base44.auth.redirectToLogin(window.location.pathname + window.location.search);
+          return;
+        }
         const userData = await base44.auth.me();
         setUser(userData);
       } catch (e) {
-        console.log('User not logged in');
+        base44.auth.redirectToLogin(window.location.pathname + window.location.search);
       }
     };
     loadUser();
