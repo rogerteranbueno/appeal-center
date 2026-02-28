@@ -21,7 +21,8 @@ import {
         Workflow,
         TrendingUp,
         UserPlus,
-        BarChart3
+        BarChart3,
+        Search
       } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
