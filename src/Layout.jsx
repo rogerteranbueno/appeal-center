@@ -84,6 +84,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
     { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, requirePermission: { entity: 'users', action: 'view' } },
     { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
+    { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null },
   ];
 
   const handleLogout = () => {
