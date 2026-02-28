@@ -31,6 +31,7 @@ import NotesPanel from '@/components/layout/NotesPanel';
 import { usePermissions } from '@/components/permissions/usePermissions';
 import InitialUsersSetup from '@/components/admin/InitialUsersSetup';
 import GlobalSearchBar from '@/components/search/GlobalSearchBar';
+import NavItem from '@/components/layout/NavItem';
 
 export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
