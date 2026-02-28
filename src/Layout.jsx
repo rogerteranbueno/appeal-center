@@ -124,9 +124,12 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       {/* Desktop header */}
-      <div className="hidden lg:flex fixed top-0 left-64 right-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3 items-center justify-end gap-4">
-        <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
-        <NotificationCenter />
+      <div className="hidden lg:flex fixed top-0 left-64 right-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3 items-center justify-between gap-4">
+        <GlobalSearchBar />
+        <div className="flex items-center gap-4">
+          <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
+          <NotificationCenter />
+        </div>
       </div>
 
       {/* Sidebar */}
