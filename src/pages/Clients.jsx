@@ -190,7 +190,7 @@ export default function Clients() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {canDownloadReports() && (
+          {can('reports', 'download') && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline">
