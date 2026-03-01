@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ChevronRight } from 'lucide-react';
+import { createPortal } from 'react-dom';
 
 const NAV_DESCRIPTIONS = {
   Dashboard: 'Resumen general del sistema: métricas, alertas y actividad reciente.',
