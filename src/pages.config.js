@@ -56,6 +56,7 @@ import Clients from './pages/Clients';
 import Comisiones from './pages/Comisiones';
 import CustomDashboard from './pages/CustomDashboard';
 import Dashboard from './pages/Dashboard';
+import GlobalSearch from './pages/GlobalSearch';
 import LeadScoring from './pages/LeadScoring';
 import MesaControl from './pages/MesaControl';
 import NotificationSettings from './pages/NotificationSettings';
@@ -66,7 +67,6 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
-import GlobalSearch from './pages/GlobalSearch';
 import __Layout from './Layout.jsx';
 
 
@@ -80,6 +80,7 @@ export const PAGES = {
     "Comisiones": Comisiones,
     "CustomDashboard": CustomDashboard,
     "Dashboard": Dashboard,
+    "GlobalSearch": GlobalSearch,
     "LeadScoring": LeadScoring,
     "MesaControl": MesaControl,
     "NotificationSettings": NotificationSettings,
@@ -90,7 +91,6 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
-    "GlobalSearch": GlobalSearch,
 }
 
 export const pagesConfig = {
