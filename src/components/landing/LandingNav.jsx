@@ -32,7 +32,7 @@ export default function LandingNav({ onNavigate, currentSection }) {
           {/* Logo */}
           <div className="flex items-center cursor-pointer" onClick={() => scrollTo('hero')}>
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/9c53e501a_ChatGPTImage2mar202612_21_19pm.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/0446995e7_ChatGPTImage2mar202612_21_19pm.png"
               alt="Multifinanciera Makleri"
               className={`h-10 w-auto object-contain transition-all ${!scrolled ? 'brightness-0 invert' : ''}`}
               style={!scrolled ? { filter: 'brightness(0) invert(1)' } : {}}
