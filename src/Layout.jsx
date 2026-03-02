@@ -122,7 +122,11 @@ export default function Layout({ children, currentPageName }) {
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
-            <span className="font-bold text-lg text-emerald-800 dark:text-emerald-400">Portal Makleri</span>
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/a84ce9010_Logomodernoentonosverdes.png"
+              alt="Portal Makleri"
+              className="h-8 w-auto object-contain"
+            />
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle isDark={isDark} onToggle={toggleDarkMode} />
@@ -149,9 +153,13 @@ export default function Layout({ children, currentPageName }) {
       `}>
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="px-6 py-6 border-b border-emerald-800">
-            <h1 className="text-xl font-bold tracking-tight">Portal Makleri</h1>
-            <p className="text-emerald-300 text-xs mt-1">Sistema CRM</p>
+          <div className="px-4 py-4 border-b border-emerald-800 flex items-center justify-center">
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/a84ce9010_Logomodernoentonosverdes.png"
+              alt="Portal Makleri"
+              className="h-14 w-auto object-contain"
+              style={{ filter: 'brightness(0) invert(1)' }}
+            />
           </div>
 
           {/* Navigation */}
