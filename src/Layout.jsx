@@ -206,6 +206,9 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </main>
 
+      {/* Help Button */}
+      <HelpButton pageName={currentPageName} />
+
       {/* Notes Panel */}
       <NotesPanel />
 
