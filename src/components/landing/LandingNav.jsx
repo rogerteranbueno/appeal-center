@@ -30,13 +30,13 @@ export default function LandingNav({ onNavigate, currentSection }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => scrollTo('hero')}>
-            <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
-              <Shield className="h-5 w-5 text-white" />
-            </div>
-            <span className={`font-bold text-lg ${scrolled ? 'text-[#0F2B5B]' : 'text-white'}`}>
-              Multifinanciera <span className="text-emerald-500">Makleri</span>
-            </span>
+          <div className="flex items-center cursor-pointer" onClick={() => scrollTo('hero')}>
+            <img
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/9c53e501a_ChatGPTImage2mar202612_21_19pm.png"
+              alt="Multifinanciera Makleri"
+              className={`h-10 w-auto object-contain transition-all ${!scrolled ? 'brightness-0 invert' : ''}`}
+              style={!scrolled ? { filter: 'brightness(0) invert(1)' } : {}}
+            />
           </div>
 
           {/* Desktop Links */}

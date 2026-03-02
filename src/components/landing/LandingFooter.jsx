@@ -10,11 +10,13 @@ export default function LandingFooter({ onNavigate }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center">
-                <Shield className="h-5 w-5 text-white" />
-              </div>
-              <span className="font-bold text-lg">Multifinanciera Makleri</span>
+            <div className="mb-4">
+              <img
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/9c53e501a_ChatGPTImage2mar202612_21_19pm.png"
+                alt="Multifinanciera Makleri"
+                className="h-12 w-auto object-contain"
+                style={{ filter: 'brightness(0) invert(1)' }}
+              />
             </div>
             <p className="text-blue-200 text-sm mb-5 italic">"Tu crédito, tu crecimiento."</p>
             <div className="flex gap-3">
