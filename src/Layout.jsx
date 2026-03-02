@@ -123,7 +123,7 @@ export default function Layout({ children, currentPageName }) {
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/a84ce9010_Logomodernoentonosverdes.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/40ecbad62_image.png"
               alt="Portal Makleri"
               className="h-8 w-auto object-contain"
             />
@@ -155,7 +155,7 @@ export default function Layout({ children, currentPageName }) {
           {/* Logo */}
           <div className="px-4 py-4 border-b border-emerald-800 flex items-center justify-center">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/a84ce9010_Logomodernoentonosverdes.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/40ecbad62_image.png"
               alt="Portal Makleri"
               className="h-14 w-auto object-contain"
               style={{ filter: 'brightness(0) invert(1)' }}
