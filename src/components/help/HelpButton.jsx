@@ -49,7 +49,7 @@ export default function HelpButton({ pageName }) {
       {/* Floating Help Button */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-40 bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all hover:scale-110"
+        className="fixed bottom-20 right-4 z-40 bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all hover:scale-110"
         title="Ayuda"
       >
         <HelpCircle className="h-6 w-6" />

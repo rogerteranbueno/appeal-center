@@ -61,7 +61,7 @@ export default function NotesPanel() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-4 z-50 bg-amber-500 hover:bg-amber-600 text-white p-3 rounded-full shadow-lg transition-all"
+        className="fixed bottom-4 right-4 z-50 bg-amber-500 hover:bg-amber-600 text-white p-3 rounded-full shadow-lg transition-all hover:scale-110"
       >
         <StickyNote className="h-5 w-5" />
       </button>
