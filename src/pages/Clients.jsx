@@ -248,10 +248,12 @@ export default function Clients() {
               <LayoutGrid className="h-4 w-4" />
             </Button>
           </div>
-          <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Nuevo Cliente
-          </Button>
+          {!isAsesor && (
+            <Button onClick={handleOpenForm} className="bg-emerald-600 hover:bg-emerald-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Nuevo Cliente
+            </Button>
+          )}
         </div>
       </div>
 
