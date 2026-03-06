@@ -1,87 +1,117 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 
+const ROLE_PERMISSIONS = {
+  admin: {
+    clients:       { view: true,  create: true,  edit: true,  delete: true  },
+    credits:       { view: true,  create: true,  edit: true,  delete: true  },
+    advisors:      { view: true,  create: true,  edit: true,  delete: true  },
+    tasks:         { view: true,  create: true,  edit: true,  delete: true  },
+    documents:     { view: true,  create: true,  edit: true,  delete: true  },
+    workflows:     { view: true,  create: true,  edit: true,  delete: true  },
+    communications:{ view: true,  create: true,  edit: true,  delete: true  },
+    opportunities: { view: true,  create: true,  edit: true,  delete: true  },
+    users:         { view: true,  create: true,  edit: true,  delete: true  },
+    reports:       { download: true },
+    client_accesses:{ view: true },
+    mesa_control:  { view: true  },
+    comisiones:    { view: true  },
+  },
+  'Mesa de Control': {
+    clients:       { view: true,  create: true,  edit: true,  delete: true  },
+    credits:       { view: true,  create: true,  edit: true,  delete: true  },
+    advisors:      { view: true,  create: true,  edit: true,  delete: false },
+    tasks:         { view: true,  create: true,  edit: true,  delete: true  },
+    documents:     { view: true,  create: true,  edit: true,  delete: true  },
+    workflows:     { view: true,  create: false, edit: false, delete: false },
+    communications:{ view: true,  create: true,  edit: true,  delete: true  },
+    opportunities: { view: true,  create: true,  edit: true,  delete: true  },
+    users:         { view: false, create: false, edit: false, delete: false },
+    reports:       { download: false },
+    client_accesses:{ view: false },
+    mesa_control:  { view: true  },
+    comisiones:    { view: false },
+  },
+  'Asistente de Dirección': {
+    clients:       { view: true,  create: true,  edit: true,  delete: false },
+    credits:       { view: true,  create: true,  edit: true,  delete: false },
+    advisors:      { view: true,  create: false, edit: false, delete: false },
+    tasks:         { view: true,  create: true,  edit: true,  delete: false },
+    documents:     { view: true,  create: true,  edit: false, delete: false },
+    workflows:     { view: false, create: false, edit: false, delete: false },
+    communications:{ view: true,  create: true,  edit: true,  delete: false },
+    opportunities: { view: true,  create: true,  edit: true,  delete: false },
+    users:         { view: false, create: false, edit: false, delete: false },
+    reports:       { download: false },
+    client_accesses:{ view: false },
+    mesa_control:  { view: false },
+    comisiones:    { view: false },
+  },
+  'Asesor': {
+    clients:       { view: true,  create: false, edit: false, delete: false },
+    credits:       { view: true,  create: false, edit: false, delete: false },
+    advisors:      { view: false, create: false, edit: false, delete: false },
+    tasks:         { view: false, create: false, edit: false, delete: false },
+    documents:     { view: true,  create: false, edit: false, delete: false },
+    workflows:     { view: false, create: false, edit: false, delete: false },
+    communications:{ view: false, create: false, edit: false, delete: false },
+    opportunities: { view: true,  create: false, edit: false, delete: false },
+    users:         { view: false, create: false, edit: false, delete: false },
+    reports:       { download: false },
+    client_accesses:{ view: false },
+    mesa_control:  { view: false },
+    comisiones:    { view: true  },
+  },
+};
+
 export function usePermissions() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadUserPermissions = async () => {
+    const loadUser = async () => {
       try {
         const user = await base44.auth.me();
         setCurrentUser(user);
-        
-        // Admin siempre tiene todos los permisos
-        if (user.role === 'admin') {
-          setUserRole({
-            name: 'admin',
-            permissions: {
-              clients: { view: true, create: true, edit: true, delete: true },
-              credits: { view: true, create: true, edit: true, delete: true },
-              advisors: { view: true, create: true, edit: true, delete: true },
-              tasks: { view: true, create: true, edit: true, delete: true },
-              documents: { view: true, create: true, edit: true, delete: true },
-              workflows: { view: true, create: true, edit: true, delete: true },
-              communications: { view: true, create: true, edit: true, delete: true },
-              opportunities: { view: true, create: true, edit: true, delete: true },
-              users: { view: true, create: true, edit: true, delete: true }
-            }
-          });
-        } else {
-          // Buscar rol del usuario
-          const roles = await base44.entities.Role.filter({ name: user.role });
-          if (roles[0]) {
-            setUserRole(roles[0]);
-          } else {
-            // Rol por defecto para usuarios sin rol definido
-            setUserRole({
-              name: 'user',
-              permissions: {
-                clients: { view: true, create: false, edit: false, delete: false },
-                credits: { view: true, create: false, edit: false, delete: false },
-                advisors: { view: true, create: false, edit: false, delete: false },
-                tasks: { view: true, create: true, edit: true, delete: false },
-                documents: { view: true, create: true, edit: false, delete: false },
-                workflows: { view: false, create: false, edit: false, delete: false },
-                communications: { view: true, create: true, edit: true, delete: false },
-                opportunities: { view: true, create: true, edit: true, delete: false },
-                users: { view: false, create: false, edit: false, delete: false }
-              }
-            });
-          }
-        }
       } catch (error) {
-        console.error('Error loading permissions:', error);
+        console.error('Error loading user:', error);
       }
       setLoading(false);
     };
-
-    loadUserPermissions();
+    loadUser();
   }, []);
 
+  const getPermissions = () => {
+    if (!currentUser) return ROLE_PERMISSIONS['Asesor'];
+    const role = currentUser.role;
+    if (role === 'admin' || role === 'Administrador') return ROLE_PERMISSIONS['admin'];
+    return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS['Asesor'];
+  };
+
   const can = (entity, action) => {
-    if (loading) return true; // Allow rendering while loading (don't block UI)
-    if (!userRole) return false;
-    if (currentUser?.role === 'admin') return true;
-    return userRole.permissions?.[entity]?.[action] || false;
+    if (loading) return true;
+    const perms = getPermissions();
+    return perms?.[entity]?.[action] || false;
   };
 
-  const canAny = (entity, actions) => {
-    return actions.some(action => can(entity, action));
-  };
+  const canAny = (entity, actions) => actions.some(action => can(entity, action));
+  const canAll = (entity, actions) => actions.every(action => can(entity, action));
 
-  const canAll = (entity, actions) => {
-    return actions.every(action => can(entity, action));
-  };
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'Administrador';
+  const isAsesor = currentUser?.role === 'Asesor';
+  const isMesaControl = currentUser?.role === 'Mesa de Control';
+  const isAsistente = currentUser?.role === 'Asistente de Dirección';
 
   return {
     currentUser,
-    userRole,
     loading,
     can,
     canAny,
     canAll,
-    isAdmin: currentUser?.role === 'admin'
+    isAdmin,
+    isAsesor,
+    isMesaControl,
+    isAsistente,
+    userRole: currentUser?.role,
   };
 }
