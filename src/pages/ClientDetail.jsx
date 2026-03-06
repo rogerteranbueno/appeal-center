@@ -63,7 +63,7 @@ export default function ClientDetail() {
   const clientId = urlParams.get('id');
   const queryClient = useQueryClient();
   const { logChange } = useAuditLog();
-  const { canViewClientAccesses } = usePermissions();
+  const { can, isAdmin } = usePermissions();
 
   const [accessFormOpen, setAccessFormOpen] = useState(false);
   const [creditFormOpen, setCreditFormOpen] = useState(false);
