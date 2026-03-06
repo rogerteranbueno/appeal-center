@@ -106,8 +106,9 @@ export default function UsersAdmin() {
 
   const allRoleOptions = [
     { value: 'admin', label: 'Administrador' },
-    { value: 'user', label: 'Usuario' },
-    ...roles.filter(r => r.name !== 'admin' && r.name !== 'user').map(r => ({ value: r.name, label: r.name }))
+    { value: 'Mesa de Control', label: 'Mesa de Control' },
+    { value: 'Asistente de Dirección', label: 'Asistente de Dirección' },
+    { value: 'Asesor', label: 'Asesor' },
   ];
 
   const filtered = users.filter(u =>
