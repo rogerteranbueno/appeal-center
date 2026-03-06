@@ -23,13 +23,12 @@ import { formatDate } from '@/components/utils/creditUtils';
 import { toast } from 'sonner';
 
 const ROLE_CONFIG = {
-  admin:         { label: 'Administrador', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
-  Administrador: { label: 'Administrador', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
-  Coordinador:   { label: 'Coordinador',   color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
-  Asesor:        { label: 'Asesor',         color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
-  Editor:        { label: 'Editor',         color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
-  Visualizador:  { label: 'Visualizador',   color: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300' },
-  user:          { label: 'Usuario',        color: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300' },
+  admin:                    { label: 'Administrador',         color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+  Administrador:            { label: 'Administrador',         color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+  'Mesa de Control':        { label: 'Mesa de Control',       color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' },
+  'Asistente de Dirección': { label: 'Asistente de Dirección', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  Asesor:                   { label: 'Asesor',                color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+  user:                     { label: 'Usuario',               color: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300' },
 };
 
 function getInitials(name, email) {
