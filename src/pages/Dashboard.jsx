@@ -204,17 +204,17 @@ export default function Dashboard() {
         <TabsContent value="clients">
           {/* Client Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-slate-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
               <CardContent className="p-4">
-                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Total</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Total</p>
                 <p className="text-3xl font-bold text-slate-900 dark:text-white">{clients.length}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total de clientes activos</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Clientes activos</p>
               </CardContent>
             </Card>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-red-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 cursor-pointer">
                 <CardContent className="p-4">
-                  <p className="text-xs text-red-500 uppercase">Prospectos</p>
+                  <p className="text-xs text-red-500 uppercase font-semibold">Prospectos</p>
                   <p className="text-3xl font-bold text-red-500">
                     {activeCredits.filter(c => {
                       const opp = calculateOpportunityStatus(c);
@@ -226,9 +226,9 @@ export default function Dashboard() {
               </Card>
             </Link>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-blue-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 cursor-pointer">
                 <CardContent className="p-4">
-                  <p className="text-xs text-blue-500 uppercase">Interesados</p>
+                  <p className="text-xs text-blue-500 uppercase font-semibold">Interesados</p>
                   <p className="text-3xl font-bold text-blue-500">
                     {activeCredits.filter(c => {
                       const opp = calculateOpportunityStatus(c);
@@ -240,9 +240,9 @@ export default function Dashboard() {
               </Card>
             </Link>
             <Link to={createPageUrl('Opportunities')}>
-              <Card className="border-0 shadow-sm dark:bg-slate-800 hover:shadow-md transition-shadow cursor-pointer">
+              <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-amber-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200 cursor-pointer">
                 <CardContent className="p-4">
-                  <p className="text-xs text-amber-500 uppercase">Pronto a liquidar</p>
+                  <p className="text-xs text-amber-500 uppercase font-semibold">Pronto a liquidar</p>
                   <p className="text-3xl font-bold text-amber-500">
                     {activeCredits.filter(c => {
                       const opp = calculateOpportunityStatus(c);
