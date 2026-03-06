@@ -52,7 +52,6 @@ export default function MesaControl() {
   const [searchFilter, setSearchFilter] = useState('');
   const [bitacoraDialogOpen, setBitacoraDialogOpen] = useState(false);
   const [selectedCreditForBitacora, setSelectedCreditForBitacora] = useState(null);
-  const [currentUser, setCurrentUser] = useState(null);
   const [editingCredit, setEditingCredit] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
