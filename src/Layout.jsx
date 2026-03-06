@@ -171,10 +171,22 @@ export default function Layout({ children, currentPageName }) {
           {/* User info */}
           {user &&
           <div className="px-3 py-4 border-t border-emerald-800">
-              <div className="px-4 py-3 bg-emerald-800/50 rounded-lg">
-                <p className="text-sm font-medium truncate">{user.full_name || user.email}</p>
-                <p className="text-xs text-emerald-300 capitalize">{user.role || 'Usuario'}</p>
-              </div>
+              <Link
+                to={createPageUrl('UserProfile')}
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 bg-emerald-800/50 rounded-lg hover:bg-emerald-800 transition-colors group"
+              >
+                <div className="h-8 w-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 overflow-hidden">
+                  {user.avatar_url
+                    ? <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                    : (user.full_name || user.email || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
+                  }
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium truncate group-hover:text-emerald-100">{user.full_name || user.email}</p>
+                  <p className="text-xs text-emerald-300 capitalize truncate">{user.role || 'Usuario'}</p>
+                </div>
+              </Link>
               <Button
               variant="ghost"
               className="w-full mt-2 text-emerald-200 hover:text-white hover:bg-emerald-800"
