@@ -23,7 +23,11 @@ import {
   Briefcase,
   Sparkles,
   Clipboard,
-  TrendingUp
+  TrendingUp,
+  ChevronDown,
+  ChevronUp,
+  History,
+  Lock
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
