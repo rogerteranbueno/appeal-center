@@ -276,10 +276,9 @@ export default function UsersAdmin() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="admin">Administrador — acceso total</SelectItem>
-                  <SelectItem value="user">Usuario — acceso básico</SelectItem>
-                  {roles.map(r => (
-                    <SelectItem key={r.id} value={r.name}>{r.name} — {r.description || 'Rol personalizado'}</SelectItem>
-                  ))}
+                  <SelectItem value="Mesa de Control">Mesa de Control — gestión de trámites</SelectItem>
+                  <SelectItem value="Asistente de Dirección">Asistente de Dirección — captura y registro</SelectItem>
+                  <SelectItem value="Asesor">Asesor — solo sus clientes y comisiones</SelectItem>
                 </SelectContent>
               </Select>
             </div>
