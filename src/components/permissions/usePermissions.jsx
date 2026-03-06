@@ -61,6 +61,7 @@ export function usePermissions() {
   }, []);
 
   const can = (entity, action) => {
+    if (loading) return true; // Allow rendering while loading (don't block UI)
     if (!userRole) return false;
     if (currentUser?.role === 'admin') return true;
     return userRole.permissions?.[entity]?.[action] || false;
