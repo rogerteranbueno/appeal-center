@@ -102,10 +102,14 @@ export default function Comisiones() {
     }
   };
 
-  // Créditos autorizados con comisión pendiente
-  const creditsForCommission = credits.filter(
-    c => c.status === 'Autorizado' && c.commission_status === 'Pendiente'
-  );
+  // Si el usuario es Asesor, filtrar solo sus comisiones
+  const creditsForCommission = React.useMemo(() => {
+    const authorized = credits.filter(c => c.status === 'Autorizado');
+    if (!isAsesor || !currentUser) return authorized;
+    const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
+    if (!advisorRecord) return [];
+    return authorized.filter(c => c.advisor_id === advisorRecord.id);
+  }, [credits, isAsesor, currentUser, advisors]);
 
   const prepareExportData = () => {
     const headers = ['Fecha', 'Cliente', 'Guía', 'Pantallazo', 'CFDI', 'Modalidad', 'Producto', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Financiera', 'Asesor'];
