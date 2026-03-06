@@ -58,15 +58,7 @@ export default function MesaControl() {
   const { can, isAdmin, currentUser } = usePermissions();
   const canDownloadReports = () => isAdmin || can('reports', 'download');
 
-  React.useEffect(() => {
-    const loadUser = async () => {
-      try {
-        const user = await base44.auth.me();
-        setCurrentUser(user);
-      } catch (e) {}
-    };
-    loadUser();
-  }, []);
+
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
