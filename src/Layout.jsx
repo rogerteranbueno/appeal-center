@@ -156,6 +156,7 @@ export default function Layout({ children, currentPageName }) {
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               if (item.adminOnly && !isAdmin) return null;
+              if (item.hideFor && item.hideFor.includes(user?.role)) return null;
               if (item.requirePermission && !can(item.requirePermission.entity, item.requirePermission.action)) return null;
               const isActive = currentPageName === item.page;
               return (
