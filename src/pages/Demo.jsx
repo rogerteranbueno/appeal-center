@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPageUrl } from '@/utils';
-import { ArrowRight, Users, CreditCard, BarChart3, CheckCircle, Shield, Bell } from 'lucide-react';
+import { ArrowRight, Users, CreditCard, BarChart3, CheckCircle, Shield, Bell, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function Demo() {
