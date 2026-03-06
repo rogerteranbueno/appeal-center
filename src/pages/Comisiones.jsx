@@ -48,7 +48,8 @@ export default function Comisiones() {
   const queryClient = useQueryClient();
   const [confirmPaid, setConfirmPaid] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
-  const { canDownloadReports } = usePermissions();
+  const { can, isAdmin } = usePermissions();
+  const canDownloadReports = () => isAdmin || can('reports', 'download');
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],

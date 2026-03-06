@@ -34,7 +34,7 @@ export default function CRMDashboard() {
   const filterByDate = (items, dateField = 'created_date') => {
     const days = parseInt(timeRange);
     const cutoff = new Date();
-    cutoff.setDate(cutoff.setDate() - days);
+    cutoff.setDate(cutoff.getDate() - days);
     return items.filter(item => new Date(item[dateField]) >= cutoff);
   };
 

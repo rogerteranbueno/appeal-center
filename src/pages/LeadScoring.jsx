@@ -126,14 +126,17 @@ export default function LeadScoring() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Scoring de Leads</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Prioriza prospectos con mayor potencial</p>
         </div>
-        <Button 
-          onClick={recalculateAll}
-          disabled={isRecalculating}
-          className="bg-emerald-600 hover:bg-emerald-700"
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isRecalculating ? 'animate-spin' : ''}`} />
-          Recalcular Todos
-        </Button>
+        <div className="flex flex-col items-end gap-1">
+          <Button 
+            onClick={recalculateAll}
+            disabled={isRecalculating}
+            className="bg-emerald-600 hover:bg-emerald-700"
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isRecalculating ? 'animate-spin' : ''}`} />
+            {isRecalculating ? 'Calculando...' : 'Recalcular Todos'}
+          </Button>
+          <p className="text-xs text-slate-400 text-right">Actualiza el score de todos los clientes<br/>basado en ingresos, interacciones y créditos</p>
+        </div>
       </div>
 
       {/* Summary Cards */}

@@ -56,7 +56,8 @@ export default function MesaControl() {
   const [editingCredit, setEditingCredit] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
-  const { canDownloadReports } = usePermissions();
+  const { can, isAdmin } = usePermissions();
+  const canDownloadReports = () => isAdmin || can('reports', 'download');
 
   React.useEffect(() => {
     const loadUser = async () => {
