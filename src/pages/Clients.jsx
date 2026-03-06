@@ -37,7 +37,7 @@ export default function Clients() {
   const [deleteClient, setDeleteClient] = useState(null);
   const [viewMode, setViewMode] = useState('table');
   const queryClient = useQueryClient();
-  const { can } = usePermissions();
+  const { can, isAsesor, currentUser } = usePermissions();
   const [filters, setFilters] = useState({
     search: '',
     classification: 'all',
