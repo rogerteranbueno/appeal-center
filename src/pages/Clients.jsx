@@ -47,7 +47,7 @@ export default function Clients() {
     dateTo: ''
   });
 
-  const { data: clients = [], isLoading: loadingClients } = useQuery({
+  const { data: allClients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
     queryFn: () => base44.entities.Client.list('-created_date')
   });
@@ -56,6 +56,20 @@ export default function Clients() {
     queryKey: ['credits'],
     queryFn: () => base44.entities.Credit.list('-created_date')
   });
+
+  const { data: advisors = [] } = useQuery({
+    queryKey: ['advisors'],
+    queryFn: () => base44.entities.Advisor.list()
+  });
+
+  // Si el usuario es Asesor, solo puede ver clientes que tienen créditos con su nombre
+  const clients = React.useMemo(() => {
+    if (!isAsesor || !currentUser) return allClients;
+    const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
+    if (!advisorRecord) return [];
+    const advisorClientIds = new Set(credits.filter(c => c.advisor_id === advisorRecord.id).map(c => c.client_id));
+    return allClients.filter(c => advisorClientIds.has(c.id));
+  }, [allClients, credits, advisors, isAsesor, currentUser]);
 
   const createMutation = useMutation({
     mutationFn: async (data) => {
