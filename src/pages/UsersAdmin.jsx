@@ -219,9 +219,18 @@ export default function UsersAdmin() {
                         ))}
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <p className="hidden lg:block text-xs text-slate-400 w-24 text-right">
-                      {formatDate(user.created_date)}
-                    </p>
+                    <div className="hidden lg:flex flex-col items-end gap-0.5 w-36 flex-shrink-0">
+                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                        <CalendarDays className="h-3 w-3" />
+                        <span>Registrado {formatDate(user.created_date)}</span>
+                      </div>
+                      {user.updated_date && user.updated_date !== user.created_date && (
+                        <div className="flex items-center gap-1 text-xs text-slate-300">
+                          <Clock className="h-3 w-3" />
+                          <span>Activo {formatDate(user.updated_date)}</span>
+                        </div>
+                      )}
+                    </div>
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setActivityUser(user)} title="Actividad">
                         <Activity className="h-4 w-4 text-slate-400" />
