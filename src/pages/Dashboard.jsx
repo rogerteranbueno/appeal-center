@@ -298,7 +298,7 @@ export default function Dashboard() {
       </Tabs>
 
       {/* Sales Chart */}
-      <Card className="border-0 shadow-sm dark:bg-slate-800">
+      <Card className="border-0 shadow-md dark:bg-slate-800 hover:shadow-lg transition-all duration-200">
         <CardHeader>
           <CardTitle className="text-base dark:text-white">Análisis de Ventas Mensual</CardTitle>
         </CardHeader>
