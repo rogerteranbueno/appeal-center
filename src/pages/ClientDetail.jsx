@@ -340,7 +340,7 @@ export default function ClientDetail() {
             <CreditCard className="h-4 w-4" />
             Créditos ({credits.length})
           </TabsTrigger>
-          {canViewClientAccesses() && (
+          {isAdmin && (
             <TabsTrigger value="accesses" className="gap-2">
               <Key className="h-4 w-4" />
               Accesos ({accesses.length})
