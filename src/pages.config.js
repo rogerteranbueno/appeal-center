@@ -100,7 +100,7 @@ export const PAGES = {
 }
 
 export const pagesConfig = {
-    mainPage: "Demo",
+    mainPage: "Dashboard",
     Pages: PAGES,
     Layout: __Layout,
 };
