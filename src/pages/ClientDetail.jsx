@@ -597,25 +597,32 @@ export default function ClientDetail() {
                         </div>
                         <div>
                           <p className="text-slate-500">Contraseña</p>
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium font-mono">
-                              {showPasswords[access.id] ? access.password : '••••••••'}
-                            </p>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              className="h-6 w-6"
-                              onClick={() => setShowPasswords({
-                                ...showPasswords,
-                                [access.id]: !showPasswords[access.id]
-                              })}
-                            >
-                              {showPasswords[access.id] 
-                                ? <EyeOff className="h-3 w-3" />
-                                : <Eye className="h-3 w-3" />
-                              }
-                            </Button>
-                          </div>
+                          {isAdmin ? (
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium font-mono">
+                                {showPasswords[access.id] ? access.password : '••••••••'}
+                              </p>
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="h-6 w-6"
+                                onClick={() => setShowPasswords({
+                                  ...showPasswords,
+                                  [access.id]: !showPasswords[access.id]
+                                })}
+                              >
+                                {showPasswords[access.id] 
+                                  ? <EyeOff className="h-3 w-3" />
+                                  : <Eye className="h-3 w-3" />
+                                }
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 text-slate-400">
+                              <Lock className="h-3 w-3" />
+                              <span className="text-xs">Solo el administrador puede ver esta información</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 
