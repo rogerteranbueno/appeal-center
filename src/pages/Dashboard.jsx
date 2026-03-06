@@ -376,7 +376,7 @@ export default function Dashboard() {
       </div>
 
       {/* Top Advisors */}
-      <Card className="border-0 shadow-sm dark:bg-slate-800">
+      <Card className="border-0 shadow-md dark:bg-slate-800 hover:shadow-lg transition-all duration-200">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2 dark:text-white">
             <Trophy className="h-5 w-5 text-amber-500" />
