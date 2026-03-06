@@ -190,7 +190,7 @@ export default function Dashboard() {
 
       {/* Tabs for Clients and Mesa de Control */}
       <Tabs defaultValue="clients" className="space-y-4">
-        <TabsList>
+        <TabsList className="transition-all duration-200">
           <TabsTrigger value="clients" className="gap-2">
             <Users className="h-4 w-4" />
             Clientes
