@@ -298,26 +298,79 @@ export default function UsersAdmin() {
 
       {/* Activity Dialog */}
       <Dialog open={!!activityUser} onOpenChange={() => setActivityUser(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <UserAvatar name={activityUser?.full_name} email={activityUser?.email} size="sm" />
-              Actividad de {activityUser?.full_name || activityUser?.email}
+              <div>
+                <p>{activityUser?.full_name || activityUser?.email}</p>
+                <p className="text-xs font-normal text-slate-500">{activityUser?.email}</p>
+              </div>
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-2 mt-2">
-            {auditLogs.length === 0 ? (
-              <p className="text-slate-500 text-center py-8 text-sm">No hay actividad registrada</p>
-            ) : auditLogs.map(log => (
-              <div key={log.id} className="p-3 border rounded-lg dark:border-slate-700">
-                <div className="flex items-start justify-between mb-1">
-                  <Badge variant="outline" className="text-xs">{log.entity_type}</Badge>
-                  <span className="text-xs text-slate-400">{formatDate(log.created_date)}</span>
-                </div>
-                <p className="text-sm text-slate-700 dark:text-slate-300">{log.description}</p>
-                <p className="text-xs text-slate-400 mt-1">Acción: <span className="font-medium">{log.action}</span></p>
+
+          {/* User profile info */}
+          <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-sm">
+            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+              <AtSign className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Email</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs truncate">{activityUser?.email || '—'}</p>
               </div>
-            ))}
+            </div>
+            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+              <Phone className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Teléfono</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs">{activityUser?.phone || '—'}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Se registró</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs">{formatDate(activityUser?.created_date)}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Última actividad</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs">{formatDate(activityUser?.updated_date) || '—'}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 col-span-2">
+              <Chrome className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Método de acceso</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs">
+                  {activityUser?.email?.endsWith('gmail.com') ? '📧 Posiblemente Google' : '✉️ Email / contraseña'}
+                  {' — '}<span className="text-slate-400">Base44 gestiona la autenticación de forma segura</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Audit logs */}
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+              <Activity className="h-4 w-4" />
+              Historial de acciones ({auditLogs.length})
+            </h4>
+            <div className="space-y-2">
+              {auditLogs.length === 0 ? (
+                <p className="text-slate-400 text-center py-6 text-sm">No hay actividad registrada para este usuario</p>
+              ) : auditLogs.map(log => (
+                <div key={log.id} className="p-3 border rounded-lg dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                  <div className="flex items-start justify-between mb-1">
+                    <Badge variant="outline" className="text-xs">{log.entity_type}</Badge>
+                    <span className="text-xs text-slate-400">{formatDate(log.created_date)}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{log.description}</p>
+                  <p className="text-xs text-slate-400 mt-1">Acción: <span className="font-medium capitalize">{log.action}</span></p>
+                </div>
+              ))}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
