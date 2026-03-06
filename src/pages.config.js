@@ -69,6 +69,7 @@ import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
 import Demo from './pages/Demo';
+import DemoPortal from './pages/DemoPortal';
 import __Layout from './Layout.jsx';
 
 
@@ -95,6 +96,7 @@ export const PAGES = {
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
     "Demo": Demo,
+    "DemoPortal": DemoPortal,
 }
 
 export const pagesConfig = {
