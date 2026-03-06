@@ -259,34 +259,34 @@ export default function Dashboard() {
         <TabsContent value="mesa">
           {/* Mesa de Control Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-emerald-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
               <CardContent className="p-4">
-                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Total</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Total</p>
                 <p className="text-3xl font-bold text-emerald-600">{creditsInProcess.length}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Total de solicitudes del mes</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Solicitudes del mes</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-blue-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
               <CardContent className="p-4">
-                <p className="text-xs text-blue-500 uppercase">Abiertas</p>
+                <p className="text-xs text-blue-500 uppercase font-semibold">Abiertas</p>
                 <p className="text-3xl font-bold text-blue-500">
                   {creditsInProcess.length}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">En proceso</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-emerald-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
               <CardContent className="p-4">
-                <p className="text-xs text-emerald-500 uppercase">Cerradas</p>
+                <p className="text-xs text-emerald-500 uppercase font-semibold">Cerradas</p>
                 <p className="text-3xl font-bold text-emerald-500">
                   {salesThisMonth.length}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Completadas</p>
               </CardContent>
             </Card>
-            <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-red-400 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
               <CardContent className="p-4">
-                <p className="text-xs text-red-500 uppercase">Canceladas</p>
+                <p className="text-xs text-red-500 uppercase font-semibold">Canceladas</p>
                 <p className="text-3xl font-bold text-red-500">
                   {credits.filter(c => c.status === 'Cancelado').length}
                 </p>
