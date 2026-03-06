@@ -1,3 +1,4 @@
+import React from 'react';
 import { usePermissions } from './usePermissions';
 
 export default function ProtectedAction({ entity, action, children, fallback = null }) {
