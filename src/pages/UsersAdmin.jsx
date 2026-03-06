@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Shield, Trash2, Plus, Activity, Mail, Search, ChevronDown, Check, UserCog } from 'lucide-react';
+import { Users, Shield, Trash2, Plus, Activity, Mail, Search, ChevronDown, Check, UserCog, Clock, CalendarDays, Chrome, AtSign, Phone } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
