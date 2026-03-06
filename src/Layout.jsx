@@ -155,12 +155,9 @@ AABgIAAAIoCAYAAACrq/AeAAAMS2lDQ1BJQ0MgUHJvZmlsZQAASImVVwdYU8kWnltSIQQIREBK6E0QkR
       `}>
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="px-4 py-4 border-b border-emerald-800 flex items-center justify-center">
-            <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6987d168acdcd3bbe9b8a0cf/40ecbad62_image.png"
-              alt="Portal Makleri"
-              className="h-14 w-auto object-contain"
-              style={{ filter: 'brightness(0) invert(1)' }} />
+          <div className="px-4 py-4 border-b border-emerald-800 flex flex-col items-center justify-center gap-1">
+            <span className="text-white font-bold text-lg leading-tight">Portal</span>
+            <span className="text-emerald-300 font-bold text-xl leading-tight">Makleri</span>
 
           </div>
 
