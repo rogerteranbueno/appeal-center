@@ -354,9 +354,9 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-sm dark:bg-slate-800">
+        <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-purple-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
           <CardContent className="p-6">
-            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Promedio del Año</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Promedio del Año</p>
             <p className="text-3xl font-bold text-purple-600 mt-2">
               {formatCurrency(
                 credits.filter(c => {
