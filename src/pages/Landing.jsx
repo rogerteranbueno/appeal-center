@@ -13,25 +13,10 @@ import WhatsAppButton from '@/components/landing/WhatsAppButton';
 import { createPageUrl } from '@/utils';
 
 export default function Landing() {
-  const handleNavigate = (dest) => {
-    if (dest === 'sistema') {
-      window.location.href = createPageUrl('Dashboard');
-    }
-  };
+  // Landing temporalmente desactivada — redirigir al sistema
+  React.useEffect(() => {
+    window.location.href = createPageUrl('Dashboard');
+  }, []);
 
-  return (
-    <div className="font-sans">
-      <LandingNav onNavigate={handleNavigate} />
-      <HeroSection />
-      <ServiciosSection />
-      <ComoFuncionaSection />
-      <CalculadoraSection />
-      <TestimoniosSection />
-      <CotizacionSection />
-      <AsesoresSection />
-      <NosotrosSection />
-      <LandingFooter onNavigate={handleNavigate} />
-      <WhatsAppButton />
-    </div>
-  );
+  return null;
 }
