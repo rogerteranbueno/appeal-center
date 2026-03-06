@@ -75,20 +75,20 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navigation = [
-  { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null },
-  { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp, requirePermission: { entity: 'communications', action: 'view' } },
+  { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null, hideFor: ['Asesor'] },
+  { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp, requirePermission: { entity: 'communications', action: 'view' }, hideFor: ['Asesor'] },
   { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
-  { name: 'Onboarding', page: 'ClientOnboarding', icon: UserPlus, requirePermission: { entity: 'clients', action: 'create' } },
-  { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' } },
-  { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' } },
-  { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' } },
-  { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'credits', action: 'edit' } },
-  { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'credits', action: 'view' } },
-  { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'credits', action: 'view' } },
-  { name: 'Dashboard Personalizado', page: 'CustomDashboard', icon: FileText, requirePermission: { entity: 'credits', action: 'view' } },
+  { name: 'Onboarding', page: 'ClientOnboarding', icon: UserPlus, requirePermission: { entity: 'clients', action: 'create' }, hideFor: ['Asesor'] },
+  { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' }, hideFor: ['Asesor'] },
+  { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' }, hideFor: ['Asesor'] },
+  { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' }, hideFor: ['Asesor'] },
+  { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'mesa_control', action: 'view' } },
+  { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'comisiones', action: 'view' } },
+  { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
+  { name: 'Dashboard Personalizado', page: 'CustomDashboard', icon: FileText, hideFor: ['Asesor', 'Mesa de Control', 'Asistente de Dirección'] },
   { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
   { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
-  { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, requirePermission: { entity: 'users', action: 'view' } },
+  { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, adminOnly: true },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
   { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null }];
 
