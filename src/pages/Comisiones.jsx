@@ -66,11 +66,6 @@ export default function Comisiones() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  const { data: currentUser } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me()
-  });
-
   const updateCreditMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Credit.update(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits'] })
