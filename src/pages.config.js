@@ -56,6 +56,8 @@ import Clients from './pages/Clients';
 import Comisiones from './pages/Comisiones';
 import CustomDashboard from './pages/CustomDashboard';
 import Dashboard from './pages/Dashboard';
+import Demo from './pages/Demo';
+import DemoPortal from './pages/DemoPortal';
 import GlobalSearch from './pages/GlobalSearch';
 import Landing from './pages/Landing';
 import LeadScoring from './pages/LeadScoring';
@@ -68,8 +70,6 @@ import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
-import Demo from './pages/Demo';
-import DemoPortal from './pages/DemoPortal';
 import __Layout from './Layout.jsx';
 
 
@@ -83,6 +83,8 @@ export const PAGES = {
     "Comisiones": Comisiones,
     "CustomDashboard": CustomDashboard,
     "Dashboard": Dashboard,
+    "Demo": Demo,
+    "DemoPortal": DemoPortal,
     "GlobalSearch": GlobalSearch,
     "Landing": Landing,
     "LeadScoring": LeadScoring,
@@ -95,12 +97,10 @@ export const PAGES = {
     "Tasks": Tasks,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
-    "Demo": Demo,
-    "DemoPortal": DemoPortal,
 }
 
 export const pagesConfig = {
-    mainPage: "Dashboard",
+    mainPage: "Demo",
     Pages: PAGES,
     Layout: __Layout,
 };
