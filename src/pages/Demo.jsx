@@ -21,12 +21,20 @@ export default function Demo() {
           <span className="text-white font-bold text-xl">Portal</span>
           <span className="text-emerald-400 font-bold text-xl ml-1">Makleri</span>
         </div>
-        <a href={createPageUrl('DemoPortal')} target="_blank">
-          <Button className="bg-emerald-500 hover:bg-emerald-400 text-white">
-            Ver Demo en Vivo
-            <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
-        </a>
+        <div className="flex items-center gap-3">
+          <a href={createPageUrl('DemoPortal')}>
+            <Button className="bg-emerald-500 hover:bg-emerald-400 text-white">
+              Ver Demo en Vivo
+              <ArrowRight className="h-4 w-4 ml-2" />
+            </Button>
+          </a>
+          <a href="/login">
+            <Button variant="outline" className="border-white/30 text-white hover:bg-white/10 bg-transparent">
+              <LogIn className="h-4 w-4 mr-2" />
+              Acceder al sistema
+            </Button>
+          </a>
+        </div>
       </header>
 
       {/* Hero */}
