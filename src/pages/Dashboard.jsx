@@ -153,7 +153,7 @@ export default function Dashboard() {
       </div>
 
       {/* Global Search */}
-      <Card className="border-0 shadow-sm dark:bg-slate-800">
+      <Card className="border-0 shadow-md dark:bg-slate-800">
         <CardContent className="p-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
