@@ -534,19 +534,21 @@ export default function ClientDetail() {
           <AuditHistory entityType="Client" entityId={clientId} />
         </TabsContent>
 
-        {/* Accesses Tab */}
+        {/* Accesses Tab - Solo Admin */}
         <TabsContent value="accesses">
           <Card className="border-0 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">Registros de Acceso</CardTitle>
-              <Button 
-                onClick={() => { setEditingAccess(null); setAccessFormOpen(true); }}
-                className="bg-emerald-600 hover:bg-emerald-700"
-                size="sm"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Nuevo Acceso
-              </Button>
+              {isAdmin && (
+                <Button 
+                  onClick={() => { setEditingAccess(null); setAccessFormOpen(true); }}
+                  className="bg-emerald-600 hover:bg-emerald-700"
+                  size="sm"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nuevo Acceso
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {loadingAccesses ? (
