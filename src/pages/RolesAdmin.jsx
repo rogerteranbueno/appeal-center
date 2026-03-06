@@ -92,9 +92,10 @@ export default function RolesAdmin() {
   const [editingRole, setEditingRole] = useState(null);
   const [deleteRole, setDeleteRole] = useState(null);
   const [expandedRole, setExpandedRole] = useState(null);
+  const [seeding, setSeeding] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: roles = [] } = useQuery({
+  const { data: roles = [], isLoading: rolesLoading } = useQuery({
     queryKey: ['roles'],
     queryFn: () => base44.entities.Role.list('-created_date')
   });
@@ -105,14 +106,16 @@ export default function RolesAdmin() {
   });
 
   useEffect(() => {
-    if (roles.length === 0) {
+    if (!rolesLoading && roles.length === 0 && !seeding) {
+      setSeeding(true);
       const seed = async () => {
         for (const r of DEFAULT_ROLES) await base44.entities.Role.create(r);
         queryClient.invalidateQueries({ queryKey: ['roles'] });
+        setSeeding(false);
       };
       seed();
     }
-  }, [roles.length]);
+  }, [rolesLoading, roles.length]);
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Role.delete(id),

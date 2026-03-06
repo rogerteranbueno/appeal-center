@@ -68,9 +68,9 @@ import Reportes from './pages/Reportes';
 import RolesAdmin from './pages/RolesAdmin';
 import SabanaPagos from './pages/SabanaPagos';
 import Tasks from './pages/Tasks';
+import UserProfile from './pages/UserProfile';
 import UsersAdmin from './pages/UsersAdmin';
 import WorkflowAdmin from './pages/WorkflowAdmin';
-import UserProfile from './pages/UserProfile';
 import __Layout from './Layout.jsx';
 
 
@@ -96,9 +96,9 @@ export const PAGES = {
     "RolesAdmin": RolesAdmin,
     "SabanaPagos": SabanaPagos,
     "Tasks": Tasks,
+    "UserProfile": UserProfile,
     "UsersAdmin": UsersAdmin,
     "WorkflowAdmin": WorkflowAdmin,
-    "UserProfile": UserProfile,
 }
 
 export const pagesConfig = {
