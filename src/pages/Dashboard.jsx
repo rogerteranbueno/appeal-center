@@ -328,9 +328,9 @@ export default function Dashboard() {
 
       {/* Sales Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm dark:bg-slate-800">
+        <Card className="border-0 shadow-md dark:bg-slate-800 border-l-4 border-l-emerald-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-200">
           <CardContent className="p-6">
-            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase">Ventas Este Mes</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 uppercase font-semibold">Ventas Este Mes</p>
             <p className="text-3xl font-bold text-emerald-600 mt-2">
               {formatCurrency(totalSalesThisMonth)}
             </p>
