@@ -149,7 +149,7 @@ export default function RolesAdmin() {
           const colorClass = ROLE_COLORS[role.name] || 'bg-slate-100 text-slate-700 border-slate-200';
           const uc = usersWithRole(role.name);
           const totalPerms = role.permissions
-            ? Object.values(role.permissions).reduce((s, e) => s + Object.values(e).filter(Boolean).length, 0)
+            ? Object.values(role.permissions).reduce((s, e) => s + Object.values(e || {}).filter(Boolean).length, 0)
             : 0;
 
           return (
