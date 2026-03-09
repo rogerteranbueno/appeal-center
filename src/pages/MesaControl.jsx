@@ -190,8 +190,8 @@ export default function MesaControl() {
     setCreditDialogOpen(true);
   };
 
-  // Créditos en proceso (excluye cancelados y autorizados — los autorizados van a Comisiones)
-  const creditsInProcess = credits.filter(c => c.status !== 'Cancelado' && c.status !== 'Autorizado');
+  // Todos los créditos excepto cancelados
+  const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   // Filter credits by search
   const filteredCredits = creditsInProcess.filter(credit => {
