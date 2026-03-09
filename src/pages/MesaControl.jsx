@@ -1,47 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus, XCircle, Clipboard, Download, Pencil, Trash2 } from 'lucide-react';
+import { ClipboardList, Eye, CheckCircle, Plus, Search, UserPlus, XCircle, Clipboard, Download, Pencil, Trash2, Bell } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import AddTramiteDialog from '@/components/mesa/AddTramiteDialog';
 import CreditFormDialog from '@/components/clients/CreditFormDialog';
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
 import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
 import { usePermissions } from '@/components/permissions/usePermissions';
+import { useAuditLog } from '@/components/audit/useAuditLog';
+import { toast } from 'sonner';
 
 export default function MesaControl() {
   const queryClient = useQueryClient();
@@ -56,9 +42,12 @@ export default function MesaControl() {
   const [confirmAction, setConfirmAction] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
   const { can, isAdmin, currentUser } = usePermissions();
+  const { logChange } = useAuditLog();
   const canDownloadReports = () => isAdmin || can('reports', 'download');
 
-
+  // Ref para saber si es la primera carga (no notificar en mount)
+  const isFirstLoad = useRef(true);
+  const prevCreditsRef = useRef(null);
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
@@ -74,6 +63,39 @@ export default function MesaControl() {
     queryKey: ['advisors'],
     queryFn: () => base44.entities.Advisor.list()
   });
+
+  // Notificaciones en tiempo real usando subscribe
+  useEffect(() => {
+    const unsubscribe = base44.entities.Credit.subscribe((event) => {
+      queryClient.invalidateQueries({ queryKey: ['credits'] });
+
+      if (event.type === 'create') {
+        toast('🆕 Nuevo trámite registrado', {
+          description: 'Un nuevo crédito fue agregado a la mesa de control.',
+          duration: 5000,
+        });
+      } else if (event.type === 'update' && event.data) {
+        const oldStatus = event.old_data?.status;
+        const newStatus = event.data?.status;
+        if (oldStatus && newStatus && oldStatus !== newStatus) {
+          const statusColors = {
+            'Autorizado': '✅',
+            'Cancelado': '❌',
+            'Enviado': '📤',
+            'En Proceso': '🔄',
+            'En espera de saldos': '⏳',
+          };
+          const icon = statusColors[newStatus] || '🔔';
+          toast(`${icon} Cambio de estatus`, {
+            description: `Crédito cambió de "${oldStatus}" a "${newStatus}"`,
+            duration: 6000,
+          });
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [queryClient]);
 
   const updateCreditMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Credit.update(id, data),
@@ -104,25 +126,22 @@ export default function MesaControl() {
   };
 
   const executeConfirmedAction = async () => {
+    const oldCredit = confirmAction.credit;
     if (confirmAction.type === 'authorize') {
-      await updateCreditMutation.mutateAsync({
-        id: confirmAction.credit.id,
-        data: { 
-          status: 'Autorizado',
-          authorized_date: new Date().toISOString().split('T')[0]
-        }
-      });
+      const newData = { status: 'Autorizado', authorized_date: new Date().toISOString().split('T')[0] };
+      await updateCreditMutation.mutateAsync({ id: oldCredit.id, data: newData });
+      await logChange('Credit', oldCredit.id, 'update', oldCredit, { ...oldCredit, ...newData });
     } else if (confirmAction.type === 'reject') {
-      await updateCreditMutation.mutateAsync({
-        id: confirmAction.credit.id,
-        data: { status: 'Cancelado' }
-      });
+      const newData = { status: 'Cancelado' };
+      await updateCreditMutation.mutateAsync({ id: oldCredit.id, data: newData });
+      await logChange('Credit', oldCredit.id, 'update', oldCredit, { ...oldCredit, ...newData });
     }
     setConfirmAction(null);
   };
 
   const handleDeleteCredit = async () => {
     if (deleteCredit) {
+      await logChange('Credit', deleteCredit.id, 'delete', deleteCredit, null);
       await deleteCreditMutation.mutateAsync(deleteCredit.id);
       setDeleteCredit(null);
     }
@@ -135,24 +154,29 @@ export default function MesaControl() {
 
   const handleSaveCredit = async (data) => {
     if (editingCredit) {
-      await updateCreditMutation.mutateAsync({
-        id: editingCredit.id,
-        data
-      });
+      await updateCreditMutation.mutateAsync({ id: editingCredit.id, data });
+      await logChange('Credit', editingCredit.id, 'update', editingCredit, { ...editingCredit, ...data });
       setEditingCredit(null);
     } else {
-      await createCreditMutation.mutateAsync({
+      const created = await createCreditMutation.mutateAsync({
         ...data,
         registered_by: currentUser?.email || 'Desconocido'
       });
+      await logChange('Credit', created?.id || 'new', 'create', null, data);
       setSelectedClient(null);
     }
     setCreditDialogOpen(false);
   };
 
+  const handleCheckboxChange = async (credit, field, val) => {
+    const oldData = { ...credit };
+    const newData = { [field]: !!val };
+    await updateCreditMutation.mutateAsync({ id: credit.id, data: newData });
+    await logChange('Credit', credit.id, 'update', oldData, { ...oldData, ...newData });
+  };
+
   const prepareExportData = () => {
-    const headers = ['Fecha de Autorizado', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Asesor', 'Financiera', 'Estatus', 'Complementos'];
-    
+    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Canal', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Asesor', 'Financiera', 'Estatus', 'Complementos'];
     const rows = filteredCredits.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
@@ -161,13 +185,13 @@ export default function MesaControl() {
         credit.pantallazo ? 'Pantallazo' : '',
         credit.cfdi ? 'CFDI' : ''
       ].filter(Boolean).join(', ');
-      
       return [
         credit.authorized_date ? formatDate(credit.authorized_date) : '',
         client?.full_name || '',
         client?.phone || '',
         credit.product_type || '',
         credit.modality || '',
+        credit.sales_channel || '',
         credit.amount || 0,
         credit.term_months || '',
         credit.cat ? `${credit.cat}%` : '',
@@ -178,14 +202,12 @@ export default function MesaControl() {
         complemento
       ];
     });
-
     return { headers, rows };
   };
 
   const handleSaveClient = async (data) => {
     const newClient = await createClientMutation.mutateAsync(data);
     setClientDialogOpen(false);
-    // Auto-open credit dialog for new client
     setSelectedClient(newClient);
     setCreditDialogOpen(true);
   };
@@ -193,7 +215,6 @@ export default function MesaControl() {
   // Todos los créditos excepto cancelados
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
-  // Filter credits by search
   const filteredCredits = creditsInProcess.filter(credit => {
     if (!searchFilter) return true;
     const client = clients.find(c => c.id === credit.client_id);
@@ -211,45 +232,32 @@ export default function MesaControl() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Mesa de Control</h1>
           <p className="text-slate-500 dark:text-slate-400">Créditos en proceso de autorización</p>
         </div>
-        {canDownloadReports() && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">
-                <Download className="h-4 w-4 mr-2" />
-                Exportar
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToExcel(rows, headers, 'mesa_control');
-              }}>
-                Excel (.xlsx)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control');
-              }}>
-                PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToCSV(rows, headers, 'mesa_control');
-              }}>
-                CSV
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-1 rounded-full">
+            <Bell className="h-3 w-3" />
+            <span>Alertas en tiempo real activas</span>
+          </div>
+          {canDownloadReports() && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToExcel(rows, headers, 'mesa_control'); }}>Excel (.xlsx)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control'); }}>PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToCSV(rows, headers, 'mesa_control'); }}>CSV</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
       {/* Action Buttons */}
       <div className="flex flex-wrap gap-4">
-        <Button 
-          variant="outline"
-          onClick={() => setTramiteDialogOpen(true)}
-          className="border-2 border-slate-300 dark:border-slate-600"
-        >
+        <Button variant="outline" onClick={() => setTramiteDialogOpen(true)} className="border-2 border-slate-300 dark:border-slate-600">
           <Plus className="h-4 w-4 mr-2" />
           Añadir trámite
           <div className="ml-2 flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-700 rounded text-xs">
@@ -257,18 +265,13 @@ export default function MesaControl() {
             Buscar cliente
           </div>
         </Button>
-
-        <Button 
-          variant="outline"
-          onClick={() => setClientDialogOpen(true)}
-          className="border-2 border-slate-300 dark:border-slate-600"
-        >
+        <Button variant="outline" onClick={() => setClientDialogOpen(true)} className="border-2 border-slate-300 dark:border-slate-600">
           <UserPlus className="h-4 w-4 mr-2" />
           Nuevo cliente
         </Button>
       </div>
 
-      {/* Search Filter */}
+      {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
         <Input
@@ -290,9 +293,7 @@ export default function MesaControl() {
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : filteredCredits.length === 0 ? (
-            <p className="text-slate-500 text-center py-8">
-              No hay créditos en proceso
-            </p>
+            <p className="text-slate-500 text-center py-8">No hay créditos en proceso</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -319,47 +320,29 @@ export default function MesaControl() {
                   {filteredCredits.map(credit => {
                     const client = clients.find(c => c.id === credit.client_id);
                     const advisor = advisors.find(a => a.id === credit.advisor_id);
-                    
+
                     return (
                       <TableRow key={credit.id}>
-                        <TableCell className="text-sm">
-                          {formatDate(credit.created_date)}
-                        </TableCell>
+                        <TableCell className="text-sm">{formatDate(credit.created_date)}</TableCell>
                         <TableCell>
-                          <Link 
-                            to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
-                            className="text-emerald-700 dark:text-emerald-400 hover:underline font-medium"
-                          >
+                          <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)} className="text-emerald-700 dark:text-emerald-400 hover:underline font-medium">
                             {client?.full_name || 'Cliente'}
                           </Link>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline">
-                            {credit.product_type || '-'}
-                          </Badge>
+                          <Badge variant="outline">{credit.product_type || '-'}</Badge>
                         </TableCell>
-                        <TableCell className="font-medium">
-                          {formatCurrency(credit.amount)}
-                        </TableCell>
+                        <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={!!credit.guia}
-                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { guia: !!val } })}
-                          />
+                          <Checkbox checked={!!credit.guia} onCheckedChange={(val) => handleCheckboxChange(credit, 'guia', val)} />
                         </TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={!!credit.pantallazo}
-                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { pantallazo: !!val } })}
-                          />
+                          <Checkbox checked={!!credit.pantallazo} onCheckedChange={(val) => handleCheckboxChange(credit, 'pantallazo', val)} />
                         </TableCell>
                         <TableCell>
-                          <Checkbox
-                            checked={!!credit.cfdi}
-                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { cfdi: !!val } })}
-                          />
+                          <Checkbox checked={!!credit.cfdi} onCheckedChange={(val) => handleCheckboxChange(credit, 'cfdi', val)} />
                         </TableCell>
                         <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
                         <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
@@ -378,26 +361,10 @@ export default function MesaControl() {
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-1">
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              onClick={() => {
-                                setSelectedCreditForBitacora(credit.id);
-                                setBitacoraDialogOpen(true);
-                              }}
-                              title="Bitácora"
-                            >
+                            <Button variant="ghost" size="icon" onClick={() => { setSelectedCreditForBitacora(credit.id); setBitacoraDialogOpen(true); }} title="Bitácora">
                               <Clipboard className="h-4 w-4" />
                             </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              onClick={() => {
-                                setEditingCredit(credit);
-                                setCreditDialogOpen(true);
-                              }}
-                              title="Editar"
-                            >
+                            <Button variant="ghost" size="icon" onClick={() => { setEditingCredit(credit); setCreditDialogOpen(true); }} title="Editar">
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}>
@@ -406,32 +373,17 @@ export default function MesaControl() {
                               </Button>
                             </Link>
                             <ProtectedAction entity="credits" action="edit">
-                             <Button 
-                               variant="default" 
-                               size="sm"
-                               className="bg-emerald-600 hover:bg-emerald-700"
-                               onClick={() => handleAuthorize(credit)}
-                             >
-                               <CheckCircle className="h-4 w-4" />
-                             </Button>
+                              <Button variant="default" size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleAuthorize(credit)}>
+                                <CheckCircle className="h-4 w-4" />
+                              </Button>
                             </ProtectedAction>
                             <ProtectedAction entity="credits" action="edit">
-                             <Button 
-                               variant="outline" 
-                               size="sm"
-                               className="text-red-600"
-                               onClick={() => handleReject(credit)}
-                             >
-                               <XCircle className="h-4 w-4" />
-                             </Button>
+                              <Button variant="outline" size="sm" className="text-red-600" onClick={() => handleReject(credit)}>
+                                <XCircle className="h-4 w-4" />
+                              </Button>
                             </ProtectedAction>
                             <ProtectedAction entity="credits" action="delete">
-                              <Button 
-                                variant="ghost" 
-                                size="icon"
-                                onClick={() => setDeleteCredit(credit)}
-                                title="Eliminar"
-                              >
+                              <Button variant="ghost" size="icon" onClick={() => setDeleteCredit(credit)} title="Eliminar">
                                 <Trash2 className="h-4 w-4 text-red-500" />
                               </Button>
                             </ProtectedAction>
@@ -448,84 +400,52 @@ export default function MesaControl() {
       </Card>
 
       {/* Dialogs */}
-      <AddTramiteDialog
-        open={tramiteDialogOpen}
-        onOpenChange={setTramiteDialogOpen}
-        clients={clients}
-        onSelectClient={handleSelectClient}
-      />
+      <AddTramiteDialog open={tramiteDialogOpen} onOpenChange={setTramiteDialogOpen} clients={clients} onSelectClient={handleSelectClient} />
 
       <CreditFormDialog
         open={creditDialogOpen}
-        onOpenChange={(open) => {
-          setCreditDialogOpen(open);
-          if (!open) setEditingCredit(null);
-        }}
+        onOpenChange={(open) => { setCreditDialogOpen(open); if (!open) setEditingCredit(null); }}
         credit={editingCredit}
         clientId={editingCredit?.client_id || selectedClient?.id}
         advisors={advisors}
         onSave={handleSaveCredit}
       />
 
-      {/* Confirmation Dialog for Authorize/Reject */}
       <AlertDialog open={!!confirmAction} onOpenChange={() => setConfirmAction(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {confirmAction?.type === 'authorize' ? '¿Autorizar crédito?' : '¿Rechazar crédito?'}
-            </AlertDialogTitle>
+            <AlertDialogTitle>{confirmAction?.type === 'authorize' ? '¿Autorizar crédito?' : '¿Rechazar crédito?'}</AlertDialogTitle>
             <AlertDialogDescription>
-              {confirmAction?.type === 'authorize' 
-                ? 'Esta acción marcará el crédito como autorizado y registrará la fecha de autorización.'
-                : 'Esta acción marcará el crédito como cancelado.'
-              }
+              {confirmAction?.type === 'authorize'
+                ? 'Esta acción marcará el crédito como autorizado y registrará la fecha.'
+                : 'Esta acción marcará el crédito como cancelado.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={executeConfirmedAction}
-              className={confirmAction?.type === 'authorize' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'}
-            >
+            <AlertDialogAction onClick={executeConfirmedAction} className={confirmAction?.type === 'authorize' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-600 hover:bg-red-700'}>
               Confirmar
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete Credit Confirmation */}
       <AlertDialog open={!!deleteCredit} onOpenChange={() => setDeleteCredit(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar crédito?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción eliminará permanentemente el crédito. Esta acción no se puede deshacer.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Esta acción eliminará permanentemente el crédito. Esta acción no se puede deshacer.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleDeleteCredit}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Eliminar
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteCredit} className="bg-red-600 hover:bg-red-700">Eliminar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <ClientFormDialog
-        open={clientDialogOpen}
-        onOpenChange={setClientDialogOpen}
-        client={null}
-        onSave={handleSaveClient}
-      />
+      <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} onSave={handleSaveClient} />
 
-      <BitacoraDialog
-        open={bitacoraDialogOpen}
-        onOpenChange={setBitacoraDialogOpen}
-        creditId={selectedCreditForBitacora}
-      />
+      <BitacoraDialog open={bitacoraDialogOpen} onOpenChange={setBitacoraDialogOpen} creditId={selectedCreditForBitacora} />
     </div>
   );
 }
