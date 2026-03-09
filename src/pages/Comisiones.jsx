@@ -3,51 +3,53 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DollarSign, Download, Eye, CheckCircle, Trash2 } from 'lucide-react';
+import { DollarSign, Download, Eye, CheckCircle, Trash2, Settings, TrendingDown, TrendingUp, Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePermissions } from '@/components/permissions/usePermissions';
+
+const MONTHS = [
+  { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
+  { value: '3', label: 'Abril' }, { value: '4', label: 'Mayo' }, { value: '5', label: 'Junio' },
+  { value: '6', label: 'Julio' }, { value: '7', label: 'Agosto' }, { value: '8', label: 'Septiembre' },
+  { value: '9', label: 'Octubre' }, { value: '10', label: 'Noviembre' }, { value: '11', label: 'Diciembre' },
+];
 
 export default function Comisiones() {
   const queryClient = useQueryClient();
   const [confirmPaid, setConfirmPaid] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [filterMonth, setFilterMonth] = useState(String(new Date().getMonth()));
+  const [filterYear, setFilterYear] = useState(String(new Date().getFullYear()));
+  const [filterAdvisor, setFilterAdvisor] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  // Costos de servicios configurables
+  const [costPantallazo, setCostPantallazo] = useState(() => Number(localStorage.getItem('cost_pantallazo') || 0));
+  const [costCFDI, setCostCFDI] = useState(() => Number(localStorage.getItem('cost_cfdi') || 0));
+  const [costGuia, setCostGuia] = useState(() => Number(localStorage.getItem('cost_guia') || 0));
+
   const { can, isAdmin, isAsesor, currentUser } = usePermissions();
   const canDownloadReports = () => can('reports', 'download');
 
@@ -58,7 +60,7 @@ export default function Comisiones() {
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
-    queryFn: () => base44.entities.Credit.list('-created_date')
+    queryFn: () => base44.entities.Credit.list('-authorized_date')
   });
 
   const { data: advisors = [] } = useQuery({
@@ -76,16 +78,11 @@ export default function Comisiones() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['credits'] })
   });
 
-  const handleMarkAsPaid = async (credit) => {
-    setConfirmPaid(credit);
-  };
+  const handleMarkAsPaid = (credit) => setConfirmPaid(credit);
 
   const executeMarkAsPaid = async () => {
     if (confirmPaid) {
-      await updateCreditMutation.mutateAsync({
-        id: confirmPaid.id,
-        data: { commission_status: 'Pagada' }
-      });
+      await updateCreditMutation.mutateAsync({ id: confirmPaid.id, data: { commission_status: 'Pagada' } });
       setConfirmPaid(null);
     }
   };
@@ -97,38 +94,96 @@ export default function Comisiones() {
     }
   };
 
-  // Si el usuario es Asesor, filtrar solo sus comisiones
-  const creditsForCommission = React.useMemo(() => {
-    const authorized = credits.filter(c => c.status === 'Autorizado');
-    if (!isAsesor || !currentUser) return authorized;
-    const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
-    if (!advisorRecord) return [];
-    return authorized.filter(c => c.advisor_id === advisorRecord.id);
+  const saveConfig = () => {
+    localStorage.setItem('cost_pantallazo', costPantallazo);
+    localStorage.setItem('cost_cfdi', costCFDI);
+    localStorage.setItem('cost_guia', costGuia);
+    setConfigOpen(false);
+  };
+
+  const calcNetCommission = (credit) => {
+    const gross = credit.commission_amount || 0;
+    const deductions =
+      (credit.pantallazo ? costPantallazo : 0) +
+      (credit.cfdi ? costCFDI : 0) +
+      (credit.guia ? costGuia : 0);
+    return gross - deductions;
+  };
+
+  const calcDeductions = (credit) => {
+    return (credit.pantallazo ? costPantallazo : 0) +
+           (credit.cfdi ? costCFDI : 0) +
+           (credit.guia ? costGuia : 0);
+  };
+
+  // Filtrar créditos autorizados
+  const authorizedCredits = useMemo(() => {
+    let list = credits.filter(c => c.status === 'Autorizado');
+    if (isAsesor && currentUser) {
+      const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
+      if (!advisorRecord) return [];
+      list = list.filter(c => c.advisor_id === advisorRecord.id);
+    }
+    return list;
   }, [credits, isAsesor, currentUser, advisors]);
 
+  // Aplicar filtros
+  const filteredCredits = useMemo(() => {
+    return authorizedCredits.filter(credit => {
+      // Filtro mes/año por authorized_date
+      if (filterMonth !== 'all' || filterYear !== 'all') {
+        const dateStr = credit.authorized_date || credit.created_date;
+        if (dateStr) {
+          const d = new Date(dateStr);
+          if (filterMonth !== 'all' && d.getMonth() !== Number(filterMonth)) return false;
+          if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
+        }
+      }
+      // Filtro asesor
+      if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
+      // Filtro estado comisión
+      if (filterStatus !== 'all' && (credit.commission_status || 'Pendiente') !== filterStatus) return false;
+      return true;
+    });
+  }, [authorizedCredits, filterMonth, filterYear, filterAdvisor, filterStatus]);
+
+  // Totales
+  const totals = useMemo(() => {
+    const totalBruto = filteredCredits.reduce((s, c) => s + (c.commission_amount || 0), 0);
+    const totalDeducciones = filteredCredits.reduce((s, c) => s + calcDeductions(c), 0);
+    const totalNeto = filteredCredits.reduce((s, c) => s + calcNetCommission(c), 0);
+    const pendientes = filteredCredits.filter(c => (c.commission_status || 'Pendiente') === 'Pendiente');
+    const pagadas = filteredCredits.filter(c => c.commission_status === 'Pagada');
+    return { totalBruto, totalDeducciones, totalNeto, pendientes: pendientes.length, pagadas: pagadas.length };
+  }, [filteredCredits, costPantallazo, costCFDI, costGuia]);
+
+  const years = Array.from(new Set(authorizedCredits.map(c => {
+    const d = new Date(c.authorized_date || c.created_date);
+    return d.getFullYear();
+  }).filter(Boolean))).sort((a, b) => b - a);
+  if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
+
   const prepareExportData = () => {
-    const headers = ['Fecha', 'Cliente', 'Guía', 'Pantallazo', 'CFDI', 'Modalidad', 'Producto', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Financiera', 'Asesor'];
-    const rows = creditsForCommission.map(credit => {
+    const headers = ['Fecha Autorización', 'Cliente', 'Asesor', 'Financiera', 'Monto Crédito', 'CAT', 'Guía', 'Pantallazo', 'CFDI', 'Comisión Bruta', 'Deducciones', 'Comisión Neta', 'Estado Comisión'];
+    const rows = filteredCredits.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
-      
       return [
-        formatDate(credit.created_date),
+        credit.authorized_date ? formatDate(credit.authorized_date) : '',
         client?.full_name || '',
+        advisor?.name || '',
+        credit.financiera || '',
+        credit.amount || 0,
+        credit.cat ? `${credit.cat}%` : '',
         credit.guia ? 'Sí' : 'No',
         credit.pantallazo ? 'Sí' : 'No',
         credit.cfdi ? 'Sí' : 'No',
-        credit.modality || '',
-        credit.product_type || '',
-        credit.amount || 0,
-        credit.term_months || '',
-        credit.cat ? `${credit.cat}%` : '',
-        credit.tasa ? `${credit.tasa}%` : '',
-        credit.financiera || '',
-        advisor?.name || ''
+        credit.commission_amount || 0,
+        calcDeductions(credit),
+        calcNetCommission(credit),
+        credit.commission_status || 'Pendiente'
       ];
     });
-
     return { headers, rows };
   };
 
@@ -136,141 +191,231 @@ export default function Comisiones() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Comisiones</h1>
           <p className="text-slate-500 dark:text-slate-400">Control de pagos a asesores</p>
         </div>
-        {canDownloadReports() && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">
-                <Download className="h-4 w-4 mr-2" />
-                Exportar
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToExcel(rows, headers, 'comisiones');
-              }}>
-                Excel (.xlsx)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToPDF(rows, headers, 'comisiones', 'Comisiones Pendientes');
-              }}>
-                PDF
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => {
-                const { headers, rows } = prepareExportData();
-                exportToCSV(rows, headers, 'comisiones');
-              }}>
-                CSV
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setConfigOpen(true)}>
+            <Settings className="h-4 w-4 mr-2" />
+            Costos de servicios
+          </Button>
+          {canDownloadReports() && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Download className="h-4 w-4 mr-2" />
+                  Exportar
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToExcel(rows, headers, 'comisiones'); }}>Excel (.xlsx)</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToPDF(rows, headers, 'comisiones', 'Comisiones'); }}>PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToCSV(rows, headers, 'comisiones'); }}>CSV</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Créditos</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white">{filteredCredits.length}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Comisión Bruta</p>
+            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(totals.totalBruto)}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Deducciones</p>
+            <p className="text-xl font-bold text-red-600">{formatCurrency(totals.totalDeducciones)}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Comisión Neta</p>
+            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{formatCurrency(totals.totalNeto)}</p>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Pendientes / Pagadas</p>
+            <p className="text-xl font-bold text-slate-700 dark:text-white">{totals.pendientes} / {totals.pagadas}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
+        <CardContent className="p-4">
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Mes</Label>
+              <Select value={filterMonth} onValueChange={setFilterMonth}>
+                <SelectTrigger className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {MONTHS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Año</Label>
+              <Select value={filterYear} onValueChange={setFilterYear}>
+                <SelectTrigger className="w-28">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Asesor</Label>
+              <Select value={filterAdvisor} onValueChange={setFilterAdvisor}>
+                <SelectTrigger className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los asesores</SelectItem>
+                  {advisors.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Estado comisión</Label>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="Pendiente">Pendiente</SelectItem>
+                  <SelectItem value="Pagada">Pagada</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('all'); }}>
+              Limpiar filtros
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Table */}
       <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
             <DollarSign className="h-5 w-5 text-amber-600" />
-            Comisiones Pendientes ({creditsForCommission.length})
+            Comisiones ({filteredCredits.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
-          ) : creditsForCommission.length === 0 ? (
-            <p className="text-slate-500 text-center py-8">
-              No hay comisiones pendientes
-            </p>
+          ) : filteredCredits.length === 0 ? (
+            <p className="text-slate-500 text-center py-8">No hay comisiones para los filtros seleccionados</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Fecha</TableHead>
+                    <TableHead>F. Autorización</TableHead>
                     <TableHead>Cliente</TableHead>
-                    <TableHead>Guía</TableHead>
-                    <TableHead>Pantallazo</TableHead>
-                    <TableHead>CFDI</TableHead>
-                    <TableHead>Modalidad</TableHead>
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Monto</TableHead>
-                    <TableHead>Plazo</TableHead>
-                    <TableHead>CAT</TableHead>
-                    <TableHead>Tasa</TableHead>
-                    <TableHead>Financiera</TableHead>
                     <TableHead>Asesor</TableHead>
-                    <TableHead>Comisión</TableHead>
-                    <TableHead>Detalle</TableHead>
+                    <TableHead>Financiera</TableHead>
+                    <TableHead>Monto</TableHead>
+                    <TableHead>CAT</TableHead>
+                    <TableHead>Servicios</TableHead>
+                    <TableHead>Com. Bruta</TableHead>
+                    <TableHead>Deducciones</TableHead>
+                    <TableHead>Com. Neta</TableHead>
+                    <TableHead>Estado</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {creditsForCommission.map(credit => {
+                  {filteredCredits.map(credit => {
                     const client = clients.find(c => c.id === credit.client_id);
                     const advisor = advisors.find(a => a.id === credit.advisor_id);
-                    
+                    const net = calcNetCommission(credit);
+                    const deductions = calcDeductions(credit);
+                    const services = [
+                      credit.guia && 'Guía',
+                      credit.pantallazo && 'Pantallazo',
+                      credit.cfdi && 'CFDI',
+                    ].filter(Boolean);
+
                     return (
                       <TableRow key={credit.id}>
-                        <TableCell className="text-sm">
-                          {formatDate(credit.created_date)}
+                        <TableCell className="text-sm text-slate-500">
+                          {credit.authorized_date ? formatDate(credit.authorized_date) : formatDate(credit.created_date)}
                         </TableCell>
                         <TableCell className="font-medium">
-                          {client?.full_name || 'Cliente'}
-                        </TableCell>
-                        <TableCell>
-                          <Checkbox checked={credit.guia} disabled />
-                        </TableCell>
-                        <TableCell>
-                          <Checkbox checked={credit.pantallazo} disabled />
-                        </TableCell>
-                        <TableCell>
-                          <Checkbox checked={credit.cfdi} disabled />
-                        </TableCell>
-                        <TableCell>{credit.modality || '-'}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{credit.product_type || '-'}</Badge>
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {formatCurrency(credit.amount)}
-                        </TableCell>
-                        <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
-                        <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
-                        <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
-                        <TableCell>{credit.financiera || '-'}</TableCell>
-                        <TableCell>{advisor?.name || '-'}</TableCell>
-                        <TableCell>
-                          <Button 
-                            variant="default" 
-                            size="sm"
-                            className="bg-emerald-600 hover:bg-emerald-700"
-                            onClick={() => handleMarkAsPaid(credit)}
-                          >
-                            <CheckCircle className="h-4 w-4 mr-1" />
-                            Pagada
-                          </Button>
-                        </TableCell>
-                        <TableCell>
-                          <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}>
-                            <Button variant="link" size="sm" className="text-emerald-700">
-                              Ver detalle
-                            </Button>
+                          <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)} className="text-emerald-700 dark:text-emerald-400 hover:underline">
+                            {client?.full_name || 'Cliente'}
                           </Link>
                         </TableCell>
+                        <TableCell>{advisor?.name || '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
+                        <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
                         <TableCell>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            onClick={() => setDeleteCredit(credit)}
-                            title="Eliminar"
-                          >
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
+                          {services.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {services.map(s => (
+                                <Badge key={s} variant="outline" className="text-xs text-amber-700 border-amber-300">{s}</Badge>
+                              ))}
+                            </div>
+                          ) : <span className="text-slate-400">-</span>}
+                        </TableCell>
+                        <TableCell className="font-medium text-emerald-700">
+                          {credit.commission_amount ? formatCurrency(credit.commission_amount) : <span className="text-slate-400 text-xs">No registrada</span>}
+                        </TableCell>
+                        <TableCell className="text-red-600">
+                          {deductions > 0 ? `- ${formatCurrency(deductions)}` : '-'}
+                        </TableCell>
+                        <TableCell className="font-bold text-emerald-800 dark:text-emerald-300">
+                          {credit.commission_amount ? formatCurrency(net) : <span className="text-slate-400 text-xs">-</span>}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={
+                            (credit.commission_status || 'Pendiente') === 'Pagada'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }>
+                            {credit.commission_status || 'Pendiente'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            {(credit.commission_status || 'Pendiente') !== 'Pagada' && (
+                              <Button variant="default" size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => handleMarkAsPaid(credit)}>
+                                <CheckCircle className="h-4 w-4 mr-1" />
+                                Pagada
+                              </Button>
+                            )}
+                            <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}>
+                              <Button variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button>
+                            </Link>
+                            {isAdmin && (
+                              <Button variant="ghost" size="icon" onClick={() => setDeleteCredit(credit)}>
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
@@ -282,44 +427,57 @@ export default function Comisiones() {
         </CardContent>
       </Card>
 
-      {/* Confirmation Dialog for Mark as Paid */}
+      {/* Config Dialog */}
+      <Dialog open={configOpen} onOpenChange={setConfigOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Costos de Servicios</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-slate-500">Estos costos se descuentan de la comisión bruta del asesor cuando aplican.</p>
+            <div className="space-y-1">
+              <Label>Costo Pantallazo (MXN)</Label>
+              <Input type="number" value={costPantallazo} onChange={e => setCostPantallazo(Number(e.target.value))} />
+            </div>
+            <div className="space-y-1">
+              <Label>Costo CFDI (MXN)</Label>
+              <Input type="number" value={costCFDI} onChange={e => setCostCFDI(Number(e.target.value))} />
+            </div>
+            <div className="space-y-1">
+              <Label>Costo Guía (MXN)</Label>
+              <Input type="number" value={costGuia} onChange={e => setCostGuia(Number(e.target.value))} />
+            </div>
+            <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={saveConfig}>Guardar</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Mark as Paid */}
       <AlertDialog open={!!confirmPaid} onOpenChange={() => setConfirmPaid(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Marcar comisión como pagada?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción marcará la comisión como pagada y moverá el crédito fuera de la lista de pendientes.
+              Esta acción registrará la comisión como pagada.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={executeMarkAsPaid}
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
-              Confirmar
-            </AlertDialogAction>
+            <AlertDialogAction onClick={executeMarkAsPaid} className="bg-emerald-600 hover:bg-emerald-700">Confirmar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Delete Credit Confirmation */}
+      {/* Delete */}
       <AlertDialog open={!!deleteCredit} onOpenChange={() => setDeleteCredit(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar crédito?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción eliminará permanentemente el crédito. Esta acción no se puede deshacer.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Esta acción es permanente y no se puede deshacer.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleDeleteCredit}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              Eliminar
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDeleteCredit} className="bg-red-600 hover:bg-red-700">Eliminar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
