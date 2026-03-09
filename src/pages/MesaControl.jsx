@@ -344,13 +344,22 @@ export default function MesaControl() {
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell>
-                          <Checkbox checked={credit.guia} disabled />
+                          <Checkbox
+                            checked={!!credit.guia}
+                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { guia: !!val } })}
+                          />
                         </TableCell>
                         <TableCell>
-                          <Checkbox checked={credit.pantallazo} disabled />
+                          <Checkbox
+                            checked={!!credit.pantallazo}
+                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { pantallazo: !!val } })}
+                          />
                         </TableCell>
                         <TableCell>
-                          <Checkbox checked={credit.cfdi} disabled />
+                          <Checkbox
+                            checked={!!credit.cfdi}
+                            onCheckedChange={(val) => updateCreditMutation.mutate({ id: credit.id, data: { cfdi: !!val } })}
+                          />
                         </TableCell>
                         <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
                         <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
