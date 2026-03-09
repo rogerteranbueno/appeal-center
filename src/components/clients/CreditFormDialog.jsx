@@ -43,7 +43,8 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
   useEffect(() => {
     if (credit) {
       setFormData({
-        product_type: credit.product_type || 'Nuevo',
+        sales_channel: credit.sales_channel || 'Casa',
+      product_type: credit.product_type || 'Nuevo',
         financiera: credit.financiera || '',
         amount: credit.amount || '',
         term_months: credit.term_months || '',
@@ -105,6 +106,23 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
         
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="sales_channel">Canal de venta</Label>
+              <Select
+                value={formData.sales_channel}
+                onValueChange={(value) => setFormData({...formData, sales_channel: value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Casa">Casa</SelectItem>
+                  <SelectItem value="Asesores">Asesores</SelectItem>
+                  <SelectItem value="Fuerza de Venta">Fuerza de Venta</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <div>
               <Label htmlFor="modality">Modalidad</Label>
               <Select
@@ -295,8 +313,8 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
           </div>
 
-          {/* Complementos - Only show in Mesa de Control context (when no credit is being edited) */}
-          {!credit && (
+          {/* Complementos */}
+          {(
             <div className="border-t pt-4">
               <Label className="text-base font-semibold mb-3 block">Complementos</Label>
               <div className="grid grid-cols-3 gap-4">
