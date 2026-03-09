@@ -18,6 +18,7 @@ import {
 import { Loader2 } from 'lucide-react';
 
 const INITIAL_STATE = {
+  sales_channel: 'Casa',
   product_type: 'Nuevo',
   financiera: '',
   amount: '',
