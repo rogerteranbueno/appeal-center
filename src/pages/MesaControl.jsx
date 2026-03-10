@@ -384,6 +384,13 @@ export default function MesaControl() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {filterStatus === 'active' && credits.filter(c => c.status === 'Autorizado' && c.commission_status === 'Pagada').length > 0 && (
+            <div className="mb-3 flex items-center gap-2 text-sm text-slate-500 bg-slate-50 dark:bg-slate-700/40 rounded-lg px-3 py-2">
+              <Archive className="h-4 w-4" />
+              <span>{credits.filter(c => c.status === 'Autorizado' && c.commission_status === 'Pagada').length} créditos cerrados (Autorizado + Comisión Pagada) ocultos.</span>
+              <button className="text-emerald-700 underline" onClick={() => setFilterStatus('all')}>Ver todos</button>
+            </div>
+          )}
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : filteredCredits.length === 0 ? (
