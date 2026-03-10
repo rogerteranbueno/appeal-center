@@ -43,13 +43,23 @@ export default function MesaControl() {
   const [editingCredit, setEditingCredit] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
+  const [filterMonth, setFilterMonth] = useState('all');
+  const [filterYear, setFilterYear] = useState('all');
+  const [filterAdvisor, setFilterAdvisor] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('active'); // 'active' = excluye Autorizado+Pagado
   const { can, isAdmin, currentUser } = usePermissions();
   const { logChange } = useAuditLog();
   const canDownloadReports = () => isAdmin || can('reports', 'download');
 
-  // Ref para saber si es la primera carga (no notificar en mount)
   const isFirstLoad = useRef(true);
   const prevCreditsRef = useRef(null);
+
+  const MONTHS = [
+    { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
+    { value: '3', label: 'Abril' }, { value: '4', label: 'Mayo' }, { value: '5', label: 'Junio' },
+    { value: '6', label: 'Julio' }, { value: '7', label: 'Agosto' }, { value: '8', label: 'Septiembre' },
+    { value: '9', label: 'Octubre' }, { value: '10', label: 'Noviembre' }, { value: '11', label: 'Diciembre' },
+  ];
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
     queryKey: ['clients'],
