@@ -44,7 +44,7 @@ export default function Comisiones() {
   const [filterMonth, setFilterMonth] = useState(String(new Date().getMonth()));
   const [filterYear, setFilterYear] = useState(String(new Date().getFullYear()));
   const [filterAdvisor, setFilterAdvisor] = useState('all');
-  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('Pendiente');
   // Costos de servicios configurables
   const [costPantallazo, setCostPantallazo] = useState(() => Number(localStorage.getItem('cost_pantallazo') || 0));
   const [costCFDI, setCostCFDI] = useState(() => Number(localStorage.getItem('cost_cfdi') || 0));
