@@ -220,9 +220,7 @@ export default function Comisiones() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToExcel(rows, headers, 'comisiones'); }}>Excel (.xlsx)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToPDF(rows, headers, 'comisiones', 'Comisiones'); }}>PDF</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToCSV(rows, headers, 'comisiones'); }}>CSV</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setExportOpen(true)}>Reporte por fechas...</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
