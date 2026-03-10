@@ -172,9 +172,9 @@ export default function Comisiones() {
   }).filter(Boolean))).sort((a, b) => b - a);
   if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
 
-  const prepareExportData = () => {
+  const prepareExportData = (creditsToExport) => {
     const headers = ['Fecha Autorización', 'Cliente', 'Asesor', 'Financiera', 'Monto Crédito', 'CAT', 'Guía', 'Pantallazo', 'CFDI', 'Comisión Bruta', 'Deducciones', 'Comisión Neta', 'Estado Comisión'];
-    const rows = filteredCredits.map(credit => {
+    const rows = creditsToExport.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
       return [
