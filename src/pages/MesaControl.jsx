@@ -224,10 +224,35 @@ export default function MesaControl() {
     setCreditDialogOpen(true);
   };
 
+  // Años disponibles
+  const availableYears = Array.from(new Set(credits.map(c => {
+    const d = new Date(c.authorized_date || c.created_date);
+    return d.getFullYear();
+  }).filter(Boolean))).sort((a, b) => b - a);
+  if (!availableYears.includes(new Date().getFullYear())) availableYears.unshift(new Date().getFullYear());
+
   // Todos los créditos excepto cancelados
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   const filteredCredits = creditsInProcess.filter(credit => {
+    // Filtro principal: si 'active', ocultar los que son Autorizado Y comisión Pagada
+    if (filterStatus === 'active') {
+      if (credit.status === 'Autorizado' && credit.commission_status === 'Pagada') return false;
+    } else if (filterStatus !== 'all') {
+      if (credit.status !== filterStatus) return false;
+    }
+    // Filtro asesor
+    if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
+    // Filtro mes/año
+    if (filterMonth !== 'all' || filterYear !== 'all') {
+      const dateStr = credit.authorized_date || credit.created_date;
+      if (dateStr) {
+        const d = new Date(dateStr);
+        if (filterMonth !== 'all' && d.getMonth() !== Number(filterMonth)) return false;
+        if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
+      }
+    }
+    // Búsqueda por texto
     if (!searchFilter) return true;
     const client = clients.find(c => c.id === credit.client_id);
     const query = searchFilter.toLowerCase();
