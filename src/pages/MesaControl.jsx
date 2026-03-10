@@ -376,7 +376,7 @@ export default function MesaControl() {
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-sm dark:bg-slate-800">
+      <Card className="border-0 shadow-sm dark:bg-slate-800" id="credits-table">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <ClipboardList className="h-5 w-5 text-blue-600" />
