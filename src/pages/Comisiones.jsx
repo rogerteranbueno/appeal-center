@@ -493,6 +493,47 @@ export default function Comisiones() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Export Report Dialog */}
+      <Dialog open={exportOpen} onOpenChange={setExportOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Reporte de Comisiones</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-slate-500">Selecciona el rango de fechas. Se exportarán todos los créditos autorizados en ese período.</p>
+            <div className="space-y-1">
+              <Label>Fecha desde</Label>
+              <Input type="date" value={exportDateFrom} onChange={e => setExportDateFrom(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <Label>Fecha hasta</Label>
+              <Input type="date" value={exportDateTo} onChange={e => setExportDateTo(e.target.value)} />
+            </div>
+            {(() => {
+              const from = new Date(exportDateFrom + 'T00:00:00');
+              const to = new Date(exportDateTo + 'T23:59:59');
+              const reportCredits = authorizedCredits.filter(c => {
+                const d = new Date(c.authorized_date || c.created_date);
+                return d >= from && d <= to;
+              });
+              return (
+                <div>
+                  <p className="text-xs text-slate-500 mb-3">{reportCredits.length} crédito(s) en el período seleccionado.</p>
+                  <div className="flex flex-col gap-2">
+                    <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => { const { headers, rows } = prepareExportData(reportCredits); exportToExcel(rows, headers, `comisiones_${exportDateFrom}_${exportDateTo}`); setExportOpen(false); }}>
+                      <Download className="h-4 w-4 mr-2" /> Exportar Excel (.xlsx)
+                    </Button>
+                    <Button variant="outline" className="w-full" onClick={() => { const { headers, rows } = prepareExportData(reportCredits); exportToCSV(rows, headers, `comisiones_${exportDateFrom}_${exportDateTo}`); setExportOpen(false); }}>
+                      <Download className="h-4 w-4 mr-2" /> Exportar CSV
+                    </Button>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Delete */}
       <AlertDialog open={!!deleteCredit} onOpenChange={() => setDeleteCredit(null)}>
         <AlertDialogContent>
