@@ -235,9 +235,9 @@ export default function MesaControl() {
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   const filteredCredits = creditsInProcess.filter(credit => {
-    // Filtro principal: si 'active', ocultar los que son Autorizado Y comisión Pagada
+    // Filtro principal: si 'active', ocultar TODOS los Autorizados (ya están en Comisiones)
     if (filterStatus === 'active') {
-      if (credit.status === 'Autorizado' && credit.commission_status === 'Pagada') return false;
+      if (credit.status === 'Autorizado') return false;
     } else if (filterStatus !== 'all') {
       if (credit.status !== filterStatus) return false;
     }
