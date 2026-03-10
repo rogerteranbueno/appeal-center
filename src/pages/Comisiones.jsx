@@ -437,25 +437,36 @@ export default function Comisiones() {
 
       {/* Config Dialog */}
       <Dialog open={configOpen} onOpenChange={setConfigOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Costos de Servicios</DialogTitle>
+            <DialogTitle>Costos de Servicios y Tarifas de Comisión</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <p className="text-sm text-slate-500">Estos costos se descuentan de la comisión bruta del asesor cuando aplican.</p>
-            <div className="space-y-1">
-              <Label>Costo Pantallazo (MXN)</Label>
-              <Input type="number" value={costPantallazo} onChange={e => setCostPantallazo(Number(e.target.value))} />
+          <div className="space-y-6 py-2">
+            {/* Costos fijos */}
+            <div>
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Deducciones por Servicios</h3>
+              <p className="text-xs text-slate-500 mb-3">Estos montos se descuentan de la comisión bruta cuando el crédito tiene el servicio aplicado.</p>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-1">
+                  <Label>Costo Pantallazo (MXN)</Label>
+                  <Input type="number" value={costPantallazo} onChange={e => setCostPantallazo(Number(e.target.value))} />
+                </div>
+                <div className="space-y-1">
+                  <Label>Costo CFDI (MXN)</Label>
+                  <Input type="number" value={costCFDI} onChange={e => setCostCFDI(Number(e.target.value))} />
+                </div>
+                <div className="space-y-1">
+                  <Label>Costo Guía (MXN)</Label>
+                  <Input type="number" value={costGuia} onChange={e => setCostGuia(Number(e.target.value))} />
+                </div>
+              </div>
+              <Button className="mt-3 bg-emerald-600 hover:bg-emerald-700" onClick={saveConfig}>Guardar deducciones</Button>
             </div>
-            <div className="space-y-1">
-              <Label>Costo CFDI (MXN)</Label>
-              <Input type="number" value={costCFDI} onChange={e => setCostCFDI(Number(e.target.value))} />
+
+            <div className="border-t pt-4">
+              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">Tarifas de Comisión por Financiera / CAT / Plazo</h3>
+              <CommissionRatesConfig />
             </div>
-            <div className="space-y-1">
-              <Label>Costo Guía (MXN)</Label>
-              <Input type="number" value={costGuia} onChange={e => setCostGuia(Number(e.target.value))} />
-            </div>
-            <Button className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={saveConfig}>Guardar</Button>
           </div>
         </DialogContent>
       </Dialog>
