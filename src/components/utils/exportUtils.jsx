@@ -1,15 +1,24 @@
-
 export function exportToExcel(data, headers, filename) {
-  // Export as CSV with .xls extension for Excel compatibility using tab delimiter
-  const csvContent = [
-    headers.join('\t'),
-    ...data.map(row => row.map(cell => `${cell ?? ''}`).join('\t'))
-  ].join('\n');
+  // Export as proper CSV that Excel opens correctly with columns well-separated
+  const escape = (cell) => {
+    const val = cell ?? '';
+    const str = String(val);
+    // Wrap in quotes if contains comma, quote, or newline
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
 
-  const blob = new Blob(['\ufeff' + csvContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const csvContent = [
+    headers.map(escape).join(','),
+    ...data.map(row => row.map(escape).join(','))
+  ].join('\r\n');
+
+  const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `${filename}_${new Date().toISOString().split('T')[0]}.xls`;
+  link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
   link.click();
 }
 
