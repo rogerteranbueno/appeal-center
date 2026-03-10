@@ -42,6 +42,14 @@ export default function Comisiones() {
   const [confirmPaid, setConfirmPaid] = useState(null);
   const [deleteCredit, setDeleteCredit] = useState(null);
   const [configOpen, setConfigOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  // Fechas por defecto: inicio y fin del mes actual
+  const [exportDateFrom, setExportDateFrom] = useState(() => {
+    const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
+  });
+  const [exportDateTo, setExportDateTo] = useState(() => {
+    const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  });
   const [filterMonth, setFilterMonth] = useState(String(new Date().getMonth()));
   const [filterYear, setFilterYear] = useState(String(new Date().getFullYear()));
   const [filterAdvisor, setFilterAdvisor] = useState('all');
