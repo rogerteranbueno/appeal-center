@@ -323,6 +323,13 @@ export default function Comisiones() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {filterStatus === 'Pendiente' && authorizedCredits.filter(c => c.commission_status === 'Pagada').length > 0 && (
+            <div className="mb-3 flex items-center gap-2 text-sm text-slate-500 bg-slate-50 dark:bg-slate-700/40 rounded-lg px-3 py-2">
+              <Archive className="h-4 w-4" />
+              <span>{authorizedCredits.filter(c => c.commission_status === 'Pagada').length} comisiones pagadas ocultas.</span>
+              <button className="text-emerald-700 underline" onClick={() => setFilterStatus('all')}>Ver todas</button>
+            </div>
+          )}
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : filteredCredits.length === 0 ? (
