@@ -46,6 +46,8 @@ export default function AdvisorFormDialog({ open, onOpenChange, advisor, advisor
         location: advisor.location || '',
         phone: advisor.phone || '',
         email: advisor.email || '',
+        bank_name: advisor.bank_name || '',
+        bank_account: advisor.bank_account || '',
         active: advisor.active !== false,
         is_coordinator: advisor.is_coordinator || false,
         coordinator_id: advisor.coordinator_id || ''

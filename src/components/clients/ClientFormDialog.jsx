@@ -30,6 +30,7 @@ const INITIAL_STATE = {
   income: '',
   income_frequency: 'Quincenal',
   classification: 'Regular',
+  advisor_id: '',
   notes: ''
 };
 
