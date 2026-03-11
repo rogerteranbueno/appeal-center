@@ -133,6 +133,29 @@ export default function AdvisorFormDialog({ open, onOpenChange, advisor, advisor
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="bank_name">Banco (depósito comisiones)</Label>
+              <Input
+                id="bank_name"
+                value={formData.bank_name}
+                onChange={(e) => setFormData({...formData, bank_name: e.target.value})}
+                className="mt-1"
+                placeholder="Ej: BBVA, Banorte..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="bank_account">Número de cuenta</Label>
+              <Input
+                id="bank_account"
+                value={formData.bank_account}
+                onChange={(e) => setFormData({...formData, bank_account: e.target.value})}
+                className="mt-1"
+                placeholder="Cuenta o CLABE"
+              />
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
             <Label htmlFor="is_coordinator">Es Coordinador</Label>
             <Switch
