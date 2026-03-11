@@ -209,6 +209,24 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
               </Select>
             </div>
 
+            <div>
+              <Label htmlFor="advisor_id">Asesor que refirió</Label>
+              <Select
+                value={formData.advisor_id || 'none'}
+                onValueChange={(v) => setFormData({...formData, advisor_id: v === 'none' ? '' : v})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Sin asesor asignado" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin asesor</SelectItem>
+                  {advisors.map(a => (
+                    <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="md:col-span-2">
               <Label htmlFor="notes">Notas</Label>
               <Textarea
