@@ -281,6 +281,7 @@ export default function Clients() {
         open={formOpen}
         onOpenChange={setFormOpen}
         client={editingClient}
+        advisors={advisors}
         onSave={handleSave}
       />
 
