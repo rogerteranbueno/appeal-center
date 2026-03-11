@@ -34,7 +34,7 @@ const INITIAL_STATE = {
   notes: ''
 };
 
-export default function ClientFormDialog({ open, onOpenChange, client, onSave }) {
+export default function ClientFormDialog({ open, onOpenChange, client, advisors = [], onSave }) {
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
 
