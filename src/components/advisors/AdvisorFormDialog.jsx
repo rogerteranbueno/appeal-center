@@ -24,6 +24,8 @@ const INITIAL_STATE = {
   location: '',
   phone: '',
   email: '',
+  bank_name: '',
+  bank_account: '',
   active: true,
   is_coordinator: false,
   coordinator_id: ''

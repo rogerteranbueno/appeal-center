@@ -246,31 +246,17 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
               />
             </div>
 
-            {formData.modality === 'Nómina' ? (
-              <div>
-                <Label htmlFor="cat">CAT (%)</Label>
-                <Input
-                  id="cat"
-                  type="number"
-                  step="0.01"
-                  value={formData.cat}
-                  onChange={(e) => setFormData({...formData, cat: e.target.value})}
-                  className="mt-1"
-                />
-              </div>
-            ) : (
-              <div>
-                <Label htmlFor="tasa">Tasa (%)</Label>
-                <Input
-                  id="tasa"
-                  type="number"
-                  step="0.01"
-                  value={formData.tasa}
-                  onChange={(e) => setFormData({...formData, tasa: e.target.value})}
-                  className="mt-1"
-                />
-              </div>
-            )}
+            <div>
+              <Label htmlFor="cat">CAT (%)</Label>
+              <Input
+                id="cat"
+                type="number"
+                step="0.01"
+                value={formData.cat}
+                onChange={(e) => setFormData({...formData, cat: e.target.value})}
+                className="mt-1"
+              />
+            </div>
 
             <div>
               <Label htmlFor="start_date">Fecha de inicio</Label>
