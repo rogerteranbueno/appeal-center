@@ -51,6 +51,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
         income: client.income || '',
         income_frequency: client.income_frequency || 'Quincenal',
         classification: client.classification || 'Regular',
+        advisor_id: client.advisor_id || '',
         notes: client.notes || ''
       });
     } else {
