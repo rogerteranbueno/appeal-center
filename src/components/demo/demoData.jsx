@@ -30,11 +30,11 @@ export const DEMO_CREDITS = [
 ];
 
 export const DEMO_TASKS = [
-  { id: 't1', title: 'Llamar a María Torres para renovación', description: 'Tiene +24 meses pagando, es candidata perfecta para renovación de crédito. Mencionar nueva tasa especial.', assigned_to: 'sofia.ramirez@makleri.mx', client_id: 'c1', priority: 'Alta', status: 'Por hacer', due_date: '2024-06-15', tags: ['Renovación', 'VIP'] },
-  { id: 't2', title: 'Solicitar documentación faltante - Roberto Jiménez', description: 'Faltan: pantallazo de cuenta y CFDI del último bimestre. El trámite está detenido hasta recibirlos.', assigned_to: 'diego.martinez@makleri.mx', client_id: 'c2', priority: 'Urgente', status: 'En progreso', due_date: '2024-06-10', tags: ['Documentos'] },
-  { id: 't3', title: 'Seguimiento a lead frío - Laura Castillo', description: 'Solo ha tenido 1 interacción. Enviar información de productos disponibles y agendar llamada.', assigned_to: 'javier.soto@makleri.mx', client_id: 'c3', priority: 'Baja', status: 'Por hacer', due_date: '2024-06-25', tags: ['CRM'] },
-  { id: 't4', title: 'Confirmar dispersión - Carlos Hernández', description: 'El crédito fue autorizado. Confirmar con financiera fecha exacta de dispersión para informar al cliente.', assigned_to: 'valeria.gomez@makleri.mx', client_id: 'c4', priority: 'Alta', status: 'Completada', due_date: '2024-06-05', tags: ['Mesa de Control'] },
-  { id: 't5', title: 'Revisar nómina - Ana Patricia Reyes', description: 'Verificar que el descuento por nómina esté aplicando correctamente en el sistema del IMSS.', assigned_to: 'sofia.ramirez@makleri.mx', client_id: 'c5', priority: 'Media', status: 'En revisión', due_date: '2024-06-20', tags: ['Cobranza'] },
+  { id: 't1', title: 'Llamar a María Torres para renovación', description: 'Tiene +24 meses pagando, es candidata perfecta para renovación de crédito. Mencionar nueva tasa especial.', assigned_to: 'sofia.ramirez@buddyapp.io', client_id: 'c1', priority: 'Alta', status: 'Por hacer', due_date: '2024-06-15', tags: ['Renovación', 'VIP'] },
+  { id: 't2', title: 'Solicitar documentación faltante - Roberto Jiménez', description: 'Faltan: pantallazo de cuenta y CFDI del último bimestre. El trámite está detenido hasta recibirlos.', assigned_to: 'diego.martinez@buddyapp.io', client_id: 'c2', priority: 'Urgente', status: 'En progreso', due_date: '2024-06-10', tags: ['Documentos'] },
+  { id: 't3', title: 'Seguimiento a lead frío - Laura Castillo', description: 'Solo ha tenido 1 interacción. Enviar información de productos disponibles y agendar llamada.', assigned_to: 'javier.soto@buddyapp.io', client_id: 'c3', priority: 'Baja', status: 'Por hacer', due_date: '2024-06-25', tags: ['CRM'] },
+  { id: 't4', title: 'Confirmar dispersión - Carlos Hernández', description: 'El crédito fue autorizado. Confirmar con financiera fecha exacta de dispersión para informar al cliente.', assigned_to: 'valeria.gomez@buddyapp.io', client_id: 'c4', priority: 'Alta', status: 'Completada', due_date: '2024-06-05', tags: ['Mesa de Control'] },
+  { id: 't5', title: 'Revisar nómina - Ana Patricia Reyes', description: 'Verificar que el descuento por nómina esté aplicando correctamente en el sistema del IMSS.', assigned_to: 'sofia.ramirez@buddyapp.io', client_id: 'c5', priority: 'Media', status: 'En revisión', due_date: '2024-06-20', tags: ['Cobranza'] },
 ];
 
 export const DEMO_COMMUNICATIONS = [
@@ -45,10 +45,10 @@ export const DEMO_COMMUNICATIONS = [
 ];
 
 export const DEMO_OPPORTUNITIES = [
-  { id: 'op1', client_id: 'c1', name: 'Renovación crédito VIP - Torres', value: 120000, probability: 85, stage: 'Propuesta', product_type: 'Renovación', source: 'Referido', assigned_to: 'sofia.ramirez@makleri.mx', expected_close_date: '2024-06-30' },
-  { id: 'op2', client_id: 'c4', name: 'Segundo crédito - Hernández', value: 180000, probability: 70, stage: 'Negociación', product_type: 'Nuevo', source: 'Referido', assigned_to: 'valeria.gomez@makleri.mx', expected_close_date: '2024-07-15' },
-  { id: 'op3', client_id: 'c6', name: 'Compra de cartera - López', value: 95000, probability: 60, stage: 'Calificado', product_type: 'Compra', source: 'Llamada', assigned_to: 'valeria.gomez@makleri.mx', expected_close_date: '2024-07-20' },
-  { id: 'op4', client_id: 'c8', name: 'Renovación - Ruiz Torres', value: 150000, probability: 45, stage: 'Prospecto', product_type: 'Renovación', source: 'Web', assigned_to: 'diego.martinez@makleri.mx', expected_close_date: '2024-08-01' },
+  { id: 'op1', client_id: 'c1', name: 'Renovación crédito VIP - Torres', value: 120000, probability: 85, stage: 'Propuesta', product_type: 'Renovación', source: 'Referido', assigned_to: 'sofia.ramirez@buddyapp.io', expected_close_date: '2024-06-30' },
+  { id: 'op2', client_id: 'c4', name: 'Segundo crédito - Hernández', value: 180000, probability: 70, stage: 'Negociación', product_type: 'Nuevo', source: 'Referido', assigned_to: 'valeria.gomez@buddyapp.io', expected_close_date: '2024-07-15' },
+  { id: 'op3', client_id: 'c6', name: 'Compra de cartera - López', value: 95000, probability: 60, stage: 'Calificado', product_type: 'Compra', source: 'Llamada', assigned_to: 'valeria.gomez@buddyapp.io', expected_close_date: '2024-07-20' },
+  { id: 'op4', client_id: 'c8', name: 'Renovación - Ruiz Torres', value: 150000, probability: 45, stage: 'Prospecto', product_type: 'Renovación', source: 'Web', assigned_to: 'diego.martinez@buddyapp.io', expected_close_date: '2024-08-01' },
 ];
 
 export const formatCurrency = (amount) => {
