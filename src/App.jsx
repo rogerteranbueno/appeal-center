@@ -59,7 +59,6 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
-      <Route path="/BuddyDemo" element={<BuddyDemo />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
