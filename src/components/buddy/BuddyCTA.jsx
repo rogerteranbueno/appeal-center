@@ -6,7 +6,7 @@ const T = {
   es: {
     tag: 'Listo para transformar tu operación?',
     h2: 'Construimos esto para ti.',
-    sub: 'Con la experiencia que tenemos en Makleri, podemos crear una solución a la medida de tu empresa: banco, aseguradora, fintech o broker. Agenda una llamada y te mostramos cómo.',
+    sub: 'Con la experiencia que tenemos construyendo plataformas financieras, podemos crear una solución a la medida de tu empresa: banco, aseguradora, fintech o broker. Agenda una llamada y te mostramos cómo.',
     cta1: 'Agendar Demo Gratuita',
     cta2: 'Escribir por WhatsApp',
     points: [
@@ -15,12 +15,12 @@ const T = {
       'Soporte dedicado en español',
       'Personalización de roles y flujos de trabajo',
     ],
-    footer: '© 2025 Makleri · Bank, Credit & Insurance Buddy',
+    footer: '© 2025 Buddy · Bank, Credit & Insurance Platform',
   },
   en: {
     tag: 'Ready to transform your operations?',
     h2: 'We built this for you.',
-    sub: 'With our experience at Makleri, we can create a custom solution for your business: bank, insurer, fintech, or broker. Book a call and we\'ll show you how.',
+    sub: 'With our experience building financial platforms, we can create a custom solution for your business: bank, insurer, fintech, or broker. Book a call and we\'ll show you how.',
     cta1: 'Book a Free Demo',
     cta2: 'Message on WhatsApp',
     points: [
@@ -29,7 +29,7 @@ const T = {
       'Dedicated English & Spanish support',
       'Custom roles and workflow configuration',
     ],
-    footer: '© 2025 Makleri · Bank, Credit & Insurance Buddy',
+    footer: '© 2025 Buddy · Bank, Credit & Insurance Platform',
   },
 };
 

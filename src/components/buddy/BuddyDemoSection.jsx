@@ -498,7 +498,7 @@ export default function BuddyDemoSection({ lang }) {
               <div className="w-3 h-3 rounded-full bg-emerald-400 opacity-80" />
             </div>
             <div className="flex-1 bg-emerald-800/60 rounded-md px-3 py-1 text-emerald-300 text-xs font-mono">
-              app.makleri.mx/demo
+              app.buddyfinancial.io/demo
             </div>
             <span className="text-emerald-400 text-xs font-semibold hidden sm:block">Buddy Demo</span>
           </div>

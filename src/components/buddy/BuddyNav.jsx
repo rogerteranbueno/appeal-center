@@ -28,7 +28,7 @@ export default function BuddyNav({ lang, setLang, onDemoClick }) {
           </div>
           <div>
             <span className={`font-bold text-lg ${scrolled ? 'text-slate-900' : 'text-white'}`}>Buddy</span>
-            <span className={`text-xs ml-1 ${scrolled ? 'text-slate-400' : 'text-emerald-300'}`}>by Makleri</span>
+            <span className={`text-xs ml-1 ${scrolled ? 'text-slate-400' : 'text-emerald-300'}`}>Financial Ops</span>
           </div>
         </div>
 

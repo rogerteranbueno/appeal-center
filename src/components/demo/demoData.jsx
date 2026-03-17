@@ -12,10 +12,10 @@ export const DEMO_CLIENTS = [
 ];
 
 export const DEMO_ADVISORS = [
-  { id: 'a1', name: 'Sofía Ramírez López', phone: '555-001-1111', email: 'sofia.ramirez@makleri.mx', location: 'CDMX Norte', active: true, is_coordinator: true, classification: 'Oro' },
-  { id: 'a2', name: 'Diego Martínez Cruz', phone: '555-002-2222', email: 'diego.martinez@makleri.mx', location: 'CDMX Sur', active: true, is_coordinator: false, coordinator_id: 'a1', classification: 'Plata' },
-  { id: 'a3', name: 'Valeria Gómez Herrera', phone: '555-003-3333', email: 'valeria.gomez@makleri.mx', location: 'EDOMEX', active: true, is_coordinator: false, coordinator_id: 'a1', classification: 'Oro' },
-  { id: 'a4', name: 'Javier Soto Bravo', phone: '555-004-4444', email: 'javier.soto@makleri.mx', location: 'Querétaro', active: true, is_coordinator: false, classification: 'Bronce' },
+  { id: 'a1', name: 'Sofía Ramírez López', phone: '555-001-1111', email: 'sofia.ramirez@buddyapp.io', location: 'CDMX Norte', active: true, is_coordinator: true, classification: 'Oro' },
+  { id: 'a2', name: 'Diego Martínez Cruz', phone: '555-002-2222', email: 'diego.martinez@buddyapp.io', location: 'CDMX Sur', active: true, is_coordinator: false, coordinator_id: 'a1', classification: 'Plata' },
+  { id: 'a3', name: 'Valeria Gómez Herrera', phone: '555-003-3333', email: 'valeria.gomez@buddyapp.io', location: 'EDOMEX', active: true, is_coordinator: false, coordinator_id: 'a1', classification: 'Oro' },
+  { id: 'a4', name: 'Javier Soto Bravo', phone: '555-004-4444', email: 'javier.soto@buddyapp.io', location: 'Querétaro', active: true, is_coordinator: false, classification: 'Bronce' },
 ];
 
 export const DEMO_CREDITS = [
