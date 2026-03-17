@@ -67,14 +67,16 @@ const AuthenticatedApp = () => {
 
 
 function App() {
-  // BuddyDemo is a public route — no auth required
-  const isPublicDemo = window.location.pathname === '/BuddyDemo';
+  // BuddyDemo is public — accessible at / and /BuddyDemo without auth
+  const path = window.location.pathname;
+  const isPublicDemo = path === '/BuddyDemo' || path === '/';
 
   if (isPublicDemo) {
     return (
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <Routes>
+            <Route path="/" element={<BuddyDemo />} />
             <Route path="/BuddyDemo" element={<BuddyDemo />} />
           </Routes>
         </Router>
