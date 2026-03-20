@@ -28,6 +28,7 @@ const MONTHS = [
 export default function SabanaPagos() {
   const currentMonth = new Date().getMonth();
   const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
+  const [showTable, setShowTable] = useState(false);
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
