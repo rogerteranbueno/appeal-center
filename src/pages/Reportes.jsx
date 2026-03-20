@@ -564,14 +564,14 @@ export default function Reportes() {
                 <p className="text-slate-500 dark:text-slate-400 text-center py-8">No hay datos</p>
               ) : (
                 <ResponsiveContainer width="100%" height={350}>
-                  <RechartsPie>
+                  <RechartsPie width={400} height={350}>
                     <Pie
                       data={salesByChannel}
                       cx="50%"
                       cy="50%"
                       labelLine={false}
                       label={({ name, percent }) => `${name} ${(percent * 100).toFixed(1)}%`}
-                      outerRadius={100}
+                      outerRadius={130}
                       fill="#8884d8"
                       dataKey="value"
                     >
