@@ -501,7 +501,7 @@ export default function Reportes() {
                 <p className="text-slate-500 dark:text-slate-400 text-center py-8">No hay datos</p>
               ) : (
                 <ResponsiveContainer width="100%" height={350}>
-                  <RechartsPie width={400} height={350}>
+                  <RechartsPie>
                     <Pie
                       data={salesByProduct}
                       cx="50%"
