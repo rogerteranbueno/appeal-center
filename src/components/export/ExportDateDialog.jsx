@@ -8,18 +8,26 @@ import { Download, FileSpreadsheet, FileText, File } from 'lucide-react';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
 import { formatDate, formatCurrency } from '@/components/utils/creditUtils';
 
-export default function ExportDateDialog({ open, onOpenChange, credits, clients, advisors, title = 'Exportar Reporte' }) {
+const CREDIT_STATUSES = ['Iniciado', 'En espera de saldos', 'En Proceso', 'Enviado', 'Autorizado', 'Cancelado'];
+
+export default function ExportDateDialog({ open, onOpenChange, credits = [], clients = [], advisors = [], title = 'Exportar Reporte' }) {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [format, setFormat] = useState('excel');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterAdvisor, setFilterAdvisor] = useState('all');
 
   const getFilteredData = () => {
     return credits.filter(credit => {
+      if (filterStatus !== 'all' && credit.status !== filterStatus) return false;
+      if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
       const dateStr = credit.authorized_date || credit.created_date;
-      if (!dateStr) return !dateFrom && !dateTo;
-      const d = new Date(dateStr);
-      if (dateFrom && d < new Date(dateFrom)) return false;
-      if (dateTo && d > new Date(dateTo + 'T23:59:59')) return false;
+      if (dateFrom || dateTo) {
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        if (dateFrom && d < new Date(dateFrom)) return false;
+        if (dateTo && d > new Date(dateTo + 'T23:59:59')) return false;
+      }
       return true;
     });
   };
@@ -52,7 +60,11 @@ export default function ExportDateDialog({ open, onOpenChange, credits, clients,
   const handleExport = () => {
     const filtered = getFilteredData();
     const { headers, rows } = buildExportData(filtered);
-    const fileName = `reporte_${dateFrom || 'inicio'}_${dateTo || 'fin'}`;
+    const parts = ['reporte'];
+    if (filterStatus !== 'all') parts.push(filterStatus.replace(/\s+/g, '_'));
+    if (dateFrom) parts.push(dateFrom);
+    if (dateTo) parts.push(dateTo);
+    const fileName = parts.join('_');
     if (format === 'excel') exportToExcel(rows, headers, fileName);
     else if (format === 'pdf') exportToPDF(rows, headers, fileName, title);
     else exportToCSV(rows, headers, fileName);
@@ -63,7 +75,7 @@ export default function ExportDateDialog({ open, onOpenChange, credits, clients,
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Download className="h-5 w-5 text-emerald-600" />
@@ -71,6 +83,40 @@ export default function ExportDateDialog({ open, onOpenChange, credits, clients,
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
+
+          {/* Estatus */}
+          <div className="space-y-1">
+            <Label className="text-sm font-medium">Estatus</Label>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los estatus</SelectItem>
+                {CREDIT_STATUSES.map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Asesor */}
+          <div className="space-y-1">
+            <Label className="text-sm font-medium">Asesor</Label>
+            <Select value={filterAdvisor} onValueChange={setFilterAdvisor}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los asesores</SelectItem>
+                {advisors.map(a => (
+                  <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Rango de fechas */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <Label className="text-sm font-medium">Fecha desde</Label>
@@ -82,6 +128,7 @@ export default function ExportDateDialog({ open, onOpenChange, credits, clients,
             </div>
           </div>
 
+          {/* Formato */}
           <div className="space-y-1">
             <Label className="text-sm font-medium">Formato</Label>
             <Select value={format} onValueChange={setFormat}>
@@ -102,17 +149,16 @@ export default function ExportDateDialog({ open, onOpenChange, credits, clients,
             </Select>
           </div>
 
+          {/* Resumen */}
           <div className="bg-slate-50 dark:bg-slate-700 rounded-lg p-3 text-sm text-slate-600 dark:text-slate-300">
-            {!dateFrom && !dateTo
-              ? `Se exportarán todos los registros (${filteredCount})`
-              : `Se exportarán ${filteredCount} registros en el rango seleccionado`}
+            Se exportarán <span className="font-semibold text-emerald-700 dark:text-emerald-400">{filteredCount} registros</span> con los filtros seleccionados
           </div>
 
           <div className="flex gap-2 justify-end pt-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={handleExport} className="bg-emerald-600 hover:bg-emerald-700">
+            <Button onClick={handleExport} disabled={filteredCount === 0} className="bg-emerald-600 hover:bg-emerald-700">
               <Download className="h-4 w-4 mr-2" />
-              Descargar
+              Descargar ({filteredCount})
             </Button>
           </div>
         </div>
