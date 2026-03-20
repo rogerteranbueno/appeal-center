@@ -257,6 +257,14 @@ export default function MesaControl() {
         if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
       }
     }
+    // Filtro fecha desde/hasta
+    if (filterDateFrom || filterDateTo) {
+      const dateStr = credit.authorized_date || credit.created_date;
+      if (!dateStr) return false;
+      const d = new Date(dateStr);
+      if (filterDateFrom && d < new Date(filterDateFrom)) return false;
+      if (filterDateTo && d > new Date(filterDateTo + 'T23:59:59')) return false;
+    }
     // Búsqueda por texto
     if (!searchFilter) return true;
     const client = clients.find(c => c.id === credit.client_id);
