@@ -215,7 +215,7 @@ export default function Reportes() {
   };
 
   const prepareExportData = () => {
-    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Convenio', 'Producto', 'Modalidad', 'Canal', 'Monto', 'Plazo', 'Asesor', 'Financiera'];
+    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Convenio', 'Producto', 'Modalidad', 'Canal', 'Monto', 'Plazo', 'Asesor', 'Financiera', 'Estado'];
     
     const rows = filteredCredits.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
