@@ -232,6 +232,7 @@ export default function MesaControl() {
   if (!availableYears.includes(new Date().getFullYear())) availableYears.unshift(new Date().getFullYear());
 
   // Todos los créditos excepto cancelados
+  // Créditos que nacieron directamente como Autorizados (registrados históricos) se excluyen de vista activa
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   const filteredCredits = creditsInProcess.filter(credit => {
