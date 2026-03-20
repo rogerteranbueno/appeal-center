@@ -49,13 +49,7 @@ import {
   Legend 
 } from 'recharts';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
-import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import ExportDateDialog from '@/components/export/ExportDateDialog';
 
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16'];
 
