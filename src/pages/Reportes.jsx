@@ -249,12 +249,11 @@ export default function Reportes() {
         </Button>
         <ExportDateDialog
           open={exportDialogOpen}
-          onClose={() => setExportDialogOpen(false)}
+          onOpenChange={setExportDialogOpen}
           credits={filteredCredits}
           clients={clients}
           advisors={advisors}
           title="Exportar Reporte de Ventas"
-          filename="reporte_ventas"
         />
       </div>
 
