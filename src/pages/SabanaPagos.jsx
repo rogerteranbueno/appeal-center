@@ -29,11 +29,6 @@ export default function SabanaPagos() {
   const currentMonth = new Date().getMonth();
   const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
 
-  const { data: clients = [], isLoading: loadingClients } = useQuery({
-    queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list()
-  });
-
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
     queryFn: () => base44.entities.Credit.list()
