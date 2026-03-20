@@ -102,11 +102,9 @@ export default function SabanaPagos() {
               <p className="text-sm text-slate-500 mt-1">
                 Clientes que cumplen mes 24
               </p>
-              <Link to={createPageUrl('Opportunities')}>
-                <Button variant="outline" className="w-full mt-4">
-                  Ver Clientes
-                </Button>
-              </Link>
+              <Button variant="outline" className="w-full mt-4" onClick={() => setShowTable(v => !v)}>
+                {showTable ? <><ChevronUp className="h-4 w-4 mr-2" />Ocultar</> : <><ChevronDown className="h-4 w-4 mr-2" />Ver Clientes</>}
+              </Button>
             </CardContent>
           </Card>
 
