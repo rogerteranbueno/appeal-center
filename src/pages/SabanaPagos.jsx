@@ -47,7 +47,7 @@ export default function SabanaPagos() {
 
   const totalAmountForMonth = clientsForMonth.reduce((sum, c) => sum + (c.amount || 0), 0);
 
-  const isLoading = loadingClients || loadingCredits;
+  const isLoading = loadingCredits;
 
   return (
     <div className="space-y-6">
