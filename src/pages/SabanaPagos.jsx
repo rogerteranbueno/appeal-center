@@ -90,36 +90,8 @@ export default function SabanaPagos() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Chart */}
-        <Card className="lg:col-span-2 border-0 shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base">Clientes por mes 24</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis dataKey="name" fontSize={12} />
-                  <YAxis fontSize={12} />
-                  <Tooltip />
-                  <Line 
-                    type="monotone" 
-                    dataKey="clientes" 
-                    stroke="#0ea5e9" 
-                    strokeWidth={2}
-                    dot={{ fill: '#0ea5e9', r: 4 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
         {/* Filters and Stats */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:col-span-1">
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
               <p className="text-sm text-slate-600 mb-2">Filtrar por Mes:</p>
