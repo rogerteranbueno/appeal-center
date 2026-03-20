@@ -47,6 +47,8 @@ export default function MesaControl() {
   const [filterYear, setFilterYear] = useState('all');
   const [filterAdvisor, setFilterAdvisor] = useState('all');
   const [filterStatus, setFilterStatus] = useState('active'); // 'active' = excluye Autorizado+Pagado
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
   const { can, isAdmin, currentUser } = usePermissions();
   const { logChange } = useAuditLog();
   const canDownloadReports = () => isAdmin || can('reports', 'download');
