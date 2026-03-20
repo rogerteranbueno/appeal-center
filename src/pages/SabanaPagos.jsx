@@ -124,6 +124,62 @@ export default function SabanaPagos() {
         </div>
       </div>
 
+      {/* Clients Table */}
+      {showTable && (
+        <Card className="border-0 shadow-sm">
+          <CardContent className="pt-6">
+            <h3 className="font-semibold text-slate-900 mb-4">
+              Clientes con renovación en {MONTHS[parseInt(selectedMonth)].label}
+            </h3>
+            {clientsForMonth.length === 0 ? (
+              <p className="text-slate-500 text-sm py-4 text-center">No hay clientes para este mes.</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Teléfono</TableHead>
+                    <TableHead>Convenio</TableHead>
+                    <TableHead>Financiera</TableHead>
+                    <TableHead>Monto</TableHead>
+                    <TableHead>Fecha inicio</TableHead>
+                    <TableHead>Mes 24</TableHead>
+                    <TableHead>Asesor</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {clientsForMonth.map(credit => {
+                    const client = clients.find(c => c.id === credit.client_id);
+                    const advisor = advisors.find(a => a.id === credit.advisor_id);
+                    const month24 = credit.start_date ? (() => {
+                      const d = new Date(credit.start_date);
+                      d.setMonth(d.getMonth() + 24);
+                      return d.toLocaleDateString('es-MX', { month: 'short', year: 'numeric' });
+                    })() : '-';
+                    return (
+                      <TableRow key={credit.id}>
+                        <TableCell>
+                          <Link to={createPageUrl('ClientDetail') + `?id=${credit.client_id}`} className="text-emerald-700 hover:underline font-medium">
+                            {client?.full_name || 'Sin nombre'}
+                          </Link>
+                        </TableCell>
+                        <TableCell>{client?.phone || '-'}</TableCell>
+                        <TableCell>{client?.convenio || credit.convenio || '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell>{formatCurrency(credit.amount)}</TableCell>
+                        <TableCell>{credit.start_date ? new Date(credit.start_date).toLocaleDateString('es-MX') : '-'}</TableCell>
+                        <TableCell>{month24}</TableCell>
+                        <TableCell>{advisor?.name || '-'}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Register Historical Credit */}
 
       <Card className="border-0 shadow-sm">
