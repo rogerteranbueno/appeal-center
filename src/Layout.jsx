@@ -76,12 +76,10 @@ export default function Layout({ children, currentPageName }) {
 
   const navigation = [
   { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null, hideFor: ['Asesor'] },
-  { name: 'CRM', page: 'CRMDashboard', icon: TrendingUp, requirePermission: { entity: 'communications', action: 'view' }, hideFor: ['Asesor'] },
   { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
-  { name: 'Onboarding', page: 'ClientOnboarding', icon: UserPlus, requirePermission: { entity: 'clients', action: 'create' }, hideFor: ['Asesor'] },
   { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' }, hideFor: ['Asesor'] },
   { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' }, hideFor: ['Asesor'] },
-  { name: 'Sábana de Pagos', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' }, hideFor: ['Asesor'] },
+  { name: 'Renovaciones', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' }, hideFor: ['Asesor'] },
   { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'mesa_control', action: 'view' } },
   { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'comisiones', action: 'view' } },
   { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
