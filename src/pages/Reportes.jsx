@@ -367,6 +367,24 @@ export default function Reportes() {
             </div>
 
             <div>
+              <Label className="text-xs">Estado del crédito</Label>
+              <Select value={filters.status} onValueChange={(v) => setFilters({...filters, status: v})}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Todos" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="Autorizado">Autorizado</SelectItem>
+                  <SelectItem value="Enviado">Enviado</SelectItem>
+                  <SelectItem value="En Proceso">En Proceso</SelectItem>
+                  <SelectItem value="En espera de saldos">En espera de saldos</SelectItem>
+                  <SelectItem value="Iniciado">Iniciado</SelectItem>
+                  <SelectItem value="Cancelado">Cancelado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
               <Label className="text-xs">Convenio / Dependencia</Label>
               <Select value={filters.convenio} onValueChange={(v) => setFilters({...filters, convenio: v})}>
                 <SelectTrigger className="mt-1">
