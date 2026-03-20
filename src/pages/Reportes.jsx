@@ -209,7 +209,8 @@ export default function Reportes() {
       product: 'all',
       modality: 'all',
       convenio: 'all',
-      salesChannel: 'all'
+      salesChannel: 'all',
+      status: 'Autorizado'
     });
   };
 
