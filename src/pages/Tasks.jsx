@@ -49,9 +49,9 @@ export default function Tasks() {
     queryKey: ['users'],
     queryFn: async () => {
       try {
-        return await base44.entities.User.list();
+        const res = await base44.functions.invoke('listUsers', {});
+        return res.data || [];
       } catch {
-        // Non-admin users can't list all users, return current user only
         const me = await base44.auth.me();
         return me ? [me] : [];
       }
