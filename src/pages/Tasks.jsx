@@ -47,7 +47,15 @@ export default function Tasks() {
 
   const { data: users = [] } = useQuery({
     queryKey: ['users'],
-    queryFn: () => base44.entities.User.list()
+    queryFn: async () => {
+      try {
+        return await base44.entities.User.list();
+      } catch {
+        // Non-admin users can't list all users, return current user only
+        const me = await base44.auth.me();
+        return me ? [me] : [];
+      }
+    }
   });
 
   const createTaskMutation = useMutation({
