@@ -39,23 +39,6 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Credit.list()
   });
 
-  // Calculate clients reaching month 24 by month
-  const chartData = useMemo(() => {
-    const monthLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    
-    return monthLabels.map((label, monthIndex) => {
-      const clientsInMonth = credits.filter(credit => {
-        if (!credit.start_date || credit.status !== 'Autorizado') return false;
-        const startDate = new Date(credit.start_date);
-        const month24Date = new Date(startDate);
-        month24Date.setMonth(month24Date.getMonth() + 24);
-        return month24Date.getMonth() === monthIndex;
-      }).length;
-
-      return { name: label, clientes: clientsInMonth };
-    });
-  }, [credits]);
-
   // Get clients for selected month (reaching 24 months)
   const clientsForMonth = useMemo(() => {
     return credits.filter(credit => {
