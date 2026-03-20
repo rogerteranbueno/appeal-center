@@ -25,6 +25,7 @@ const INITIAL_STATE = {
   phone: '',
   rfc: '',
   curp: '',
+  employee_number: '',
   bank: '',
   convenio: '',
   income: '',
@@ -34,9 +35,10 @@ const INITIAL_STATE = {
   notes: ''
 };
 
-export default function ClientFormDialog({ open, onOpenChange, client, advisors = [], onSave }) {
+export default function ClientFormDialog({ open, onOpenChange, client, advisors = [], clients = [], onSave }) {
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
+  const [duplicateClient, setDuplicateClient] = useState(null);
 
   useEffect(() => {
     if (client) {
@@ -46,6 +48,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
         phone: client.phone || '',
         rfc: client.rfc || '',
         curp: client.curp || '',
+        employee_number: client.employee_number || '',
         bank: client.bank || '',
         convenio: client.convenio || '',
         income: client.income || '',
@@ -57,7 +60,20 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
     } else {
       setFormData(INITIAL_STATE);
     }
+    setDuplicateClient(null);
   }, [client, open]);
+
+  // Check for duplicate CURP
+  const handleCurpChange = (value) => {
+    const curp = value.toUpperCase();
+    setFormData({ ...formData, curp });
+    if (curp.length >= 10) {
+      const found = clients.find(c => c.curp === curp && c.id !== client?.id);
+      setDuplicateClient(found || null);
+    } else {
+      setDuplicateClient(null);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
