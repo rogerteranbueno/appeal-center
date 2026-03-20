@@ -82,8 +82,8 @@ export default function SabanaPagos() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Sábana de Pagos</h1>
-        <p className="text-slate-500">Visualización de pagos futuros a partir del mes 24</p>
+        <h1 className="text-2xl font-bold text-slate-900">Renovaciones</h1>
+        <p className="text-slate-500">Clientes con créditos próximos al mes 24</p>
         <p className="text-xs text-slate-400 mt-1">
           Nota: El mes se calcula a partir de la fecha de primer descuento.
         </p>
