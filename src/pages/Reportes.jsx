@@ -243,34 +243,19 @@ export default function Reportes() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Reportes</h1>
           <p className="text-slate-500 dark:text-slate-400">Análisis y reportes de ventas</p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              <Download className="h-4 w-4 mr-2" />
-              Exportar
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToExcel(rows, headers, 'reporte_ventas');
-            }}>
-              Excel (.xlsx)
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToPDF(rows, headers, 'reporte_ventas', 'Reporte de Ventas');
-            }}>
-              PDF
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => {
-              const { headers, rows } = prepareExportData();
-              exportToCSV(rows, headers, 'reporte_ventas');
-            }}>
-              CSV
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Button variant="outline" onClick={() => setExportDialogOpen(true)}>
+          <Download className="h-4 w-4 mr-2" />
+          Exportar
+        </Button>
+        <ExportDateDialog
+          open={exportDialogOpen}
+          onClose={() => setExportDialogOpen(false)}
+          credits={filteredCredits}
+          clients={clients}
+          advisors={advisors}
+          title="Exportar Reporte de Ventas"
+          filename="reporte_ventas"
+        />
       </div>
 
       {/* Filters */}
