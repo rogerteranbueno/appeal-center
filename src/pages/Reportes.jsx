@@ -231,7 +231,8 @@ export default function Reportes() {
         credit.amount || 0,
         credit.term_months || '',
         advisor?.name || '',
-        credit.financiera || ''
+        credit.financiera || '',
+        credit.status || ''
       ];
     });
 
