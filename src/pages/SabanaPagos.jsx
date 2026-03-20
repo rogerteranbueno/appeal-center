@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Calendar, Users, DollarSign, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { formatCurrency } from '@/components/utils/creditUtils';
 
 const MONTHS = [
