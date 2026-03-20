@@ -140,6 +140,7 @@ export default function MesaControl() {
   const executeConfirmedAction = async () => {
     const oldCredit = confirmAction.credit;
     if (confirmAction.type === 'authorize') {
+      // Use local date to avoid timezone offset issues
       const now = new Date();
       const localDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
       const newData = { status: 'Autorizado', authorized_date: localDate };
@@ -234,7 +235,6 @@ export default function MesaControl() {
   if (!availableYears.includes(new Date().getFullYear())) availableYears.unshift(new Date().getFullYear());
 
   // Todos los créditos excepto cancelados
-  // Créditos que nacieron directamente como Autorizados (registrados históricos) se excluyen de vista activa
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   const filteredCredits = creditsInProcess.filter(credit => {
@@ -547,7 +547,7 @@ export default function MesaControl() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} onSave={handleSaveClient} allClients={clients} />
+      <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} clients={clients} advisors={advisors} onSave={handleSaveClient} />
 
       <BitacoraDialog open={bitacoraDialogOpen} onOpenChange={setBitacoraDialogOpen} creditId={selectedCreditForBitacora} />
     </div>
