@@ -83,7 +83,7 @@ export default function Layout({ children, currentPageName }) {
   { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'mesa_control', action: 'view' } },
   { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'comisiones', action: 'view' } },
   { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
-  { name: 'Dashboard Personalizado', page: 'CustomDashboard', icon: FileText, hideFor: ['Asesor', 'Mesa de Control', 'Asistente de Dirección'] },
+
   { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
   { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
   { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, adminOnly: true },
