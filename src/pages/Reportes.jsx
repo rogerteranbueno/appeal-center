@@ -639,7 +639,9 @@ export default function Reportes() {
                     <TableHead>Monto</TableHead>
                     <TableHead>Plazo</TableHead>
                     <TableHead>Asesor</TableHead>
-                  </TableRow>
+                    <TableHead>Financiera</TableHead>
+                    <TableHead>Estado</TableHead>
+                    </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredCredits.slice(0, 50).map(credit => {
