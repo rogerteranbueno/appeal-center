@@ -140,7 +140,9 @@ export default function MesaControl() {
   const executeConfirmedAction = async () => {
     const oldCredit = confirmAction.credit;
     if (confirmAction.type === 'authorize') {
-      const newData = { status: 'Autorizado', authorized_date: new Date().toISOString().split('T')[0] };
+      const now = new Date();
+      const localDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const newData = { status: 'Autorizado', authorized_date: localDate };
       await updateCreditMutation.mutateAsync({ id: oldCredit.id, data: newData });
       await logChange('Credit', oldCredit.id, 'update', oldCredit, { ...oldCredit, ...newData });
     } else if (confirmAction.type === 'reject') {
