@@ -137,12 +137,12 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
             </div>
 
             <div>
-              <Label htmlFor="rfc">RFC</Label>
+              <Label htmlFor="rfc">No. Empleado / RFC</Label>
               <Input
                 id="rfc"
                 value={formData.rfc}
                 onChange={(e) => setFormData({...formData, rfc: e.target.value.toUpperCase()})}
-                maxLength={13}
+                maxLength={18}
                 className="mt-1"
               />
             </div>
