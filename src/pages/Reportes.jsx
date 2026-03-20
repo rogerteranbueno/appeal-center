@@ -54,6 +54,7 @@ import ExportDateDialog from '@/components/export/ExportDateDialog';
 const COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899', '#06b6d4', '#84cc16'];
 
 export default function Reportes() {
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [filters, setFilters] = useState({
     advisor: 'all',
     dateFrom: '',
