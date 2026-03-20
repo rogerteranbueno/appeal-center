@@ -664,6 +664,14 @@ export default function Reportes() {
                         <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell>
+                          <Badge className={
+                            credit.status === 'Autorizado' ? 'bg-emerald-100 text-emerald-800' :
+                            credit.status === 'Cancelado' ? 'bg-red-100 text-red-800' :
+                            'bg-blue-100 text-blue-800'
+                          }>{credit.status}</Badge>
+                        </TableCell>
                       </TableRow>
                     );
                   })}
