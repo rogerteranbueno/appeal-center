@@ -29,6 +29,7 @@ import BitacoraDialog from '@/components/mesa/BitacoraDialog';
 import ProtectedAction from '@/components/permissions/ProtectedAction';
 import { usePermissions } from '@/components/permissions/usePermissions';
 import { useAuditLog } from '@/components/audit/useAuditLog';
+import ExportDateDialog from '@/components/export/ExportDateDialog';
 import { toast } from 'sonner';
 
 export default function MesaControl() {
@@ -46,9 +47,10 @@ export default function MesaControl() {
   const [filterMonth, setFilterMonth] = useState('all');
   const [filterYear, setFilterYear] = useState('all');
   const [filterAdvisor, setFilterAdvisor] = useState('all');
-  const [filterStatus, setFilterStatus] = useState('active'); // 'active' = excluye Autorizado+Pagado
+  const [filterStatus, setFilterStatus] = useState('active');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const { can, isAdmin, currentUser } = usePermissions();
   const { logChange } = useAuditLog();
   const canDownloadReports = () => isAdmin || can('reports', 'download');
@@ -142,7 +144,6 @@ export default function MesaControl() {
   const executeConfirmedAction = async () => {
     const oldCredit = confirmAction.credit;
     if (confirmAction.type === 'authorize') {
-      // Use local date to avoid timezone offset issues
       const now = new Date();
       const localDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
       const newData = { status: 'Autorizado', authorized_date: localDate };
@@ -192,36 +193,6 @@ export default function MesaControl() {
     await logChange('Credit', credit.id, 'update', oldData, { ...oldData, ...newData });
   };
 
-  const prepareExportData = () => {
-    const headers = ['Fecha', 'Cliente', 'Teléfono', 'Producto', 'Modalidad', 'Canal', 'Monto', 'Plazo', 'CAT', 'Tasa', 'Asesor', 'Financiera', 'Estatus', 'Complementos'];
-    const rows = filteredCredits.map(credit => {
-      const client = clients.find(c => c.id === credit.client_id);
-      const advisor = advisors.find(a => a.id === credit.advisor_id);
-      const complemento = [
-        credit.guia ? 'Guía' : '',
-        credit.pantallazo ? 'Pantallazo' : '',
-        credit.cfdi ? 'CFDI' : ''
-      ].filter(Boolean).join(', ');
-      return [
-        credit.authorized_date ? formatDate(credit.authorized_date) : '',
-        client?.full_name || '',
-        client?.phone || '',
-        credit.product_type || '',
-        credit.modality || '',
-        credit.sales_channel || '',
-        credit.amount || 0,
-        credit.term_months || '',
-        credit.cat ? `${credit.cat}%` : '',
-        credit.tasa ? `${credit.tasa}%` : '',
-        advisor?.name || '',
-        credit.financiera || '',
-        credit.status || '',
-        complemento
-      ];
-    });
-    return { headers, rows };
-  };
-
   const handleSaveClient = async (data) => {
     const newClient = await createClientMutation.mutateAsync(data);
     setClientDialogOpen(false);
@@ -240,15 +211,12 @@ export default function MesaControl() {
   const creditsInProcess = credits.filter(c => c.status !== 'Cancelado');
 
   const filteredCredits = creditsInProcess.filter(credit => {
-    // Filtro principal: si 'active', ocultar TODOS los Autorizados (ya están en Comisiones)
     if (filterStatus === 'active') {
       if (credit.status === 'Autorizado') return false;
     } else if (filterStatus !== 'all') {
       if (credit.status !== filterStatus) return false;
     }
-    // Filtro asesor
     if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
-    // Filtro mes/año
     if (filterMonth !== 'all' || filterYear !== 'all') {
       const dateStr = credit.authorized_date || credit.created_date;
       if (dateStr) {
@@ -257,7 +225,6 @@ export default function MesaControl() {
         if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
       }
     }
-    // Filtro fecha desde/hasta
     if (filterDateFrom || filterDateTo) {
       const dateStr = credit.authorized_date || credit.created_date;
       if (!dateStr) return false;
@@ -265,7 +232,6 @@ export default function MesaControl() {
       if (filterDateFrom && d < new Date(filterDateFrom)) return false;
       if (filterDateTo && d > new Date(filterDateTo + 'T23:59:59')) return false;
     }
-    // Búsqueda por texto
     if (!searchFilter) return true;
     const client = clients.find(c => c.id === credit.client_id);
     const query = searchFilter.toLowerCase();
@@ -288,19 +254,10 @@ export default function MesaControl() {
             <span>Alertas en tiempo real activas</span>
           </div>
           {canDownloadReports() && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToExcel(rows, headers, 'mesa_control'); }}>Excel (.xlsx)</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToPDF(rows, headers, 'mesa_control', 'Mesa de Control'); }}>PDF</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { const { headers, rows } = prepareExportData(); exportToCSV(rows, headers, 'mesa_control'); }}>CSV</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="outline" onClick={() => setExportDialogOpen(true)}>
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
+            </Button>
           )}
         </div>
       </div>
@@ -371,6 +328,14 @@ export default function MesaControl() {
               </Select>
             </div>
             <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha desde</Label>
+              <Input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className="w-36" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha hasta</Label>
+              <Input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className="w-36" />
+            </div>
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Buscar</Label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -381,14 +346,6 @@ export default function MesaControl() {
                   className="pl-10 w-52"
                 />
               </div>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-500">Fecha desde</Label>
-              <Input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className="w-36" />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-500">Fecha hasta</Label>
-              <Input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className="w-36" />
             </div>
             <Button variant="ghost" size="sm" onClick={() => { setFilterMonth('all'); setFilterYear('all'); setFilterAdvisor('all'); setFilterStatus('active'); setSearchFilter(''); setFilterDateFrom(''); setFilterDateTo(''); }}>
               Limpiar filtros
@@ -568,6 +525,15 @@ export default function MesaControl() {
       <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} allClients={clients} advisors={advisors} onSave={handleSaveClient} />
 
       <BitacoraDialog open={bitacoraDialogOpen} onOpenChange={setBitacoraDialogOpen} creditId={selectedCreditForBitacora} />
+
+      <ExportDateDialog
+        open={exportDialogOpen}
+        onOpenChange={setExportDialogOpen}
+        credits={credits}
+        clients={clients}
+        advisors={advisors}
+        title="Exportar Mesa de Control"
+      />
     </div>
   );
 }
