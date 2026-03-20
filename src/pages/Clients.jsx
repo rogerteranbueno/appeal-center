@@ -282,8 +282,8 @@ export default function Clients() {
         onOpenChange={setFormOpen}
         client={editingClient}
         advisors={advisors}
-        clients={allClients}
         onSave={handleSave}
+        allClients={allClients}
       />
 
       {/* Delete Confirmation */}
