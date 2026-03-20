@@ -544,7 +544,7 @@ export default function MesaControl() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} onSave={handleSaveClient} />
+      <ClientFormDialog open={clientDialogOpen} onOpenChange={setClientDialogOpen} client={null} clients={clients} advisors={advisors} onSave={handleSaveClient} />
 
       <BitacoraDialog open={bitacoraDialogOpen} onOpenChange={setBitacoraDialogOpen} creditId={selectedCreditForBitacora} />
     </div>
