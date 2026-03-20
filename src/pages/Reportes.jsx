@@ -95,7 +95,7 @@ export default function Reportes() {
   // Filter credits
   const filteredCredits = useMemo(() => {
     return credits.filter(credit => {
-      if (credit.status !== 'Autorizado') return false;
+      if (filters.status !== 'all' && credit.status !== filters.status) return false;
 
       if (filters.advisor !== 'all' && credit.advisor_id !== filters.advisor) return false;
       if (filters.product !== 'all' && credit.product_type !== filters.product) return false;
