@@ -48,7 +48,6 @@ import {
   Legend 
 } from 'recharts';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
-import PDFReport from '@/components/reports/PDFReport';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
 import { 
   DropdownMenu,
