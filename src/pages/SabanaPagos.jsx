@@ -35,6 +35,16 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Credit.list()
   });
 
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients'],
+    queryFn: () => base44.entities.Client.list()
+  });
+
+  const { data: advisors = [] } = useQuery({
+    queryKey: ['advisors'],
+    queryFn: () => base44.entities.Advisor.list()
+  });
+
   // Get clients for selected month (reaching 24 months)
   const clientsForMonth = useMemo(() => {
     return credits.filter(credit => {
