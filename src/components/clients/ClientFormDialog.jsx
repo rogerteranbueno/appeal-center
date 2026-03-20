@@ -16,8 +16,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Loader2, AlertTriangle, UserCheck } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 const INITIAL_STATE = {
   full_name: '',
@@ -25,7 +27,6 @@ const INITIAL_STATE = {
   phone: '',
   rfc: '',
   curp: '',
-  employee_number: '',
   bank: '',
   convenio: '',
   income: '',
@@ -35,7 +36,7 @@ const INITIAL_STATE = {
   notes: ''
 };
 
-export default function ClientFormDialog({ open, onOpenChange, client, advisors = [], clients = [], onSave }) {
+export default function ClientFormDialog({ open, onOpenChange, client, advisors = [], onSave, allClients = [] }) {
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
   const [duplicateClient, setDuplicateClient] = useState(null);
@@ -48,7 +49,6 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
         phone: client.phone || '',
         rfc: client.rfc || '',
         curp: client.curp || '',
-        employee_number: client.employee_number || '',
         bank: client.bank || '',
         convenio: client.convenio || '',
         income: client.income || '',
@@ -60,20 +60,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
     } else {
       setFormData(INITIAL_STATE);
     }
-    setDuplicateClient(null);
   }, [client, open]);
-
-  // Check for duplicate CURP
-  const handleCurpChange = (value) => {
-    const curp = value.toUpperCase();
-    setFormData({ ...formData, curp });
-    if (curp.length >= 10) {
-      const found = clients.find(c => c.curp === curp && c.id !== client?.id);
-      setDuplicateClient(found || null);
-    } else {
-      setDuplicateClient(null);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -102,31 +89,6 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
-          {/* Duplicate CURP warning */}
-          {duplicateClient && (
-            <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-amber-800">CURP ya registrada</p>
-                <p className="text-sm text-amber-700">Ya existe un cliente con esta CURP:</p>
-                <div className="mt-2 p-2 bg-white rounded border border-amber-200 flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-slate-900">{duplicateClient.full_name}</p>
-                    <p className="text-xs text-slate-500">{duplicateClient.phone}</p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="border-amber-400 text-amber-700"
-                    onClick={() => { onOpenChange(false); }}
-                  >
-                    Usar este cliente
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <Label htmlFor="full_name">Nombre completo *</Label>
