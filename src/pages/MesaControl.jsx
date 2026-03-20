@@ -382,7 +382,15 @@ export default function MesaControl() {
                 />
               </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth('all'); setFilterYear('all'); setFilterAdvisor('all'); setFilterStatus('active'); setSearchFilter(''); }}>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha desde</Label>
+              <Input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className="w-36" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha hasta</Label>
+              <Input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className="w-36" />
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth('all'); setFilterYear('all'); setFilterAdvisor('all'); setFilterStatus('active'); setSearchFilter(''); setFilterDateFrom(''); setFilterDateTo(''); }}>
               Limpiar filtros
             </Button>
           </div>
