@@ -173,7 +173,7 @@ export default function Comisiones() {
   if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
 
   const prepareExportData = (creditsToExport) => {
-    const headers = ['Fecha Autorización', 'Cliente', 'Asesor', 'Financiera', 'Monto Crédito', 'CAT', 'Guía', 'Pantallazo', 'CFDI', 'Comisión Bruta', 'Deducciones', 'Comisión Neta', 'Estado Comisión'];
+    const headers = ['Fecha Autorización', 'Cliente', 'Asesor', 'Financiera', 'Modalidad', 'Plazo', 'Monto Crédito', 'CAT', 'Guía', 'Pantallazo', 'CFDI', 'Comisión Bruta', 'Deducciones', 'Comisión Neta', 'Estado Comisión'];
     const rows = creditsToExport.map(credit => {
       const client = clients.find(c => c.id === credit.client_id);
       const advisor = advisors.find(a => a.id === credit.advisor_id);
@@ -182,6 +182,8 @@ export default function Comisiones() {
         client?.full_name || '',
         advisor?.name || '',
         credit.financiera || '',
+        credit.modality || '',
+        credit.term_months ? `${credit.term_months}m` : '',
         credit.amount || 0,
         credit.cat ? `${credit.cat}%` : '',
         credit.guia ? 'Sí' : 'No',
@@ -350,6 +352,8 @@ export default function Comisiones() {
                     <TableHead>Cliente</TableHead>
                     <TableHead>Asesor</TableHead>
                     <TableHead>Financiera</TableHead>
+                    <TableHead>Modalidad</TableHead>
+                    <TableHead>Plazo</TableHead>
                     <TableHead>Monto</TableHead>
                     <TableHead>CAT</TableHead>
                     <TableHead>Servicios</TableHead>
@@ -384,6 +388,8 @@ export default function Comisiones() {
                         </TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
                         <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell>{credit.modality || '-'}</TableCell>
+                        <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
                         <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
                         <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
                         <TableCell>
