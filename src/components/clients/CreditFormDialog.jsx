@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 const INITIAL_STATE = {
   sales_channel: 'Casa',
