@@ -21,7 +21,8 @@ import {
   TrendingUp,
   UserPlus,
   BarChart3,
-  Search } from
+  Search,
+  History } from
 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -87,7 +88,8 @@ export default function Layout({ children, currentPageName }) {
   { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
   { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, adminOnly: true },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
-  { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null }];
+  { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null },
+  { name: 'Historial', page: 'Historial', icon: History, adminOnly: true }];
 
 
   const handleLogout = () => {
