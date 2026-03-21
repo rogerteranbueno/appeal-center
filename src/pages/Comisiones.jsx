@@ -213,17 +213,10 @@ export default function Comisiones() {
             Costos de servicios
           </Button>
           {canDownloadReports() && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setExportOpen(true)}>Reporte por fechas...</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Button variant="outline" onClick={() => setExportOpen(true)}>
+              <Download className="h-4 w-4 mr-2" />
+              Exportar
+            </Button>
           )}
         </div>
       </div>
