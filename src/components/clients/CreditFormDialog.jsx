@@ -42,6 +42,32 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
 
+  const { data: commissionRates = [] } = useQuery({
+    queryKey: ['commission_rates'],
+    queryFn: () => base44.entities.CommissionRate.list('financiera')
+  });
+
+  const calcAutoCommission = (data) => {
+    if (!data.financiera || !data.amount) return null;
+    const amount = parseFloat(data.amount);
+    const cat = parseFloat(data.cat) || null;
+    const plazo = parseInt(data.term_months) || null;
+
+    // Buscar tarifa que coincida con financiera, plazo y rango CAT
+    const match = commissionRates.find(r => {
+      if (r.financiera?.toUpperCase() !== data.financiera?.toUpperCase()) return false;
+      if (r.plazo_meses && plazo && r.plazo_meses !== plazo) return false;
+      if (cat != null) {
+        if (r.cat_min != null && cat < r.cat_min) return false;
+        if (r.cat_max != null && cat > r.cat_max) return false;
+      }
+      return true;
+    });
+
+    if (!match) return null;
+    return (amount * match.commission_pct) / 100;
+  };
+
   useEffect(() => {
     if (credit) {
       setFormData({
