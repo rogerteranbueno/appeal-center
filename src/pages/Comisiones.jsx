@@ -125,9 +125,9 @@ export default function Comisiones() {
            (credit.guia ? costGuia : 0);
   };
 
-  // Filtrar créditos autorizados
+  // Filtrar créditos autorizados O que tengan servicios adicionales (pantallazo/cfdi/guia)
   const authorizedCredits = useMemo(() => {
-    let list = credits.filter(c => c.status === 'Autorizado');
+    let list = credits.filter(c => c.status === 'Autorizado' || c.pantallazo || c.cfdi || c.guia);
     if (isAsesor && currentUser) {
       const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
       if (!advisorRecord) return [];
