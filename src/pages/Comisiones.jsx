@@ -165,31 +165,7 @@ export default function Comisiones() {
   }).filter(Boolean))).sort((a, b) => b - a);
   if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
 
-  const prepareExportData = (creditsToExport) => {
-    const headers = ['Fecha Autorización', 'Cliente', 'Asesor', 'Financiera', 'Modalidad', 'Plazo', 'Monto Crédito', 'CAT', 'Guía', 'Pantallazo', 'CFDI', 'Comisión Bruta', 'Deducciones', 'Comisión Neta', 'Estado Comisión'];
-    const rows = creditsToExport.map(credit => {
-      const client = clients.find(c => c.id === credit.client_id);
-      const advisor = advisors.find(a => a.id === credit.advisor_id);
-      return [
-        credit.authorized_date ? formatDate(credit.authorized_date) : '',
-        client?.full_name || '',
-        advisor?.name || '',
-        credit.financiera || '',
-        credit.modality || '',
-        credit.term_months ? `${credit.term_months}m` : '',
-        credit.amount || 0,
-        credit.cat ? `${credit.cat}%` : '',
-        credit.guia ? 'Sí' : 'No',
-        credit.pantallazo ? 'Sí' : 'No',
-        credit.cfdi ? 'Sí' : 'No',
-        credit.commission_amount || 0,
-        calcDeductions(credit),
-        calcNetCommission(credit),
-        credit.commission_status || 'Pendiente'
-      ];
-    });
-    return { headers, rows };
-  };
+
 
   const isLoading = loadingClients || loadingCredits;
 
