@@ -26,9 +26,8 @@ import {
 } from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import CommissionRatesConfig from '@/components/comisiones/CommissionRatesConfig';
-import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePermissions } from '@/components/permissions/usePermissions';
+import ExportDateDialog from '@/components/export/ExportDateDialog';
 
 const MONTHS = [
   { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
