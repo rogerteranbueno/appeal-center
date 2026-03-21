@@ -332,6 +332,16 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
           </div>
 
+          {/* Comisión calculada automáticamente */}
+          {(() => {
+            const auto = calcAutoCommission(formData);
+            return auto != null ? (
+              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-lg px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
+                <span className="font-semibold">Comisión calculada automáticamente:</span> ${auto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN
+              </div>
+            ) : null;
+          })()}
+
           {/* Complementos */}
           {(
             <div className="border-t pt-4">
