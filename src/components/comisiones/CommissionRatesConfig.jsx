@@ -9,6 +9,16 @@ import { Trash2, Plus, Pencil, Check, X } from 'lucide-react';
 
 const EMPTY = { financiera: '', plazo_meses: '', cat_min: '', cat_max: '', commission_pct: '', notes: '' };
 
+const RowInput = ({ value, onChange, placeholder, type = 'text', className = 'w-24' }) => (
+  <Input
+    type={type}
+    className={`h-7 text-xs px-2 ${className}`}
+    value={value}
+    onChange={e => onChange(e.target.value)}
+    placeholder={placeholder}
+  />
+);
+
 export default function CommissionRatesConfig() {
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState(null);
@@ -44,16 +54,6 @@ export default function CommissionRatesConfig() {
     commission_pct: Number(d.commission_pct),
     notes: d.notes || ''
   });
-
-  const RowInput = ({ value, onChange, placeholder, type = 'text', className = 'w-24' }) => (
-    <Input
-      type={type}
-      className={`h-7 text-xs px-2 ${className}`}
-      value={value}
-      onChange={e => onChange(e.target.value)}
-      placeholder={placeholder}
-    />
-  );
 
   return (
     <div className="space-y-3">
