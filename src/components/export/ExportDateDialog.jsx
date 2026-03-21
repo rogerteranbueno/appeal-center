@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Download, FileSpreadsheet, FileText, File } from 'lucide-react';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
 import { formatDate, formatCurrency } from '@/components/utils/creditUtils';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 const CREDIT_STATUSES = ['Iniciado', 'En espera de saldos', 'En Proceso', 'Enviado', 'Autorizado', 'Cancelado'];
 
@@ -16,6 +17,7 @@ export default function ExportDateDialog({ open, onOpenChange, credits = [], cli
   const [format, setFormat] = useState('excel');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterAdvisor, setFilterAdvisor] = useState('all');
+  const { logAction } = useAuditLog();
 
   const getFilteredData = () => {
     return credits.filter(credit => {
@@ -68,6 +70,11 @@ export default function ExportDateDialog({ open, onOpenChange, credits = [], cli
     if (format === 'excel') exportToExcel(rows, headers, fileName);
     else if (format === 'pdf') exportToPDF(rows, headers, fileName, title);
     else exportToCSV(rows, headers, fileName);
+
+    logAction('Reporte', 'system', 'export',
+      `Exportó reporte "${title}" (${filtered.length} registros, formato: ${format})`,
+      { registros: filtered.length, formato: format, estatus: filterStatus, desde: dateFrom, hasta: dateTo }
+    );
     onOpenChange(false);
   };
 
