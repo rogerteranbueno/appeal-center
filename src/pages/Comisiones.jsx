@@ -461,13 +461,15 @@ export default function Comisiones() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <ExportDateDialog
+      <ExportComisionesDialog
         open={exportOpen}
         onOpenChange={setExportOpen}
         credits={authorizedCredits}
         clients={clients}
         advisors={advisors}
-        title="Exportar Comisiones"
+        costPantallazo={costPantallazo}
+        costCFDI={costCFDI}
+        costGuia={costGuia}
       />
 
       {/* Delete */}
