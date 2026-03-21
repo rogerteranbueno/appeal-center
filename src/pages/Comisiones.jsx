@@ -27,7 +27,7 @@ import {
 import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import CommissionRatesConfig from '@/components/comisiones/CommissionRatesConfig';
 import { usePermissions } from '@/components/permissions/usePermissions';
-import ExportDateDialog from '@/components/export/ExportDateDialog';
+import ExportComisionesDialog from '@/components/comisiones/ExportComisionesDialog';
 
 const MONTHS = [
   { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
