@@ -28,6 +28,7 @@ import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import CommissionRatesConfig from '@/components/comisiones/CommissionRatesConfig';
 import { usePermissions } from '@/components/permissions/usePermissions';
 import ExportComisionesDialog from '@/components/comisiones/ExportComisionesDialog';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 const MONTHS = [
   { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
@@ -53,6 +54,7 @@ export default function Comisiones() {
   const [costGuia, setCostGuia] = useState(() => Number(localStorage.getItem('cost_guia') || 0));
 
   const { can, isAdmin, isAsesor, currentUser } = usePermissions();
+  const { logAction } = useAuditLog();
   const canDownloadReports = () => can('reports', 'download');
 
   const { data: clients = [], isLoading: loadingClients } = useQuery({
@@ -84,7 +86,12 @@ export default function Comisiones() {
 
   const executeMarkAsPaid = async () => {
     if (confirmPaid) {
+      const client = clients.find(c => c.id === confirmPaid.client_id);
       await updateCreditMutation.mutateAsync({ id: confirmPaid.id, data: { commission_status: 'Pagada' } });
+      await logAction('Comision', confirmPaid.id, 'paid',
+        `Marcó comisión como pagada${client ? ` · ${client.full_name}` : ''}`,
+        { monto: confirmPaid.commission_amount, cliente: client?.full_name }
+      );
       setConfirmPaid(null);
     }
   };
