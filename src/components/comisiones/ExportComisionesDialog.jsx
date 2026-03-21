@@ -7,8 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Download, FileSpreadsheet, FileText, File } from 'lucide-react';
 import { exportToExcel, exportToPDF, exportToCSV } from '@/components/utils/exportUtils';
 import { formatDate, formatCurrency } from '@/components/utils/creditUtils';
+import { useAuditLog } from '@/components/audit/useAuditLog';
 
 export default function ExportComisionesDialog({ open, onOpenChange, credits = [], clients = [], advisors = [], costPantallazo = 0, costCFDI = 0, costGuia = 0 }) {
+  const { logAction } = useAuditLog();
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [format, setFormat] = useState('excel');
@@ -71,6 +73,11 @@ export default function ExportComisionesDialog({ open, onOpenChange, credits = [
     if (format === 'excel') exportToExcel(rows, headers, fileName);
     else if (format === 'pdf') exportToPDF(rows, headers, fileName, 'Reporte de Comisiones');
     else exportToCSV(rows, headers, fileName);
+
+    logAction('Comision', 'system', 'export',
+      `Exportó reporte de comisiones (${filtered.length} registros, formato: ${format})`,
+      { registros: filtered.length, formato: format, estado: filterCommissionStatus, asesor: filterAdvisor, desde: dateFrom, hasta: dateTo }
+    );
     onOpenChange(false);
   };
 
