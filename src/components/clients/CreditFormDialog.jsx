@@ -99,6 +99,7 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
     e.preventDefault();
     setSaving(true);
     
+    const autoCommission = calcAutoCommission(formData);
     const dataToSave = {
       ...formData,
       client_id: clientId,
@@ -110,7 +111,9 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
       advisor_id: formData.advisor_id || null,
       guia: formData.guia,
       pantallazo: formData.pantallazo,
-      cfdi: formData.cfdi
+      cfdi: formData.cfdi,
+      // Solo asignar comisión auto si no está ya registrada o si es nuevo crédito
+      commission_amount: credit?.commission_amount || autoCommission || null,
     };
     
     await onSave(dataToSave);
