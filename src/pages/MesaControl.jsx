@@ -212,7 +212,7 @@ export default function MesaControl() {
 
   const filteredCredits = creditsInProcess.filter(credit => {
     if (filterStatus === 'active') {
-      if (credit.status === 'Autorizado') return false;
+      if (credit.status === 'Autorizado' || credit.status === 'Activo') return false;
     } else if (filterStatus !== 'all') {
       if (credit.status !== filterStatus) return false;
     }
@@ -362,10 +362,10 @@ export default function MesaControl() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {filterStatus === 'active' && credits.filter(c => c.status === 'Autorizado').length > 0 && (
+          {filterStatus === 'active' && credits.filter(c => c.status === 'Autorizado' || c.status === 'Activo').length > 0 && (
             <div className="mb-3 flex items-center gap-2 text-sm text-slate-500 bg-slate-50 dark:bg-slate-700/40 rounded-lg px-3 py-2">
               <Archive className="h-4 w-4" />
-              <span>{credits.filter(c => c.status === 'Autorizado').length} créditos autorizados ocultos (ver en Comisiones).</span>
+              <span>{credits.filter(c => c.status === 'Autorizado' || c.status === 'Activo').length} créditos autorizados/activos ocultos (ver en Comisiones).</span>
               <button className="text-emerald-700 underline" onClick={() => setFilterStatus('Autorizado')}>Ver autorizados</button>
             </div>
           )}

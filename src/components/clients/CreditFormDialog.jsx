@@ -326,6 +326,7 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
                   <SelectItem value="En Proceso">En Proceso</SelectItem>
                   <SelectItem value="Enviado">Enviado</SelectItem>
                   <SelectItem value="Autorizado">Autorizado</SelectItem>
+                  <SelectItem value="Activo">Activo (crédito existente)</SelectItem>
                   <SelectItem value="Cancelado">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
