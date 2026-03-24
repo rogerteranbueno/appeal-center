@@ -278,15 +278,36 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
 
             <div>
-              <Label htmlFor="cat">CAT (%)</Label>
-              <Input
-                id="cat"
-                type="number"
-                step="0.01"
-                value={formData.cat}
-                onChange={(e) => setFormData({...formData, cat: e.target.value})}
-                className="mt-1"
-              />
+              <Label>CAT / Tasa (%)</Label>
+              <div className="flex gap-2 mt-1">
+                <Select
+                  value={formData._catTasaTipo || (formData.cat ? 'cat' : formData.tasa ? 'tasa' : 'cat')}
+                  onValueChange={(val) => setFormData({...formData, _catTasaTipo: val})}
+                >
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="cat">CAT</SelectItem>
+                    <SelectItem value="tasa">Tasa</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="%"
+                  value={(formData._catTasaTipo || (formData.cat ? 'cat' : 'tasa')) === 'tasa' ? formData.tasa : formData.cat}
+                  onChange={(e) => {
+                    const tipo = formData._catTasaTipo || (formData.cat ? 'cat' : 'tasa');
+                    if (tipo === 'tasa') {
+                      setFormData({...formData, tasa: e.target.value, cat: ''});
+                    } else {
+                      setFormData({...formData, cat: e.target.value, tasa: ''});
+                    }
+                  }}
+                  className="flex-1"
+                />
+              </div>
             </div>
 
             <div>
