@@ -1,0 +1,482 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Settings, Users, Shield, Key, Database, Activity,
+  BarChart3, Bell, Lightbulb, History, ChevronRight,
+  UserPlus, Trash2, RefreshCw, AlertTriangle, Check,
+  Mail, ChevronDown
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { formatDate } from '@/components/utils/creditUtils';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { usePermissions } from '@/components/permissions/usePermissions';
+
+const ROLE_CONFIG = {
+  admin:                    { label: 'Administrador',          color: 'bg-purple-100 text-purple-800' },
+  developer:                { label: 'Desarrollador',          color: 'bg-rose-100 text-rose-800' },
+  'Mesa de Control':        { label: 'Mesa de Control',        color: 'bg-blue-100 text-blue-800' },
+  'Asistente de Dirección': { label: 'Asistente de Dirección', color: 'bg-emerald-100 text-emerald-800' },
+  Asesor:                   { label: 'Asesor',                 color: 'bg-amber-100 text-amber-800' },
+  user:                     { label: 'Usuario',                color: 'bg-slate-100 text-slate-700' },
+};
+
+const INVITE_ROLES = [
+  { value: 'admin',                    label: 'Administrador — acceso total' },
+  { value: 'Mesa de Control',          label: 'Mesa de Control — gestión de trámites' },
+  { value: 'Asistente de Dirección',   label: 'Asistente de Dirección — captura y registro' },
+  { value: 'Asesor',                   label: 'Asesor — solo sus clientes y comisiones' },
+  { value: 'developer',                label: '🛠️ Desarrollador — acceso total (invisible)' },
+];
+
+const ALL_ROLES = [
+  { value: 'admin',                    label: 'Administrador' },
+  { value: 'developer',                label: 'Desarrollador' },
+  { value: 'Mesa de Control',          label: 'Mesa de Control' },
+  { value: 'Asistente de Dirección',   label: 'Asistente de Dirección' },
+  { value: 'Asesor',                   label: 'Asesor' },
+];
+
+function getInitials(name, email) {
+  if (name) return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  return email?.slice(0, 2).toUpperCase() || '??';
+}
+
+const SECTIONS = [
+  { id: 'overview',  label: 'Resumen',         icon: BarChart3 },
+  { id: 'users',     label: 'Usuarios',         icon: Users },
+  { id: 'feedback',  label: 'Mejora Continua',  icon: Lightbulb },
+  { id: 'system',    label: 'Sistema',           icon: Settings },
+];
+
+export default function AdminPanel() {
+  const { isAdmin, userRole } = usePermissions();
+  const queryClient = useQueryClient();
+  const [section, setSection] = useState('overview');
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState('admin');
+  const [loading, setLoading] = useState(false);
+  const [deleteUser, setDeleteUser] = useState(null);
+
+  const isDeveloper = userRole === 'developer';
+
+  const { data: users = [] } = useQuery({
+    queryKey: ['admin-users'],
+    queryFn: () => base44.entities.User.list(),
+  });
+
+  const { data: credits = [] } = useQuery({
+    queryKey: ['admin-credits'],
+    queryFn: () => base44.entities.Credit.list(),
+  });
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ['admin-clients'],
+    queryFn: () => base44.entities.Client.list(),
+  });
+
+  const { data: feedback = [] } = useQuery({
+    queryKey: ['admin-feedback'],
+    queryFn: () => base44.entities.Feedback.list(),
+  });
+
+  const { data: auditLogs = [] } = useQuery({
+    queryKey: ['admin-auditlogs'],
+    queryFn: () => base44.entities.AuditLog.list('-created_date', 20),
+  });
+
+  const updateRoleMutation = useMutation({
+    mutationFn: ({ userId, role }) => base44.entities.User.update(userId, { role }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-users'] }); toast.success('Rol actualizado'); },
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId) => base44.entities.User.delete(userId),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-users'] }); setDeleteUser(null); toast.success('Usuario eliminado'); },
+  });
+
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const handleInvite = async () => {
+    if (!inviteEmail || !isValidEmail(inviteEmail)) return;
+    setLoading(true);
+    try {
+      const roleToSend = inviteRole === 'developer' ? 'admin' : inviteRole;
+      await base44.users.inviteUser(inviteEmail, roleToSend);
+      if (inviteRole === 'developer') {
+        // We'll update role after they join — Base44 only supports 'admin'/'user' in invite
+        toast.success('Invitación enviada. Recuerda actualizar el rol a "Desarrollador" cuando acepte.');
+      } else {
+        toast.success('Invitación enviada');
+      }
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      setInviteOpen(false);
+      setInviteEmail('');
+      setInviteRole('admin');
+    } catch {
+      toast.error('Error al enviar la invitación');
+    }
+    setLoading(false);
+  };
+
+  // Visible users: developers only show in this admin panel, not in regular UsersAdmin
+  const visibleUsers = isDeveloper
+    ? users
+    : users.filter(u => u.role !== 'developer');
+
+  const pendingFeedback = feedback.filter(f => f.status === 'Pendiente').length;
+  const activeCredits = credits.filter(c => c.status === 'Activo').length;
+
+  if (!isAdmin && !isDeveloper) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-3" />
+          <p className="text-slate-600 dark:text-slate-400">No tienes acceso a esta sección.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Settings className="h-6 w-6 text-emerald-600" />
+            Panel de Administración
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Centro de control de la plataforma Makleri</p>
+        </div>
+        <Button onClick={() => setInviteOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 self-start sm:self-auto">
+          <UserPlus className="h-4 w-4 mr-2" />
+          Invitar Usuario
+        </Button>
+      </div>
+
+      {/* Nav tabs */}
+      <div className="flex gap-1 border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+        {SECTIONS.map(s => (
+          <button
+            key={s.id}
+            onClick={() => setSection(s.id)}
+            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+              section === s.id
+                ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+            }`}
+          >
+            <s.icon className="h-4 w-4" />
+            {s.label}
+            {s.id === 'feedback' && pendingFeedback > 0 && (
+              <span className="bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 leading-none">{pendingFeedback}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* OVERVIEW */}
+      {section === 'overview' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: 'Usuarios activos', value: visibleUsers.length, icon: Users, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
+              { label: 'Créditos activos', value: activeCredits, icon: BarChart3, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
+              { label: 'Clientes totales', value: clients.length, icon: Database, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/20' },
+              { label: 'Sugerencias pendientes', value: pendingFeedback, icon: Lightbulb, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
+            ].map(stat => (
+              <Card key={stat.label} className="border-0 shadow-sm dark:bg-slate-800">
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${stat.color}`}>
+                    <stat.icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold dark:text-white">{stat.value}</p>
+                    <p className="text-xs text-slate-500">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Quick links */}
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm dark:text-white">Accesos rápidos</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {[
+                { label: 'Usuarios', to: '/UsersAdmin', icon: Users },
+                { label: 'Roles y permisos', to: '/RolesAdmin', icon: Key },
+                { label: 'Historial', to: '/Historial', icon: History },
+                { label: 'Mejora Continua', to: '/MejoraContinua', icon: Lightbulb },
+                { label: 'Reportes', to: '/Reportes', icon: BarChart3 },
+                { label: 'Notificaciones', to: '/NotificationSettings', icon: Bell },
+              ].map(link => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-sm text-slate-700 dark:text-slate-300"
+                >
+                  <link.icon className="h-4 w-4 text-emerald-600" />
+                  {link.label}
+                  <ChevronRight className="h-3 w-3 ml-auto text-slate-400" />
+                </Link>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Recent activity */}
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm dark:text-white flex items-center gap-2">
+                <Activity className="h-4 w-4 text-emerald-600" />
+                Actividad reciente del sistema
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {auditLogs.slice(0, 8).map(log => (
+                <div key={log.id} className="flex items-start justify-between py-1.5 border-b border-slate-100 dark:border-slate-700 last:border-0">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-slate-700 dark:text-slate-300 truncate">{log.description}</p>
+                    <p className="text-xs text-slate-400">{log.changed_by_name || log.changed_by}</p>
+                  </div>
+                  <div className="text-right flex-shrink-0 ml-3">
+                    <Badge variant="outline" className="text-xs">{log.entity_type}</Badge>
+                    <p className="text-xs text-slate-400 mt-0.5">{formatDate(log.created_date)}</p>
+                  </div>
+                </div>
+              ))}
+              {auditLogs.length === 0 && <p className="text-slate-400 text-center py-4 text-sm">Sin actividad reciente</p>}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* USERS */}
+      {section === 'users' && (
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm dark:text-white flex items-center gap-2">
+              <Users className="h-4 w-4 text-emerald-600" />
+              Todos los usuarios ({visibleUsers.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y divide-slate-100 dark:divide-slate-700">
+              {visibleUsers.map(u => {
+                const rc = ROLE_CONFIG[u.role] || ROLE_CONFIG.user;
+                return (
+                  <div key={u.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <div className="h-9 w-9 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold text-sm flex items-center justify-center flex-shrink-0">
+                      {getInitials(u.full_name, u.email)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{u.full_name || 'Sin nombre'}</p>
+                      <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${rc.color} hover:opacity-80`}>
+                          {rc.label} <ChevronDown className="h-3 w-3" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {ALL_ROLES.map(opt => (
+                          <DropdownMenuItem key={opt.value} onClick={() => updateRoleMutation.mutate({ userId: u.id, role: opt.value })} className="flex items-center justify-between">
+                            {opt.label}
+                            {u.role === opt.value && <Check className="h-4 w-4 text-emerald-600" />}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <span className="hidden sm:block text-xs text-slate-400">{formatDate(u.created_date)}</span>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDeleteUser(u)}>
+                      <Trash2 className="h-4 w-4 text-red-400" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* FEEDBACK */}
+      {section === 'feedback' && (
+        <div className="space-y-3">
+          {feedback.length === 0 ? (
+            <div className="text-center py-16 text-slate-400">
+              <Lightbulb className="h-10 w-10 mx-auto mb-3 opacity-40" />
+              <p>No hay sugerencias aún</p>
+            </div>
+          ) : feedback.map(item => (
+            <Card key={item.id} className="border-0 shadow-sm dark:bg-slate-800">
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant="outline" className="text-xs">{item.page_name}</Badge>
+                      <Badge className={`text-xs ${
+                        item.status === 'Pendiente' ? 'bg-amber-100 text-amber-700' :
+                        item.status === 'En revisión' ? 'bg-blue-100 text-blue-700' :
+                        item.status === 'Implementado' ? 'bg-emerald-100 text-emerald-700' :
+                        'bg-slate-100 text-slate-600'
+                      }`}>{item.status}</Badge>
+                    </div>
+                    <p className="text-sm text-slate-700 dark:text-slate-300">{item.comment}</p>
+                    <p className="text-xs text-slate-400 mt-1">{item.user_name || item.user_email} · {formatDate(item.created_date)}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+          <div className="text-center pt-2">
+            <Link to="/MejoraContinua">
+              <Button variant="outline" size="sm">
+                Ver gestión completa <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* SYSTEM */}
+      {section === 'system' && (
+        <div className="space-y-4">
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm dark:text-white flex items-center gap-2">
+                <Database className="h-4 w-4 text-emerald-600" />
+                Información del sistema
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {[
+                { label: 'Plataforma', value: 'Base44 (React + Deno)' },
+                { label: 'Total créditos registrados', value: credits.length },
+                { label: 'Total clientes', value: clients.length },
+                { label: 'Total usuarios', value: users.length },
+                { label: 'Registros de auditoría', value: '50+ logs' },
+              ].map(item => (
+                <div key={item.label} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-700 last:border-0">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">{item.label}</span>
+                  <span className="text-sm font-medium text-slate-800 dark:text-white">{item.value}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm dark:text-white flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 text-emerald-600" />
+                Acciones de mantenimiento
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" size="sm" onClick={() => { queryClient.invalidateQueries(); toast.success('Caché actualizada'); }} className="w-full justify-start">
+                <RefreshCw className="h-4 w-4 mr-2 text-emerald-600" />
+                Refrescar caché de datos
+              </Button>
+              <Link to="/Historial" className="block">
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  <History className="h-4 w-4 mr-2 text-blue-600" />
+                  Ver historial de auditoría completo
+                </Button>
+              </Link>
+              <Link to="/RolesAdmin" className="block">
+                <Button variant="outline" size="sm" className="w-full justify-start">
+                  <Key className="h-4 w-4 mr-2 text-purple-600" />
+                  Gestionar roles y permisos
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Invite Dialog */}
+      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="h-5 w-5 text-emerald-600" />
+              Invitar Usuario
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div>
+              <Label>Email *</Label>
+              <Input
+                type="email"
+                placeholder="correo@ejemplo.com"
+                value={inviteEmail}
+                onChange={e => setInviteEmail(e.target.value)}
+                className="mt-1"
+                onKeyDown={e => e.key === 'Enter' && handleInvite()}
+              />
+            </div>
+            <div>
+              <Label>Rol</Label>
+              <Select value={inviteRole} onValueChange={setInviteRole}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {INVITE_ROLES.map(r => (
+                    <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {inviteRole === 'developer' && (
+              <div className="rounded-lg bg-rose-50 dark:bg-rose-900/20 p-3 text-xs text-rose-700 dark:text-rose-300 flex gap-2">
+                <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                <span>El usuario recibirá la invitación como "admin". Una vez que acepte, cámbialo manualmente al rol "Desarrollador" desde la sección Usuarios.</span>
+              </div>
+            )}
+            <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
+              Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email.
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
+            <Button onClick={handleInvite} disabled={loading || !inviteEmail || !isValidEmail(inviteEmail)} className="bg-emerald-600 hover:bg-emerald-700">
+              {loading ? 'Enviando...' : 'Enviar invitación'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteUser} onOpenChange={() => setDeleteUser(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar usuario?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se eliminará a "<strong>{deleteUser?.full_name || deleteUser?.email}</strong>". Los datos creados no se borrarán.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteUserMutation.mutate(deleteUser.id)} className="bg-red-600 hover:bg-red-700">
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

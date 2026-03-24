@@ -2,6 +2,21 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 
 const ROLE_PERMISSIONS = {
+  developer: {
+    clients:       { view: true,  create: true,  edit: true,  delete: true  },
+    credits:       { view: true,  create: true,  edit: true,  delete: true  },
+    advisors:      { view: true,  create: true,  edit: true,  delete: true  },
+    tasks:         { view: true,  create: true,  edit: true,  delete: true  },
+    documents:     { view: true,  create: true,  edit: true,  delete: true  },
+    workflows:     { view: true,  create: true,  edit: true,  delete: true  },
+    communications:{ view: true,  create: true,  edit: true,  delete: true  },
+    opportunities: { view: true,  create: true,  edit: true,  delete: true  },
+    users:         { view: true,  create: true,  edit: true,  delete: true  },
+    reports:       { download: true },
+    client_accesses:{ view: true },
+    mesa_control:  { view: true  },
+    comisiones:    { view: true  },
+  },
   admin: {
     clients:       { view: true,  create: true,  edit: true,  delete: true  },
     credits:       { view: true,  create: true,  edit: true,  delete: true  },
@@ -85,6 +100,7 @@ export function usePermissions() {
     if (!currentUser) return ROLE_PERMISSIONS['Asesor'];
     const role = currentUser.role;
     if (role === 'admin' || role === 'Administrador') return ROLE_PERMISSIONS['admin'];
+    if (role === 'developer') return ROLE_PERMISSIONS['developer'];
     return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS['Asesor'];
   };
 
@@ -97,7 +113,7 @@ export function usePermissions() {
   const canAny = (entity, actions) => actions.some(action => can(entity, action));
   const canAll = (entity, actions) => actions.every(action => can(entity, action));
 
-  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'Administrador';
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'Administrador' || currentUser?.role === 'developer';
   const isAsesor = currentUser?.role === 'Asesor';
   const isMesaControl = currentUser?.role === 'Mesa de Control';
   const isAsistente = currentUser?.role === 'Asistente de Dirección';

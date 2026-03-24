@@ -8,6 +8,7 @@ import PageNotFound from './lib/PageNotFound';
 import BuddyDemo from './pages/BuddyDemo';
 import Historial from './pages/Historial';
 import MejoraContinua from './pages/MejoraContinua';
+import AdminPanel from './pages/AdminPanel';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -64,6 +65,7 @@ const AuthenticatedApp = () => {
       ))}
       <Route path="/Historial" element={<LayoutWrapper currentPageName="Historial"><Historial /></LayoutWrapper>} />
       <Route path="/MejoraContinua" element={<LayoutWrapper currentPageName="MejoraContinua"><MejoraContinua /></LayoutWrapper>} />
+      <Route path="/AdminPanel" element={<LayoutWrapper currentPageName="AdminPanel"><AdminPanel /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
