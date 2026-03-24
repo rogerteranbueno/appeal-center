@@ -5,8 +5,10 @@ import {
   Settings, Users, Shield, Key, Database, Activity,
   BarChart3, Bell, Lightbulb, History, ChevronRight,
   UserPlus, Trash2, RefreshCw, AlertTriangle, Check,
-  Mail, ChevronDown
+  Mail, ChevronDown, Search, CalendarDays, Clock,
+  AtSign, Phone, Chrome, UserCog
 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,6 +69,8 @@ export default function AdminPanel() {
   const [inviteRole, setInviteRole] = useState('admin');
   const [loading, setLoading] = useState(false);
   const [deleteUser, setDeleteUser] = useState(null);
+  const [activityUser, setActivityUser] = useState(null);
+  const [search, setSearch] = useState('');
 
   const isDeveloper = userRole === 'developer';
 
@@ -90,9 +94,20 @@ export default function AdminPanel() {
     queryFn: () => base44.entities.Feedback.list(),
   });
 
+  const { data: roles = [] } = useQuery({
+    queryKey: ['admin-roles'],
+    queryFn: () => base44.entities.Role.list(),
+  });
+
   const { data: auditLogs = [] } = useQuery({
     queryKey: ['admin-auditlogs'],
     queryFn: () => base44.entities.AuditLog.list('-created_date', 20),
+  });
+
+  const { data: userAuditLogs = [] } = useQuery({
+    queryKey: ['admin-user-auditlogs', activityUser?.email],
+    queryFn: () => base44.entities.AuditLog.filter({ changed_by: activityUser?.email }, '-created_date', 50),
+    enabled: !!activityUser,
   });
 
   const updateRoleMutation = useMutation({
@@ -105,10 +120,8 @@ export default function AdminPanel() {
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-users'] }); setDeleteUser(null); toast.success('Usuario eliminado'); },
   });
 
-  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
   const handleInvite = async () => {
-    if (!inviteEmail || !isValidEmail(inviteEmail)) return;
+    if (!inviteEmail || emailError || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
       const roleToSend = inviteRole === 'developer' ? 'admin' : inviteRole;
@@ -129,10 +142,17 @@ export default function AdminPanel() {
     setLoading(false);
   };
 
-  // Visible users: developers only show in this admin panel, not in regular UsersAdmin
-  const visibleUsers = isDeveloper
-    ? users
-    : users.filter(u => u.role !== 'developer');
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailError = inviteEmail && !isValidEmail(inviteEmail) ? 'El email no parece válido.' : '';
+
+  const visibleUsers = users; // All users visible here (including developer)
+
+  const filteredUsers = visibleUsers.filter(u =>
+    !search ||
+    u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+    u.email?.toLowerCase().includes(search.toLowerCase()) ||
+    u.role?.toLowerCase().includes(search.toLowerCase())
+  );
 
   const pendingFeedback = feedback.filter(f => f.status === 'Pendiente').length;
   const activeCredits = credits.filter(c => c.status === 'Activo').length;
@@ -217,7 +237,6 @@ export default function AdminPanel() {
             </CardHeader>
             <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {[
-                { label: 'Usuarios', to: '/UsersAdmin', icon: Users },
                 { label: 'Roles y permisos', to: '/RolesAdmin', icon: Key },
                 { label: 'Historial', to: '/Historial', icon: History },
                 { label: 'Mejora Continua', to: '/MejoraContinua', icon: Lightbulb },
@@ -266,51 +285,100 @@ export default function AdminPanel() {
 
       {/* USERS */}
       {section === 'users' && (
-        <Card className="border-0 shadow-sm dark:bg-slate-800">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm dark:text-white flex items-center gap-2">
-              <Users className="h-4 w-4 text-emerald-600" />
-              Todos los usuarios ({visibleUsers.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y divide-slate-100 dark:divide-slate-700">
-              {visibleUsers.map(u => {
-                const rc = ROLE_CONFIG[u.role] || ROLE_CONFIG.user;
-                return (
-                  <div key={u.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                    <div className="h-9 w-9 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold text-sm flex items-center justify-center flex-shrink-0">
-                      {getInitials(u.full_name, u.email)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{u.full_name || 'Sin nombre'}</p>
-                      <p className="text-xs text-slate-500 truncate">{u.email}</p>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${rc.color} hover:opacity-80`}>
-                          {rc.label} <ChevronDown className="h-3 w-3" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {ALL_ROLES.map(opt => (
-                          <DropdownMenuItem key={opt.value} onClick={() => updateRoleMutation.mutate({ userId: u.id, role: opt.value })} className="flex items-center justify-between">
-                            {opt.label}
-                            {u.role === opt.value && <Check className="h-4 w-4 text-emerald-600" />}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <span className="hidden sm:block text-xs text-slate-400">{formatDate(u.created_date)}</span>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDeleteUser(u)}>
-                      <Trash2 className="h-4 w-4 text-red-400" />
-                    </Button>
+        <div className="space-y-4">
+          {/* Stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { label: 'Total usuarios', value: visibleUsers.length, icon: Users, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
+              { label: 'Administradores', value: visibleUsers.filter(u => u.role === 'admin' || u.role === 'Administrador').length, icon: Shield, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/20' },
+              { label: 'Roles activos', value: roles.length, icon: UserCog, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
+            ].map(stat => (
+              <Card key={stat.label} className="border-0 shadow-sm dark:bg-slate-800">
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${stat.color}`}>
+                    <stat.icon className="h-4 w-4" />
                   </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                  <div>
+                    <p className="text-xl font-bold dark:text-white">{stat.value}</p>
+                    <p className="text-xs text-slate-500">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Users table */}
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-3">
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+                <CardTitle className="text-base dark:text-white flex items-center gap-2">
+                  <Shield className="h-4 w-4 text-purple-600" />
+                  Usuarios registrados
+                </CardTitle>
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    placeholder="Buscar usuario..."
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    className="pl-9 h-8 text-sm w-full rounded-md border border-input bg-transparent px-3 py-1 shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              {filteredUsers.length === 0 ? (
+                <p className="text-slate-500 text-center py-12 text-sm">No se encontraron usuarios</p>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {filteredUsers.map(u => {
+                    const rc = ROLE_CONFIG[u.role] || ROLE_CONFIG.user;
+                    return (
+                      <div key={u.id} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                        <div className="h-9 w-9 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-semibold text-sm flex items-center justify-center flex-shrink-0">
+                          {getInitials(u.full_name, u.email)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{u.full_name || 'Sin nombre'}</p>
+                          <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className={`hidden sm:flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${rc.color} hover:opacity-80`}>
+                              {rc.label} <ChevronDown className="h-3 w-3" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {ALL_ROLES.map(opt => (
+                              <DropdownMenuItem key={opt.value} onClick={() => updateRoleMutation.mutate({ userId: u.id, role: opt.value })} className="flex items-center justify-between">
+                                {opt.label}
+                                {u.role === opt.value && <Check className="h-4 w-4 text-emerald-600" />}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <div className="hidden lg:flex flex-col items-end gap-0.5 w-36 flex-shrink-0">
+                          <div className="flex items-center gap-1 text-xs text-slate-400">
+                            <CalendarDays className="h-3 w-3" />
+                            <span>{formatDate(u.created_date)}</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-1">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setActivityUser(u)} title="Actividad">
+                            <Activity className="h-4 w-4 text-slate-400" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDeleteUser(u)}>
+                            <Trash2 className="h-4 w-4 text-red-400" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {/* FEEDBACK */}
@@ -406,6 +474,59 @@ export default function AdminPanel() {
           </Card>
         </div>
       )}
+
+      {/* Activity Dialog */}
+      <Dialog open={!!activityUser} onOpenChange={() => setActivityUser(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-sm flex items-center justify-center flex-shrink-0">
+                {getInitials(activityUser?.full_name, activityUser?.email)}
+              </div>
+              <div>
+                <p>{activityUser?.full_name || activityUser?.email}</p>
+                <p className="text-xs font-normal text-slate-500">{activityUser?.email}</p>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg text-sm">
+            <div className="flex items-center gap-2">
+              <AtSign className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Email</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs truncate">{activityUser?.email || '—'}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-slate-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-slate-400">Se registró</p>
+                <p className="font-medium text-slate-700 dark:text-slate-300 text-xs">{formatDate(activityUser?.created_date)}</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+              <Activity className="h-4 w-4" />
+              Historial de acciones ({userAuditLogs.length})
+            </h4>
+            <div className="space-y-2">
+              {userAuditLogs.length === 0 ? (
+                <p className="text-slate-400 text-center py-6 text-sm">No hay actividad registrada</p>
+              ) : userAuditLogs.map(log => (
+                <div key={log.id} className="p-3 border rounded-lg dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                  <div className="flex items-start justify-between mb-1">
+                    <Badge variant="outline" className="text-xs">{log.entity_type}</Badge>
+                    <span className="text-xs text-slate-400">{formatDate(log.created_date)}</span>
+                  </div>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{log.description}</p>
+                  <p className="text-xs text-slate-400 mt-1">Acción: <span className="font-medium capitalize">{log.action}</span></p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Invite Dialog */}
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>

@@ -88,7 +88,6 @@ export default function Layout({ children, currentPageName }) {
   { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
   { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
   { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
-  { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, adminOnly: true },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
   { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null },
   { name: 'Historial', page: 'Historial', icon: History, adminOnly: true },
