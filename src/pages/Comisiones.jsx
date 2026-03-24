@@ -323,10 +323,9 @@ export default function Comisiones() {
                     <TableHead>Tipo</TableHead>
                     <TableHead>Convenio</TableHead>
                     <TableHead>Financiera</TableHead>
-                    <TableHead>Modalidad</TableHead>
                     <TableHead>Plazo</TableHead>
                     <TableHead>Monto</TableHead>
-                    <TableHead>CAT</TableHead>
+                    <TableHead>CAT/Tasa</TableHead>
                     <TableHead>Servicios</TableHead>
                     <TableHead>Com. Bruta</TableHead>
                     <TableHead>Deducciones</TableHead>
