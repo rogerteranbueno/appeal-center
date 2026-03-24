@@ -383,14 +383,13 @@ export default function MesaControl() {
                     <TableHead>Producto</TableHead>
                     <TableHead>Monto</TableHead>
                     <TableHead>Plazo</TableHead>
-                    <TableHead>Modalidad</TableHead>
-                    <TableHead>Guía</TableHead>
-                    <TableHead>Pantallazo</TableHead>
-                    <TableHead>CFDI</TableHead>
-                    <TableHead>CAT</TableHead>
-                    <TableHead>Tasa</TableHead>
+                    <TableHead>Convenio</TableHead>
+                    <TableHead>CAT/Tasa</TableHead>
                     <TableHead>Asesor</TableHead>
                     <TableHead>Financiera</TableHead>
+                    <TableHead>Pant.</TableHead>
+                    <TableHead>CFDI</TableHead>
+                    <TableHead>Guía</TableHead>
                     <TableHead>Estado</TableHead>
                     <TableHead>Acciones</TableHead>
                   </TableRow>
