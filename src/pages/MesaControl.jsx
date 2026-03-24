@@ -410,22 +410,27 @@ export default function MesaControl() {
                         <TableCell>
                           <Badge variant="outline">{credit.product_type || '-'}</Badge>
                         </TableCell>
-                        <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
-                        <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
-                        <TableCell>{credit.modality || '-'}</TableCell>
+                        <TableCell className="font-medium">{credit.amount ? `$${Number(credit.amount).toLocaleString('es-MX')}` : '-'}</TableCell>
                         <TableCell>
-                          <Checkbox checked={!!credit.guia} onCheckedChange={(val) => handleCheckboxChange(credit, 'guia', val)} />
+                          {credit.term_months ? (
+                            <span>{credit.term_months}m {credit.payment_frequency ? `(${credit.payment_frequency === 'Quincenal' ? 'Qnal' : credit.payment_frequency === 'Catorcenal' ? 'Cat' : 'Men'})` : ''}</span>
+                          ) : '-'}
                         </TableCell>
+                        <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
+                        <TableCell className="text-sm">
+                          {credit.cat ? `${credit.cat}%` : '-'} / {credit.tasa ? `${credit.tasa}%` : '-'}
+                        </TableCell>
+                        <TableCell>{advisor?.name || '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
                         <TableCell>
                           <Checkbox checked={!!credit.pantallazo} onCheckedChange={(val) => handleCheckboxChange(credit, 'pantallazo', val)} />
                         </TableCell>
                         <TableCell>
                           <Checkbox checked={!!credit.cfdi} onCheckedChange={(val) => handleCheckboxChange(credit, 'cfdi', val)} />
                         </TableCell>
-                        <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
-                        <TableCell>{credit.tasa ? `${credit.tasa}%` : '-'}</TableCell>
-                        <TableCell>{advisor?.name || '-'}</TableCell>
-                        <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell>
+                          <Checkbox checked={!!credit.guia} onCheckedChange={(val) => handleCheckboxChange(credit, 'guia', val)} />
+                        </TableCell>
                         <TableCell>
                           <Badge className={
                             credit.status === 'Autorizado' ? 'bg-emerald-100 text-emerald-800' :
