@@ -364,10 +364,15 @@ export default function Comisiones() {
                         </TableCell>
                         <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
                         <TableCell>{credit.financiera || '-'}</TableCell>
-                        <TableCell>{credit.modality || '-'}</TableCell>
-                        <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
-                        <TableCell className="font-medium">{formatCurrency(credit.amount)}</TableCell>
-                        <TableCell>{credit.cat ? `${credit.cat}%` : '-'}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {credit.term_months ? `${credit.term_months}m ${credit.payment_frequency === 'Quincenal' ? '(Qnal)' : credit.payment_frequency === 'Catorcenal' ? '(Cat)' : credit.payment_frequency === 'Mensual' ? '(Men)' : ''}` : '-'}
+                        </TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">
+                          {credit.amount ? `$${Number(credit.amount).toLocaleString('es-MX')}` : '-'}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {credit.cat ? `CAT: ${credit.cat}%` : credit.tasa ? `Tasa: ${credit.tasa}%` : '-'}
+                        </TableCell>
                         <TableCell>
                           {services.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
