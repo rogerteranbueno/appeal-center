@@ -319,16 +319,18 @@ export default function Comisiones() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>F. Autorización</TableHead>
+                    <TableHead>Fecha</TableHead>
                     <TableHead>Cliente</TableHead>
-                    <TableHead>Asesor</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Convenio</TableHead>
-                    <TableHead>Financiera</TableHead>
-                    <TableHead>Plazo</TableHead>
+                    <TableHead>Producto</TableHead>
                     <TableHead>Monto</TableHead>
+                    <TableHead>Plazo</TableHead>
+                    <TableHead>Convenio</TableHead>
                     <TableHead>CAT/Tasa</TableHead>
-                    <TableHead>Servicios</TableHead>
+                    <TableHead>Asesor</TableHead>
+                    <TableHead>Financiera</TableHead>
+                    <TableHead>Pant.</TableHead>
+                    <TableHead>CFDI</TableHead>
+                    <TableHead>Guía</TableHead>
                     <TableHead>Com. Bruta</TableHead>
                     <TableHead>Deducciones</TableHead>
                     <TableHead>Com. Neta</TableHead>
@@ -342,48 +344,37 @@ export default function Comisiones() {
                     const advisor = advisors.find(a => a.id === credit.advisor_id);
                     const net = calcNetCommission(credit);
                     const deductions = calcDeductions(credit);
-                    const services = [
-                      credit.guia && 'Guía',
-                      credit.pantallazo && 'Pantallazo',
-                      credit.cfdi && 'CFDI',
-                    ].filter(Boolean);
 
                     return (
                       <TableRow key={credit.id}>
-                        <TableCell className="text-sm text-slate-500">
-                          {credit.authorized_date ? formatDate(credit.authorized_date) : formatDate(credit.created_date)}
+                        <TableCell className="text-sm">
+                          {formatDate(credit.authorized_date || credit.created_date)}
                         </TableCell>
                         <TableCell className="font-medium">
                           <Link to={createPageUrl(`ClientDetail?id=${credit.client_id}`)} className="text-emerald-700 dark:text-emerald-400 hover:underline">
                             {client?.full_name || 'Cliente'}
                           </Link>
                         </TableCell>
-                        <TableCell>{advisor?.name || '-'}</TableCell>
                         <TableCell>
-                          {credit.product_type ? (
-                            <Badge variant="outline" className="text-xs">{credit.product_type}</Badge>
+                          <Badge variant="outline">{credit.product_type || '-'}</Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {credit.amount ? `$${Number(credit.amount).toLocaleString('es-MX')}` : '-'}
+                        </TableCell>
+                        <TableCell>
+                          {credit.term_months ? (
+                            <span>{credit.term_months}m {credit.payment_frequency ? `(${credit.payment_frequency === 'Quincenal' ? 'Qnal' : credit.payment_frequency === 'Catorcenal' ? 'Cat' : 'Men'})` : ''}</span>
                           ) : '-'}
                         </TableCell>
                         <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
-                        <TableCell>{credit.financiera || '-'}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {credit.term_months ? `${credit.term_months}m ${credit.payment_frequency === 'Quincenal' ? '(Qnal)' : credit.payment_frequency === 'Catorcenal' ? '(Cat)' : credit.payment_frequency === 'Mensual' ? '(Men)' : ''}` : '-'}
-                        </TableCell>
-                        <TableCell className="font-medium whitespace-nowrap">
-                          {credit.amount ? `$${Number(credit.amount).toLocaleString('es-MX')}` : '-'}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
+                        <TableCell className="text-sm whitespace-nowrap">
                           {credit.cat ? `CAT: ${credit.cat}%` : credit.tasa ? `Tasa: ${credit.tasa}%` : '-'}
                         </TableCell>
-                        <TableCell>
-                          {services.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {services.map(s => (
-                                <Badge key={s} variant="outline" className="text-xs text-amber-700 border-amber-300">{s}</Badge>
-                              ))}
-                            </div>
-                          ) : <span className="text-slate-400">-</span>}
-                        </TableCell>
+                        <TableCell>{advisor?.name || '-'}</TableCell>
+                        <TableCell>{credit.financiera || '-'}</TableCell>
+                        <TableCell className="text-center">{credit.pantallazo ? '✓' : '-'}</TableCell>
+                        <TableCell className="text-center">{credit.cfdi ? '✓' : '-'}</TableCell>
+                        <TableCell className="text-center">{credit.guia ? '✓' : '-'}</TableCell>
                         <TableCell className="font-medium text-emerald-700">
                           {credit.commission_amount ? formatCurrency(credit.commission_amount) : <span className="text-slate-400 text-xs">No registrada</span>}
                         </TableCell>
