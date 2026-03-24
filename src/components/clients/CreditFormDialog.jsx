@@ -206,22 +206,20 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
 
             <div>
               <Label htmlFor="advisor_id">Asesor</Label>
-              <Input
-                id="advisor_id"
-                list="advisors-list"
-                value={advisors.find(a => a.id === formData.advisor_id)?.name || ''}
-                onChange={(e) => {
-                  const advisor = advisors.find(a => a.name.toLowerCase().includes(e.target.value.toLowerCase()));
-                  setFormData({...formData, advisor_id: advisor?.id || ''});
-                }}
-                placeholder="Buscar asesor..."
-                className="mt-1"
-              />
-              <datalist id="advisors-list">
-                {advisors.map(advisor => (
-                  <option key={advisor.id} value={advisor.name} />
-                ))}
-              </datalist>
+              <Select
+                value={formData.advisor_id || 'none'}
+                onValueChange={(value) => setFormData({...formData, advisor_id: value === 'none' ? '' : value})}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Sin asesor" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— Sin asesor —</SelectItem>
+                  {advisors.map(advisor => (
+                    <SelectItem key={advisor.id} value={advisor.id}>{advisor.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
