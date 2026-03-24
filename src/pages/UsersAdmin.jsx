@@ -88,8 +88,11 @@ export default function UsersAdmin() {
     }
   });
 
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailError = inviteEmail && !isValidEmail(inviteEmail) ? 'El email no parece válido, revisa que esté bien escrito.' : '';
+
   const handleInvite = async () => {
-    if (!inviteEmail) return;
+    if (!inviteEmail || emailError) return;
     setLoading(true);
     try {
       await base44.users.inviteUser(inviteEmail, inviteRole);
