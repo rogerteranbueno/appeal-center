@@ -320,6 +320,8 @@ export default function Comisiones() {
                     <TableHead>F. Autorización</TableHead>
                     <TableHead>Cliente</TableHead>
                     <TableHead>Asesor</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Convenio</TableHead>
                     <TableHead>Financiera</TableHead>
                     <TableHead>Modalidad</TableHead>
                     <TableHead>Plazo</TableHead>
