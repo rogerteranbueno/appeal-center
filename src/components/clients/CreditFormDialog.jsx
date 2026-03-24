@@ -207,15 +207,15 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             <div>
               <Label htmlFor="advisor_id">Asesor</Label>
               <Select
-                value={formData.advisor_id || 'none'}
-                onValueChange={(value) => setFormData({...formData, advisor_id: value === 'none' ? '' : value})}
+                value={formData.advisor_id || '__none__'}
+                onValueChange={(value) => setFormData({...formData, advisor_id: value === '__none__' ? '' : value})}
               >
                 <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Sin asesor" />
+                  <SelectValue placeholder="Seleccionar asesor..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">— Sin asesor —</SelectItem>
-                  {advisors.map(advisor => (
+                  <SelectItem value="__none__">— Sin asesor —</SelectItem>
+                  {[...advisors].sort((a,b) => a.name.localeCompare(b.name)).map(advisor => (
                     <SelectItem key={advisor.id} value={advisor.id}>{advisor.name}</SelectItem>
                   ))}
                 </SelectContent>
