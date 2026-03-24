@@ -40,11 +40,13 @@ export function formatCurrency(amount) {
 
 export function formatDate(dateString) {
   if (!dateString) return '-';
-  return new Date(dateString).toLocaleDateString('es-MX', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
+  // Parse YYYY-MM-DD as local date to avoid UTC offset shifting the day
+  const parts = String(dateString).split('T')[0].split('-');
+  if (parts.length === 3) {
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  return new Date(dateString).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function getBirthdaysThisMonth(clients) {
