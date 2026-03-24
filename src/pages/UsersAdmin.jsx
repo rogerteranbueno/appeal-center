@@ -296,7 +296,7 @@ export default function UsersAdmin() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
-            <Button onClick={handleInvite} disabled={loading || !inviteEmail} className="bg-emerald-600 hover:bg-emerald-700">
+            <Button onClick={handleInvite} disabled={loading || !inviteEmail || !!emailError} className="bg-emerald-600 hover:bg-emerald-700">
               {loading ? 'Enviando...' : 'Enviar invitación'}
             </Button>
           </DialogFooter>
