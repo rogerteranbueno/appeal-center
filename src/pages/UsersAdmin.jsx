@@ -267,9 +267,14 @@ export default function UsersAdmin() {
                 placeholder="correo@ejemplo.com"
                 value={inviteEmail}
                 onChange={e => setInviteEmail(e.target.value)}
-                className="mt-1"
+                className={`mt-1 ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
                 onKeyDown={e => e.key === 'Enter' && handleInvite()}
               />
+              {emailError && (
+                <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                  ⚠️ {emailError}
+                </p>
+              )}
             </div>
             <div>
               <Label>Rol</Label>
