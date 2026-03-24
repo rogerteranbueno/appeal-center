@@ -146,6 +146,8 @@ export default function Comisiones() {
           const d = new Date(dateStr);
           if (filterMonth !== 'all' && d.getMonth() !== Number(filterMonth)) return false;
           if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
+        } else {
+          // Si no tiene fecha, no filtrar por mes/año
         }
       }
       // Filtro asesor
