@@ -120,14 +120,16 @@ export default function AdminPanel() {
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['admin-users'] }); setDeleteUser(null); toast.success('Usuario eliminado'); },
   });
 
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailError = inviteEmail && !isValidEmail(inviteEmail) ? 'El email no parece válido.' : '';
+
   const handleInvite = async () => {
-    if (!inviteEmail || emailError || !isValidEmail(inviteEmail)) return;
+    if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
       const roleToSend = inviteRole === 'developer' ? 'admin' : inviteRole;
       await base44.users.inviteUser(inviteEmail, roleToSend);
       if (inviteRole === 'developer') {
-        // We'll update role after they join — Base44 only supports 'admin'/'user' in invite
         toast.success('Invitación enviada. Recuerda actualizar el rol a "Desarrollador" cuando acepte.');
       } else {
         toast.success('Invitación enviada');
@@ -136,14 +138,11 @@ export default function AdminPanel() {
       setInviteOpen(false);
       setInviteEmail('');
       setInviteRole('admin');
-    } catch {
-      toast.error('Error al enviar la invitación');
+    } catch (err) {
+      toast.error('Error al enviar la invitación: ' + (err?.message || 'intenta de nuevo'));
     }
     setLoading(false);
   };
-
-  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const emailError = inviteEmail && !isValidEmail(inviteEmail) ? 'El email no parece válido.' : '';
 
   const visibleUsers = users; // All users visible here (including developer)
 
@@ -545,9 +544,10 @@ export default function AdminPanel() {
                 placeholder="correo@ejemplo.com"
                 value={inviteEmail}
                 onChange={e => setInviteEmail(e.target.value)}
-                className="mt-1"
+                className={`mt-1 ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
                 onKeyDown={e => e.key === 'Enter' && handleInvite()}
               />
+              {emailError && <p className="text-xs text-red-500 mt-1">⚠️ {emailError}</p>}
             </div>
             <div>
               <Label>Rol</Label>
