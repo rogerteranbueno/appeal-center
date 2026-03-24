@@ -358,6 +358,12 @@ export default function Comisiones() {
                           </Link>
                         </TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
+                        <TableCell>
+                          {credit.product_type ? (
+                            <Badge variant="outline" className="text-xs">{credit.product_type}</Badge>
+                          ) : '-'}
+                        </TableCell>
+                        <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
                         <TableCell>{credit.financiera || '-'}</TableCell>
                         <TableCell>{credit.modality || '-'}</TableCell>
                         <TableCell>{credit.term_months ? `${credit.term_months}m` : '-'}</TableCell>
