@@ -417,7 +417,7 @@ export default function MesaControl() {
                           ) : '-'}
                         </TableCell>
                         <TableCell className="text-sm">{client?.convenio || '-'}</TableCell>
-                        <TableCell className="text-sm">
+                        <TableCell className="text-sm whitespace-nowrap">
                           {credit.cat ? `${credit.cat}%` : '-'} / {credit.tasa ? `${credit.tasa}%` : '-'}
                         </TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
