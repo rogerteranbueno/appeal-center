@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { HelpCircle, X, BookOpen, Lightbulb, Zap, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import FeedbackForm from './FeedbackForm';
 
 function FeatureItem({ feature }) {
   const [open, setOpen] = useState(false);
@@ -32,6 +33,11 @@ function FeatureItem({ feature }) {
 
 export default function HelpButton({ pageName }) {
   const [open, setOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setCurrentUser).catch(() => {});
+  }, []);
 
   const { data: helpData } = useQuery({
     queryKey: ['pageHelp', pageName],
@@ -42,6 +48,15 @@ export default function HelpButton({ pageName }) {
     enabled: !!pageName && open,
   });
 
+  // Badge: contar feedbacks pendientes para esta página (solo admins/todos)
+  const { data: pendingFeedbacks = [] } = useQuery({
+    queryKey: ['feedbacks_pending_count'],
+    queryFn: () => base44.entities.Feedback.filter({ status: 'Pendiente' }),
+    refetchInterval: 60000,
+  });
+
+  const pendingCount = pendingFeedbacks.length;
+
   if (!pageName) return null;
 
   return (
@@ -49,10 +64,15 @@ export default function HelpButton({ pageName }) {
       {/* Floating Help Button */}
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-40 bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all hover:scale-110"
-        title="Ayuda"
+        className="relative bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition-all hover:scale-110"
+        title="Ayuda y sugerencias"
       >
         <HelpCircle className="h-6 w-6" />
+        {pendingCount > 0 && (
+          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center leading-none">
+            {pendingCount > 99 ? '99+' : pendingCount}
+          </span>
+        )}
       </button>
 
       {/* Backdrop */}
@@ -91,7 +111,7 @@ export default function HelpButton({ pageName }) {
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {!helpData ? (
-            <div className="text-center text-slate-400 dark:text-slate-500 py-16">
+            <div className="text-center text-slate-400 dark:text-slate-500 py-8">
               <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-30" />
               <p className="text-sm">No hay guía disponible para esta página aún.</p>
             </div>
@@ -141,6 +161,11 @@ export default function HelpButton({ pageName }) {
               )}
             </>
           )}
+
+          {/* Feedback siempre visible */}
+          <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
+            <FeedbackForm pageName={pageName} user={currentUser} />
+          </div>
         </div>
 
         {/* Footer */}

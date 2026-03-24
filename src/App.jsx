@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import BuddyDemo from './pages/BuddyDemo';
 import Historial from './pages/Historial';
+import MejoraContinua from './pages/MejoraContinua';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/Historial" element={<LayoutWrapper currentPageName="Historial"><Historial /></LayoutWrapper>} />
+      <Route path="/MejoraContinua" element={<LayoutWrapper currentPageName="MejoraContinua"><MejoraContinua /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

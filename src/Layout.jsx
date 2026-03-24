@@ -22,7 +22,8 @@ import {
   UserPlus,
   BarChart3,
   Search,
-  History } from
+  History,
+  Lightbulb } from
 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ThemeToggle from '@/components/layout/ThemeToggle';
@@ -89,7 +90,8 @@ export default function Layout({ children, currentPageName }) {
   { name: 'Usuarios', page: 'UsersAdmin', icon: Shield, adminOnly: true },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
   { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null },
-  { name: 'Historial', page: 'Historial', icon: History, adminOnly: true }];
+  { name: 'Historial', page: 'Historial', icon: History, adminOnly: true },
+  { name: 'Mejora Continua', page: 'MejoraContinua', icon: Lightbulb, adminOnly: true }];
 
 
   const handleLogout = () => {
