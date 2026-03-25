@@ -68,6 +68,7 @@ export default function AdminPanel() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState('admin');
   const [loading, setLoading] = useState(false);
+  const [inviteSent, setInviteSent] = useState(false);
   const [deleteUser, setDeleteUser] = useState(null);
   const [activityUser, setActivityUser] = useState(null);
   const [search, setSearch] = useState('');
@@ -130,21 +131,19 @@ export default function AdminPanel() {
       // Base44 inviteUser only accepts 'admin' or 'user'. Custom roles are set after the user joins.
       const baseRole = inviteRole === 'admin' ? 'admin' : 'user';
       await base44.users.inviteUser(inviteEmail, baseRole);
-      const customRoles = ['Mesa de Control', 'Asistente de Dirección', 'Asesor', 'developer'];
-      if (customRoles.includes(inviteRole)) {
-        const roleLabel = ROLE_CONFIG[inviteRole]?.label || inviteRole;
-        toast.success(`Invitación enviada. Una vez que acepte, asígnale el rol "${roleLabel}" desde Usuarios.`);
-      } else {
-        toast.success('Invitación enviada correctamente');
-      }
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      setInviteOpen(false);
-      setInviteEmail('');
-      setInviteRole('admin');
+      setInviteSent(true);
     } catch (err) {
       toast.error('Error al enviar la invitación: ' + (err?.message || 'intenta de nuevo'));
     }
     setLoading(false);
+  };
+
+  const handleCloseInvite = () => {
+    setInviteOpen(false);
+    setInviteEmail('');
+    setInviteRole('admin');
+    setInviteSent(false);
   };
 
   const visibleUsers = users; // All users visible here (including developer)
@@ -531,7 +530,7 @@ export default function AdminPanel() {
       </Dialog>
 
       {/* Invite Dialog */}
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+      <Dialog open={inviteOpen} onOpenChange={handleCloseInvite}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -539,48 +538,73 @@ export default function AdminPanel() {
               Invitar Usuario
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <Label>Email *</Label>
-              <Input
-                type="email"
-                placeholder="correo@ejemplo.com"
-                value={inviteEmail}
-                onChange={e => setInviteEmail(e.target.value)}
-                className={`mt-1 ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
-                onKeyDown={e => e.key === 'Enter' && handleInvite()}
-              />
-              {emailError && <p className="text-xs text-red-500 mt-1">⚠️ {emailError}</p>}
-            </div>
-            <div>
-              <Label>Rol</Label>
-              <Select value={inviteRole} onValueChange={setInviteRole}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {INVITE_ROLES.map(r => (
-                    <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {inviteRole !== 'admin' && (
-              <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-700 dark:text-amber-300 flex gap-2">
-                <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                <span>El usuario recibirá la invitación como "usuario base". Una vez que acepte, cámbialo al rol <strong>{ROLE_CONFIG[inviteRole]?.label || inviteRole}</strong> desde la sección Usuarios.</span>
+
+          {inviteSent ? (
+            <div className="py-6 flex flex-col items-center text-center gap-4">
+              <div className="h-16 w-16 rounded-full bg-emerald-100 flex items-center justify-center">
+                <Check className="h-8 w-8 text-emerald-600" />
               </div>
-            )}
-            <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
-              Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email.
+              <div>
+                <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
+                <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a</p>
+                <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">{inviteEmail}</p>
+              </div>
+              {inviteRole !== 'admin' && (
+                <div className="w-full rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-700 dark:text-amber-300 text-left flex gap-2">
+                  <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+                  <span>Recuerda: cuando acepte la invitación, entra a <strong>Usuarios</strong> y cámbialo al rol <strong>{ROLE_CONFIG[inviteRole]?.label || inviteRole}</strong>.</span>
+                </div>
+              )}
+              <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700 mt-2">
+                Cerrar
+              </Button>
             </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
-            <Button onClick={handleInvite} disabled={loading || !inviteEmail || !isValidEmail(inviteEmail)} className="bg-emerald-600 hover:bg-emerald-700">
-              {loading ? 'Enviando...' : 'Enviar invitación'}
-            </Button>
-          </DialogFooter>
+          ) : (
+            <>
+              <div className="space-y-4 py-2">
+                <div>
+                  <Label>Email *</Label>
+                  <Input
+                    type="email"
+                    placeholder="correo@ejemplo.com"
+                    value={inviteEmail}
+                    onChange={e => setInviteEmail(e.target.value)}
+                    className={`mt-1 ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
+                    onKeyDown={e => e.key === 'Enter' && handleInvite()}
+                    autoFocus
+                  />
+                  {emailError && <p className="text-xs text-red-500 mt-1">⚠️ {emailError}</p>}
+                </div>
+                <div>
+                  <Label>Rol</Label>
+                  <Select value={inviteRole} onValueChange={setInviteRole}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {INVITE_ROLES.map(r => (
+                        <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
+                  Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email.
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={handleCloseInvite}>Cancelar</Button>
+                <Button onClick={handleInvite} disabled={loading || !inviteEmail || !isValidEmail(inviteEmail)} className="bg-emerald-600 hover:bg-emerald-700 min-w-[140px]">
+                  {loading ? (
+                    <span className="flex items-center gap-2">
+                      <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Enviando...
+                    </span>
+                  ) : 'Enviar invitación'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
