@@ -127,12 +127,15 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      const roleToSend = inviteRole === 'developer' ? 'admin' : inviteRole;
-      await base44.users.inviteUser(inviteEmail, roleToSend);
-      if (inviteRole === 'developer') {
-        toast.success('Invitación enviada. Recuerda actualizar el rol a "Desarrollador" cuando acepte.');
+      // Base44 inviteUser only accepts 'admin' or 'user'. Custom roles are set after the user joins.
+      const baseRole = inviteRole === 'admin' ? 'admin' : 'user';
+      await base44.users.inviteUser(inviteEmail, baseRole);
+      const customRoles = ['Mesa de Control', 'Asistente de Dirección', 'Asesor', 'developer'];
+      if (customRoles.includes(inviteRole)) {
+        const roleLabel = ROLE_CONFIG[inviteRole]?.label || inviteRole;
+        toast.success(`Invitación enviada. Una vez que acepte, asígnale el rol "${roleLabel}" desde Usuarios.`);
       } else {
-        toast.success('Invitación enviada');
+        toast.success('Invitación enviada correctamente');
       }
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setInviteOpen(false);
@@ -562,10 +565,10 @@ export default function AdminPanel() {
                 </SelectContent>
               </Select>
             </div>
-            {inviteRole === 'developer' && (
-              <div className="rounded-lg bg-rose-50 dark:bg-rose-900/20 p-3 text-xs text-rose-700 dark:text-rose-300 flex gap-2">
+            {inviteRole !== 'admin' && (
+              <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-700 dark:text-amber-300 flex gap-2">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                <span>El usuario recibirá la invitación como "admin". Una vez que acepte, cámbialo manualmente al rol "Desarrollador" desde la sección Usuarios.</span>
+                <span>El usuario recibirá la invitación como "usuario base". Una vez que acepte, cámbialo al rol <strong>{ROLE_CONFIG[inviteRole]?.label || inviteRole}</strong> desde la sección Usuarios.</span>
               </div>
             )}
             <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
