@@ -128,13 +128,14 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      // Base44 inviteUser only accepts 'admin' or 'user'. Custom roles are set after the user joins.
+      // Use backend function to bypass admin-only restriction for developer role
       const baseRole = inviteRole === 'admin' ? 'admin' : 'user';
-      await base44.users.inviteUser(inviteEmail, baseRole);
+      const res = await base44.functions.invoke('inviteUser', { email: inviteEmail, role: baseRole });
+      if (res?.data?.error) throw new Error(res.data.error);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setInviteSent(true);
     } catch (err) {
-      toast.error('Error al enviar la invitación: ' + (err?.message || 'intenta de nuevo'));
+      toast.error('Error: ' + (err?.message || 'intenta de nuevo'));
     }
     setLoading(false);
   };
