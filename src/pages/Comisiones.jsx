@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DollarSign, Download, Eye, CheckCircle, Trash2, Settings, Archive, Search } from 'lucide-react';
+import { DollarSign, Download, Eye, CheckCircle, Trash2, Settings, Archive, Search, CalendarDays, List } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ import { formatCurrency, formatDate } from '@/components/utils/creditUtils';
 import CommissionRatesConfig from '@/components/comisiones/CommissionRatesConfig';
 import { usePermissions } from '@/components/permissions/usePermissions';
 import ExportComisionesDialog from '@/components/comisiones/ExportComisionesDialog';
+import CalendarioComisiones from '@/components/comisiones/CalendarioComisiones';
 import { useAuditLog } from '@/components/audit/useAuditLog';
 
 const MONTHS = [
@@ -43,6 +44,7 @@ export default function Comisiones() {
   const [deleteCredit, setDeleteCredit] = useState(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('table'); // 'table' | 'calendar'
 
   const [filterMonth, setFilterMonth] = useState(String(new Date().getMonth()));
   const [filterYear, setFilterYear] = useState(String(new Date().getFullYear()));
@@ -204,6 +206,25 @@ export default function Comisiones() {
           <p className="text-slate-500 dark:text-slate-400">Control de pagos a asesores</p>
         </div>
         <div className="flex gap-2">
+          {/* Toggle vista */}
+          <div className="flex border rounded-lg overflow-hidden">
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              className="rounded-none"
+              onClick={() => setViewMode('table')}
+            >
+              <List className="h-4 w-4 mr-1" /> Lista
+            </Button>
+            <Button
+              variant={viewMode === 'calendar' ? 'default' : 'ghost'}
+              size="sm"
+              className="rounded-none"
+              onClick={() => setViewMode('calendar')}
+            >
+              <CalendarDays className="h-4 w-4 mr-1" /> Calendario
+            </Button>
+          </div>
           <Button variant="outline" onClick={() => setConfigOpen(true)}>
             <Settings className="h-4 w-4 mr-2" />
             Costos de servicios
@@ -352,8 +373,22 @@ export default function Comisiones() {
         </CardContent>
       </Card>
 
+      {/* Calendar view */}
+      {viewMode === 'calendar' && (
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4">
+            <CalendarioComisiones
+              credits={filteredCredits}
+              clients={clients}
+              advisors={advisors}
+              calcNetCommission={calcNetCommission}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Table */}
-      <Card className="border-0 shadow-sm dark:bg-slate-800">
+      {viewMode === 'table' && <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
             <DollarSign className="h-5 w-5 text-amber-600" />
@@ -478,6 +513,8 @@ export default function Comisiones() {
           )}
         </CardContent>
       </Card>
+
+      }
 
       {/* Config Dialog */}
       <Dialog open={configOpen} onOpenChange={setConfigOpen}>
