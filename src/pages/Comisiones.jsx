@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DollarSign, Download, Eye, CheckCircle, Trash2, Settings, Archive } from 'lucide-react';
+import { DollarSign, Download, Eye, CheckCircle, Trash2, Settings, Archive, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,6 +50,7 @@ export default function Comisiones() {
   const [filterStatus, setFilterStatus] = useState('Pendiente');
   const [filterFinanciera, setFilterFinanciera] = useState('all');
   const [filterProductType, setFilterProductType] = useState('all');
+  const [filterSearch, setFilterSearch] = useState('');
   // Costos de servicios configurables
   const [costPantallazo, setCostPantallazo] = useState(() => Number(localStorage.getItem('cost_pantallazo') || 0));
   const [costCFDI, setCostCFDI] = useState(() => Number(localStorage.getItem('cost_cfdi') || 0));
@@ -158,9 +159,19 @@ export default function Comisiones() {
       if (filterFinanciera !== 'all' && (credit.financiera || '') !== filterFinanciera) return false;
       // Filtro tipo de producto
       if (filterProductType !== 'all' && (credit.product_type || '') !== filterProductType) return false;
+      // Filtro búsqueda por texto
+      if (filterSearch.trim()) {
+        const q = filterSearch.trim().toLowerCase();
+        const client = clients.find(c => c.id === credit.client_id);
+        const advisor = advisors.find(a => a.id === credit.advisor_id);
+        const matchClient = client?.full_name?.toLowerCase().includes(q);
+        const matchAdvisor = advisor?.name?.toLowerCase().includes(q);
+        const matchFinanciera = (credit.financiera || '').toLowerCase().includes(q);
+        if (!matchClient && !matchAdvisor && !matchFinanciera) return false;
+      }
       return true;
     });
-  }, [authorizedCredits, filterMonth, filterYear, filterAdvisor, filterStatus, filterFinanciera, filterProductType]);
+  }, [authorizedCredits, filterMonth, filterYear, filterAdvisor, filterStatus, filterFinanciera, filterProductType, filterSearch, clients, advisors]);
 
   // Totales
   const totals = useMemo(() => {
@@ -320,8 +331,20 @@ export default function Comisiones() {
               </Select>
             </div>
             <div className="flex flex-col gap-1">
+              <Label className="text-xs text-slate-500">Buscar</Label>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Input
+                  className="pl-8 w-52"
+                  placeholder="Cliente, asesor o financiera..."
+                  value={filterSearch}
+                  onChange={e => setFilterSearch(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-transparent select-none">_</Label>
-              <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('Pendiente'); setFilterFinanciera('all'); setFilterProductType('all'); }}>
+              <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('Pendiente'); setFilterFinanciera('all'); setFilterProductType('all'); setFilterSearch(''); }}>
                 Limpiar filtros
               </Button>
             </div>
