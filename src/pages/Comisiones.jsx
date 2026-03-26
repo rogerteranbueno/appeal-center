@@ -388,7 +388,8 @@ export default function Comisiones() {
       )}
 
       {/* Table */}
-      {viewMode === 'table' && <Card className="border-0 shadow-sm dark:bg-slate-800">
+      {viewMode === 'table' && (
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2 dark:text-white">
             <DollarSign className="h-5 w-5 text-amber-600" />
@@ -513,8 +514,7 @@ export default function Comisiones() {
           )}
         </CardContent>
       </Card>
-
-      }
+      )}
 
       {/* Config Dialog */}
       <Dialog open={configOpen} onOpenChange={setConfigOpen}>
