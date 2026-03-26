@@ -243,11 +243,11 @@ export default function Comisiones() {
       {/* Filters */}
       <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardContent className="p-4">
-          <div className="flex flex-wrap gap-4 items-end">
-            <div className="space-y-1">
+          <div className="flex flex-wrap gap-3 items-center">
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-slate-500">Mes</Label>
               <Select value={filterMonth} onValueChange={setFilterMonth}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -256,10 +256,10 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-slate-500">Año</Label>
               <Select value={filterYear} onValueChange={setFilterYear}>
-                <SelectTrigger className="w-28">
+                <SelectTrigger className="w-24">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -268,10 +268,10 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-slate-500">Asesor</Label>
               <Select value={filterAdvisor} onValueChange={setFilterAdvisor}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-44">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -280,10 +280,10 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-500">Estado comisión</Label>
+            <div className="flex flex-col gap-1">
+              <Label className="text-xs text-slate-500">Estado</Label>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger className="w-32">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -293,19 +293,19 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-slate-500">Financiera</Label>
               <Select value={filterFinanciera} onValueChange={setFilterFinanciera}>
-                <SelectTrigger className="w-44">
+                <SelectTrigger className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todas las financieras</SelectItem>
+                  <SelectItem value="all">Todas</SelectItem>
                   {financieras.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1">
+            <div className="flex flex-col gap-1">
               <Label className="text-xs text-slate-500">Tipo de crédito</Label>
               <Select value={filterProductType} onValueChange={setFilterProductType}>
                 <SelectTrigger className="w-36">
@@ -319,9 +319,12 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('all'); setFilterFinanciera('all'); setFilterProductType('all'); }}>
-              Limpiar filtros
-            </Button>
+            <div className="flex flex-col gap-1">
+              <Label className="text-xs text-transparent select-none">_</Label>
+              <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('Pendiente'); setFilterFinanciera('all'); setFilterProductType('all'); }}>
+                Limpiar filtros
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
