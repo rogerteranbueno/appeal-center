@@ -36,7 +36,8 @@ const INITIAL_STATE = {
   status: 'En Proceso',
   guia: false,
   pantallazo: false,
-  cfdi: false
+  cfdi: false,
+  commission_amount: '',
 };
 
 export default function CreditFormDialog({ open, onOpenChange, credit, clientId, advisors = [], onSave }) {
@@ -73,7 +74,7 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
     if (credit) {
       setFormData({
         sales_channel: credit.sales_channel || 'Casa',
-      product_type: credit.product_type || 'Nuevo',
+        product_type: credit.product_type || 'Nuevo',
         financiera: credit.financiera || '',
         amount: credit.amount || '',
         term_months: credit.term_months || '',
@@ -88,7 +89,8 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
         status: credit.status || 'En Proceso',
         guia: credit.guia || false,
         pantallazo: credit.pantallazo || false,
-        cfdi: credit.cfdi || false
+        cfdi: credit.cfdi || false,
+        commission_amount: credit.commission_amount || '',
       });
     } else {
       setFormData(INITIAL_STATE);
@@ -100,6 +102,10 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
     setSaving(true);
     
     const autoCommission = calcAutoCommission(formData);
+    // Si el usuario capturó comisión manual, usar esa. Si no, usar la calculada automáticamente.
+    const manualCommission = formData.commission_amount !== '' && formData.commission_amount != null
+      ? parseFloat(formData.commission_amount)
+      : null;
     const dataToSave = {
       ...formData,
       client_id: clientId,
@@ -112,8 +118,7 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
       guia: formData.guia,
       pantallazo: formData.pantallazo,
       cfdi: formData.cfdi,
-      // Solo asignar comisión auto si no está ya registrada o si es nuevo crédito
-      commission_amount: credit?.commission_amount || autoCommission || null,
+      commission_amount: manualCommission ?? autoCommission ?? null,
     };
     
     await onSave(dataToSave);
@@ -352,15 +357,30 @@ export default function CreditFormDialog({ open, onOpenChange, credit, clientId,
             </div>
           </div>
 
-          {/* Comisión calculada automáticamente */}
-          {(() => {
-            const auto = calcAutoCommission(formData);
-            return auto != null ? (
-              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-lg px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
-                <span className="font-semibold">Comisión calculada automáticamente:</span> ${auto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN
-              </div>
-            ) : null;
-          })()}
+          {/* Comisión */}
+          <div className="border-t pt-4 space-y-3">
+            {(() => {
+              const auto = calcAutoCommission(formData);
+              return auto != null ? (
+                <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-lg px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
+                  <span className="font-semibold">Comisión calculada (tabla de tarifas):</span> ${auto.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN
+                  {formData.commission_amount === '' && <span className="ml-2 text-xs opacity-70">— se usará esta si no capturas monto manual</span>}
+                </div>
+              ) : null;
+            })()}
+            <div>
+              <Label htmlFor="commission_amount">Comisión (MXN) — captura manual</Label>
+              <Input
+                id="commission_amount"
+                type="number"
+                step="0.01"
+                value={formData.commission_amount}
+                onChange={e => setFormData({ ...formData, commission_amount: e.target.value })}
+                className="mt-1"
+                placeholder="Dejar vacío para usar la calculada automáticamente"
+              />
+            </div>
+          </div>
 
           {/* Complementos */}
           {(

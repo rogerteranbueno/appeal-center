@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, Users, CreditCard, UserCog, CheckSquare, TrendingUp, Filter, X } from 'lucide-react';
+import { Search, Users, CreditCard, UserCog, CheckSquare, TrendingUp, Filter, X, Phone, Mail, MapPin, ChevronDown, ChevronUp, ExternalLink, Calendar, DollarSign } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,7 @@ export default function GlobalSearch() {
   const [entityFilter, setEntityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
+  const [expandedId, setExpandedId] = useState(null);
 
   // Raw data cache
   const [rawData, setRawData] = useState({ clients: [], credits: [], advisors: [], tasks: [], opportunities: [] });
@@ -152,6 +153,87 @@ export default function GlobalSearch() {
     else if (item.type === 'credit') navigate(createPageUrl('MesaControl'));
   };
 
+  const toggleExpand = (itemKey) => {
+    setExpandedId(prev => prev === itemKey ? null : itemKey);
+  };
+
+  const renderExpandedDetail = (item) => {
+    const d = item.data;
+    if (item.type === 'client') {
+      const clientCredits = rawData.credits.filter(cr => cr.client_id === d.id);
+      return (
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 grid grid-cols-2 gap-3 text-sm">
+          <div className="space-y-2">
+            {d.phone && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><Phone className="h-4 w-4 text-slate-400" />{d.phone}</div>}
+            {d.rfc && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">RFC:</span>{d.rfc}</div>}
+            {d.curp && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">CURP:</span>{d.curp}</div>}
+            {d.employee_number && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">No. Emp:</span>{d.employee_number}</div>}
+            {d.bank && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Banco:</span>{d.bank}</div>}
+            {d.convenio && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Convenio:</span>{d.convenio}</div>}
+          </div>
+          <div className="space-y-2">
+            {d.income && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><DollarSign className="h-4 w-4 text-slate-400" />{formatCurrency(d.income)} / {d.income_frequency || 'mes'}</div>}
+            {d.classification && <div><Badge variant="outline">{d.classification}</Badge></div>}
+            {d.notes && <div className="text-slate-500 text-xs italic">{d.notes}</div>}
+            {clientCredits.length > 0 && (
+              <div className="mt-2">
+                <p className="text-xs font-semibold text-slate-500 mb-1">{clientCredits.length} crédito(s):</p>
+                {clientCredits.slice(0, 3).map(cr => (
+                  <div key={cr.id} className="text-xs text-slate-600 dark:text-slate-300">• {cr.financiera || 'Sin financiera'} — {formatCurrency(cr.amount)} — <span className="text-slate-400">{cr.status}</span></div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="col-span-2">
+            <Button size="sm" variant="outline" onClick={() => navigate(createPageUrl(`ClientDetail?id=${d.id}`))} className="text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+              <ExternalLink className="h-3 w-3 mr-1" /> Ver expediente completo
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    if (item.type === 'advisor') {
+      const advisorCredits = rawData.credits.filter(cr => cr.advisor_id === d.id);
+      const authorized = advisorCredits.filter(cr => cr.status === 'Autorizado' || cr.status === 'Activo');
+      return (
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 grid grid-cols-2 gap-3 text-sm">
+          <div className="space-y-2">
+            {d.email && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><Mail className="h-4 w-4 text-slate-400" />{d.email}</div>}
+            {d.phone && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><Phone className="h-4 w-4 text-slate-400" />{d.phone}</div>}
+            {d.location && <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><MapPin className="h-4 w-4 text-slate-400" />{d.location}</div>}
+            {d.bank_name && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Banco:</span> {d.bank_name}</div>}
+            {d.bank_account && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Cuenta:</span> {d.bank_account}</div>}
+          </div>
+          <div className="space-y-2">
+            <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Clasificación:</span> {d.classification || '-'}</div>
+            <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Total créditos:</span> {advisorCredits.length}</div>
+            <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Autorizados:</span> {authorized.length}</div>
+            {d.is_coordinator && <Badge variant="outline" className="text-purple-700 border-purple-300">Coordinador</Badge>}
+          </div>
+        </div>
+      );
+    }
+    if (item.type === 'credit') {
+      const client = rawData.clients.find(c => c.id === d.client_id);
+      const advisor = rawData.advisors.find(a => a.id === d.advisor_id);
+      return (
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 grid grid-cols-2 gap-2 text-sm">
+          {client && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Cliente:</span> {client.full_name}</div>}
+          {advisor && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Asesor:</span> {advisor.name}</div>}
+          {d.product_type && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Producto:</span> {d.product_type}</div>}
+          {d.term_months && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Plazo:</span> {d.term_months} meses</div>}
+          {d.authorized_date && <div className="text-slate-600 dark:text-slate-300"><span className="text-slate-400 text-xs font-semibold">Autorizado:</span> {new Date(d.authorized_date).toLocaleDateString('es-MX')}</div>}
+          <div className="col-span-2 mt-1">
+            <Button size="sm" variant="outline" onClick={() => navigate(createPageUrl('MesaControl'))} className="text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+              <ExternalLink className="h-3 w-3 mr-1" /> Ver en Mesa de Control
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  };
+
   const clearFilters = () => {
     setEntityFilter('all');
     setStatusFilter('all');
@@ -269,25 +351,39 @@ export default function GlobalSearch() {
               {results.map((item, i) => {
                 const cfg = ENTITY_CONFIG[item.type];
                 const Icon = cfg.icon;
+                const itemKey = `${item.type}-${item.id}`;
+                const isExpanded = expandedId === itemKey;
                 return (
-                  <button
+                  <div
                     key={i}
-                    onClick={() => handleNavigate(item)}
-                    className="w-full flex items-center gap-4 p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:shadow-md hover:border-emerald-300 transition-all text-left"
+                    className={`w-full bg-white dark:bg-slate-800 border rounded-xl transition-all overflow-hidden ${isExpanded ? 'border-emerald-400 shadow-md' : 'border-slate-200 dark:border-slate-700 hover:shadow-md hover:border-emerald-300'}`}
                   >
-                    <div className={`p-2 rounded-lg ${cfg.color}`}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 dark:text-slate-100 truncate">{item.title}</p>
-                      {item.subtitle && <p className="text-sm text-slate-400 truncate">{item.subtitle}</p>}
-                    </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
-                      <Badge className={`text-xs ${cfg.color} border-0`}>{cfg.label}</Badge>
-                      {item.meta && <span className="text-xs text-slate-400">{item.meta}</span>}
-                      {item.date && <span className="text-xs text-slate-300">{new Date(item.date).toLocaleDateString('es-MX')}</span>}
-                    </div>
-                  </button>
+                    <button
+                      onClick={() => toggleExpand(itemKey)}
+                      className="w-full flex items-center gap-4 p-4 text-left"
+                    >
+                      <div className={`p-2 rounded-lg ${cfg.color} shrink-0`}>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-slate-800 dark:text-slate-100 truncate">{item.title}</p>
+                        {item.subtitle && <p className="text-sm text-slate-400 truncate">{item.subtitle}</p>}
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex flex-col items-end gap-1">
+                          <Badge className={`text-xs ${cfg.color} border-0`}>{cfg.label}</Badge>
+                          {item.meta && <span className="text-xs text-slate-400">{item.meta}</span>}
+                          {item.date && <span className="text-xs text-slate-300">{new Date(item.date).toLocaleDateString('es-MX')}</span>}
+                        </div>
+                        {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+                      </div>
+                    </button>
+                    {isExpanded && (
+                      <div className="px-4 pb-4">
+                        {renderExpandedDetail(item)}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

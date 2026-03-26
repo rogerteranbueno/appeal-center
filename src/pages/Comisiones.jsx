@@ -48,6 +48,8 @@ export default function Comisiones() {
   const [filterYear, setFilterYear] = useState(String(new Date().getFullYear()));
   const [filterAdvisor, setFilterAdvisor] = useState('all');
   const [filterStatus, setFilterStatus] = useState('Pendiente');
+  const [filterFinanciera, setFilterFinanciera] = useState('all');
+  const [filterProductType, setFilterProductType] = useState('all');
   // Costos de servicios configurables
   const [costPantallazo, setCostPantallazo] = useState(() => Number(localStorage.getItem('cost_pantallazo') || 0));
   const [costCFDI, setCostCFDI] = useState(() => Number(localStorage.getItem('cost_cfdi') || 0));
@@ -146,17 +148,19 @@ export default function Comisiones() {
           const d = new Date(dateStr);
           if (filterMonth !== 'all' && d.getMonth() !== Number(filterMonth)) return false;
           if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
-        } else {
-          // Si no tiene fecha, no filtrar por mes/año
         }
       }
       // Filtro asesor
       if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
       // Filtro estado comisión
       if (filterStatus !== 'all' && (credit.commission_status || 'Pendiente') !== filterStatus) return false;
+      // Filtro financiera
+      if (filterFinanciera !== 'all' && (credit.financiera || '') !== filterFinanciera) return false;
+      // Filtro tipo de producto
+      if (filterProductType !== 'all' && (credit.product_type || '') !== filterProductType) return false;
       return true;
     });
-  }, [authorizedCredits, filterMonth, filterYear, filterAdvisor, filterStatus]);
+  }, [authorizedCredits, filterMonth, filterYear, filterAdvisor, filterStatus, filterFinanciera, filterProductType]);
 
   // Totales
   const totals = useMemo(() => {
@@ -173,6 +177,8 @@ export default function Comisiones() {
     return d.getFullYear();
   }).filter(Boolean))).sort((a, b) => b - a);
   if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
+
+  const financieras = Array.from(new Set(authorizedCredits.map(c => c.financiera).filter(Boolean))).sort();
 
 
 
@@ -287,7 +293,33 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('all'); }}>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Financiera</Label>
+              <Select value={filterFinanciera} onValueChange={setFilterFinanciera}>
+                <SelectTrigger className="w-44">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las financieras</SelectItem>
+                  {financieras.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Tipo de crédito</Label>
+              <Select value={filterProductType} onValueChange={setFilterProductType}>
+                <SelectTrigger className="w-36">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="Nuevo">Nuevo</SelectItem>
+                  <SelectItem value="Compra">Compra</SelectItem>
+                  <SelectItem value="Renovación">Renovación</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => { setFilterMonth(String(new Date().getMonth())); setFilterYear(String(new Date().getFullYear())); setFilterAdvisor('all'); setFilterStatus('all'); setFilterFinanciera('all'); setFilterProductType('all'); }}>
               Limpiar filtros
             </Button>
           </div>
