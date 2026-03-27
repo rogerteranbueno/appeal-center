@@ -32,7 +32,8 @@ export default function ClientFilters({ filters, setFilters, credits }) {
                            filters.financiera !== 'all' || 
                            filters.convenio !== 'all' ||
                            filters.dateFrom || 
-                           filters.dateTo;
+                           filters.dateTo ||
+                           filters.search;
 
   return (
     <div className="space-y-4">
@@ -44,6 +45,12 @@ export default function ClientFilters({ filters, setFilters, credits }) {
           className="flex-1"
         />
         
+        {hasActiveFilters && (
+          <Button variant="ghost" size="sm" onClick={handleReset} className="whitespace-nowrap">
+            <X className="h-4 w-4 mr-1" />
+            Limpiar filtros
+          </Button>
+        )}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="relative">

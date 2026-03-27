@@ -175,19 +175,35 @@ export default function Clients() {
     return true;
   });
 
+  const { data: allAccesses = [] } = useQuery({
+    queryKey: ['client_accesses_export'],
+    queryFn: () => base44.entities.ClientAccess.list()
+  });
+
   const prepareClientExportData = () => {
-    const headers = ['Nombre', 'Teléfono', 'Banco', 'Convenio', 'Ingreso', 'Clasificación', 'RFC', 'CURP', 'Fecha Registro'];
-    const rows = filteredClients.map(client => [
-      client.full_name || '',
-      client.phone || '',
-      client.bank || '',
-      client.convenio || '',
-      formatCurrency(client.income),
-      client.classification || 'Regular',
-      client.rfc || '',
-      client.curp || '',
-      new Date(client.created_date).toLocaleDateString('es-MX')
-    ]);
+    const headers = [
+      'Nombre', 'Teléfono', 'Banco', 'Convenio', 'Ingreso', 'Clasificación', 'RFC', 'CURP', 'Fecha Registro',
+      'Acceso - Plataforma', 'Acceso - Correo', 'Acceso - Contraseña Dependencia', 'Acceso - Contraseña Correo'
+    ];
+    const rows = filteredClients.map(client => {
+      // Tomar el primer acceso del cliente (si tiene varios, el más reciente)
+      const acceso = allAccesses.find(a => a.client_id === client.id);
+      return [
+        client.full_name || '',
+        client.phone || '',
+        client.bank || '',
+        client.convenio || '',
+        formatCurrency(client.income),
+        client.classification || 'Regular',
+        client.rfc || '',
+        client.curp || '',
+        new Date(client.created_date).toLocaleDateString('es-MX'),
+        acceso?.platform || '',
+        acceso?.email || '',
+        acceso?.password || '',
+        acceso?.comments || '',
+      ];
+    });
     return { headers, rows };
   };
 
