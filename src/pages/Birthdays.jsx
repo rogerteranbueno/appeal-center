@@ -52,7 +52,7 @@ export default function Birthdays() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link to={createPageUrl('Dashboard')}>
+        <Link to={createPageUrl('MesaControl')}>
           <button className="p-2 hover:bg-slate-100 rounded-lg">
             <ArrowLeft className="h-5 w-5" />
           </button>
