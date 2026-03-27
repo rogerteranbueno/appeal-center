@@ -26,9 +26,18 @@ const MONTHS = [
 ];
 
 export default function SabanaPagos() {
-  const currentMonth = new Date().getMonth();
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
   const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
+  const [selectedYear, setSelectedYear] = useState(currentYear.toString());
   const [showTable, setShowTable] = useState(false);
+
+  // Generar años disponibles (año actual -2 hasta +5)
+  const YEARS = Array.from({ length: 8 }, (_, i) => {
+    const y = currentYear - 2 + i;
+    return { value: y.toString(), label: y.toString() };
+  });
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
@@ -45,16 +54,17 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  // Get clients for selected month (reaching 24 months)
+  // Get clients for selected month AND year (reaching 24 months)
   const clientsForMonth = useMemo(() => {
     return credits.filter(credit => {
       if (!credit.start_date || credit.status !== 'Autorizado') return false;
       const startDate = new Date(credit.start_date);
       const month24Date = new Date(startDate);
       month24Date.setMonth(month24Date.getMonth() + 24);
-      return month24Date.getMonth() === parseInt(selectedMonth);
+      return month24Date.getMonth() === parseInt(selectedMonth) &&
+             month24Date.getFullYear() === parseInt(selectedYear);
     });
-  }, [credits, selectedMonth]);
+  }, [credits, selectedMonth, selectedYear]);
 
   const totalAmountForMonth = clientsForMonth.reduce((sum, c) => sum + (c.amount || 0), 0);
 
@@ -75,7 +85,20 @@ export default function SabanaPagos() {
         <div className="space-y-4 lg:col-span-1">
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
-              <p className="text-sm text-slate-600 mb-2">Filtrar por Mes:</p>
+              <p className="text-sm text-slate-600 mb-2">Filtrar por Año:</p>
+              <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {YEARS.map(year => (
+                    <SelectItem key={year.value} value={year.value}>
+                      {year.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-slate-600 mb-2 mt-4">Filtrar por Mes:</p>
               <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                 <SelectTrigger>
                   <SelectValue />
@@ -94,7 +117,7 @@ export default function SabanaPagos() {
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
               <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Clientes Mes {MONTHS[parseInt(selectedMonth)].label}
+                Clientes {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
               </p>
               <p className="text-4xl font-bold text-emerald-600 mt-2">
                 {clientsForMonth.length}
@@ -111,7 +134,7 @@ export default function SabanaPagos() {
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
               <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Monto Total Mes {MONTHS[parseInt(selectedMonth)].label}
+                Monto Total {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
               </p>
               <p className="text-4xl font-bold text-emerald-600 mt-2">
                 {formatCurrency(totalAmountForMonth)}
@@ -129,7 +152,7 @@ export default function SabanaPagos() {
         <Card className="border-0 shadow-sm">
           <CardContent className="pt-6">
             <h3 className="font-semibold text-slate-900 mb-4">
-              Clientes con renovación en {MONTHS[parseInt(selectedMonth)].label}
+              Clientes con renovación en {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
             </h3>
             {clientsForMonth.length === 0 ? (
               <p className="text-slate-500 text-sm py-4 text-center">No hay clientes para este mes.</p>
