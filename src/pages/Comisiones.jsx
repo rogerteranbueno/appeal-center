@@ -25,6 +25,13 @@ import { usePermissions } from '@/components/permissions/usePermissions';
 import ExportComisionesDialog from '@/components/comisiones/ExportComisionesDialog';
 import { useAuditLog } from '@/components/audit/useAuditLog';
 
+const MONTHS = [
+  { value: '0', label: 'Enero' }, { value: '1', label: 'Febrero' }, { value: '2', label: 'Marzo' },
+  { value: '3', label: 'Abril' }, { value: '4', label: 'Mayo' }, { value: '5', label: 'Junio' },
+  { value: '6', label: 'Julio' }, { value: '7', label: 'Agosto' }, { value: '8', label: 'Septiembre' },
+  { value: '9', label: 'Octubre' }, { value: '10', label: 'Noviembre' }, { value: '11', label: 'Diciembre' },
+];
+
 export default function Comisiones() {
   const queryClient = useQueryClient();
   const [confirmPaid, setConfirmPaid] = useState(null);
@@ -32,6 +39,8 @@ export default function Comisiones() {
   const [exportOpen, setExportOpen] = useState(false);
 
   // Filtros
+  const [filterMonth, setFilterMonth] = useState('all');
+  const [filterYear, setFilterYear] = useState('all');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
   const [filterAdvisor, setFilterAdvisor] = useState('all');
@@ -109,15 +118,10 @@ export default function Comisiones() {
       const dateStr = credit.authorized_date || credit.created_date;
       if (dateStr) {
         const d = new Date(dateStr);
-        if (filterDateFrom) {
-          const from = new Date(filterDateFrom);
-          if (d < from) return false;
-        }
-        if (filterDateTo) {
-          const to = new Date(filterDateTo);
-          to.setHours(23, 59, 59);
-          if (d > to) return false;
-        }
+        if (filterMonth !== 'all' && d.getMonth() !== Number(filterMonth)) return false;
+        if (filterYear !== 'all' && d.getFullYear() !== Number(filterYear)) return false;
+        if (filterDateFrom && d < new Date(filterDateFrom)) return false;
+        if (filterDateTo && d > new Date(filterDateTo + 'T23:59:59')) return false;
       }
       if (filterAdvisor !== 'all' && credit.advisor_id !== filterAdvisor) return false;
       if (filterStatus !== 'all' && (credit.commission_status || 'Pendiente') !== filterStatus) return false;
@@ -134,7 +138,7 @@ export default function Comisiones() {
       }
       return true;
     });
-  }, [authorizedCredits, filterDateFrom, filterDateTo, filterAdvisor, filterStatus, filterFinanciera, filterProductType, filterSearch, clients, advisors]);
+  }, [authorizedCredits, filterMonth, filterYear, filterDateFrom, filterDateTo, filterAdvisor, filterStatus, filterFinanciera, filterProductType, filterSearch, clients, advisors]);
 
   // Totales (solo comisión bruta, sin cálculos de deducciones automáticas)
   const totals = useMemo(() => {
@@ -146,7 +150,15 @@ export default function Comisiones() {
 
   const financieras = Array.from(new Set(authorizedCredits.map(c => c.financiera).filter(Boolean))).sort();
 
+  const years = Array.from(new Set(authorizedCredits.map(c => {
+    const d = new Date(c.authorized_date || c.created_date);
+    return d.getFullYear();
+  }).filter(Boolean))).sort((a, b) => b - a);
+  if (!years.includes(new Date().getFullYear())) years.unshift(new Date().getFullYear());
+
   const clearFilters = () => {
+    setFilterMonth('all');
+    setFilterYear('all');
     setFilterDateFrom('');
     setFilterDateTo('');
     setFilterAdvisor('all');
@@ -204,50 +216,44 @@ export default function Comisiones() {
         </Card>
       </div>
 
-      {/* Filters */}
+      {/* Filters — mismo estilo que Mesa de Control */}
       <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardContent className="p-4">
-          <div className="flex flex-wrap gap-3 items-end">
-
-            {/* Rango de fechas */}
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs text-slate-500">Fecha desde</Label>
-              <Input
-                type="date"
-                className="w-36"
-                value={filterDateFrom}
-                onChange={e => setFilterDateFrom(e.target.value)}
-              />
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Mes</Label>
+              <Select value={filterMonth} onValueChange={setFilterMonth}>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {MONTHS.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs text-slate-500">Fecha hasta</Label>
-              <Input
-                type="date"
-                className="w-36"
-                value={filterDateTo}
-                onChange={e => setFilterDateTo(e.target.value)}
-              />
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Año</Label>
+              <Select value={filterYear} onValueChange={setFilterYear}>
+                <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
-
-            <div className="flex flex-col gap-1">
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Asesor</Label>
               <Select value={filterAdvisor} onValueChange={setFilterAdvisor}>
-                <SelectTrigger className="w-44">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos los asesores</SelectItem>
                   {advisors.map(a => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="flex flex-col gap-1">
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Estado comisión</Label>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   <SelectItem value="Pendiente">Pendiente</SelectItem>
@@ -255,26 +261,20 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="flex flex-col gap-1">
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Financiera</Label>
               <Select value={filterFinanciera} onValueChange={setFilterFinanciera}>
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas</SelectItem>
                   {financieras.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="flex flex-col gap-1">
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Tipo de crédito</Label>
               <Select value={filterProductType} onValueChange={setFilterProductType}>
-                <SelectTrigger className="w-36">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos</SelectItem>
                   <SelectItem value="Nuevo">Nuevo</SelectItem>
@@ -283,20 +283,26 @@ export default function Comisiones() {
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="flex flex-col gap-1">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha desde</Label>
+              <Input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className="w-36" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha hasta</Label>
+              <Input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className="w-36" />
+            </div>
+            <div className="space-y-1">
               <Label className="text-xs text-slate-500">Buscar</Label>
               <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
-                  className="pl-8 w-52"
                   placeholder="Cliente, asesor o financiera..."
                   value={filterSearch}
                   onChange={e => setFilterSearch(e.target.value)}
+                  className="pl-10 w-52"
                 />
               </div>
             </div>
-
             <Button variant="ghost" size="sm" onClick={clearFilters}>
               Limpiar filtros
             </Button>
