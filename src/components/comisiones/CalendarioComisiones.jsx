@@ -118,14 +118,21 @@ export default function CalendarioComisiones({ credits, clients, advisors, calcN
 
       {/* Detail panel */}
       {selectedDay && (
-        <div className="border rounded-lg p-4 bg-slate-50 dark:bg-slate-700/30 space-y-3">
-          <h3 className="font-semibold text-slate-800 dark:text-white text-sm">
-            {selectedDay} de {MONTHS[viewMonth]} {viewYear} — {selectedCredits.length} comisión(es)
-          </h3>
+        <div className="border rounded-xl p-5 bg-slate-50 dark:bg-slate-700/30 space-y-3 shadow-md transition-all animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-slate-800 dark:text-white text-base">
+              {selectedDay} de {MONTHS[viewMonth]} {viewYear}
+              <span className="ml-2 text-sm font-normal text-slate-500">— {selectedCredits.length} comisión(es)</span>
+            </h3>
+            <button
+              onClick={() => setSelectedDay(null)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg leading-none"
+            >✕</button>
+          </div>
           {selectedCredits.length === 0 ? (
             <p className="text-slate-400 text-sm">Sin comisiones este día</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {selectedCredits.map(credit => {
                 const client = clients.find(c => c.id === credit.client_id);
                 const advisor = advisors.find(a => a.id === credit.advisor_id);
@@ -170,8 +177,11 @@ export default function CalendarioComisiones({ credits, clients, advisors, calcN
                   </div>
                 );
               })}
-              <div className="flex justify-end pt-1 border-t">
-                <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+              <div className="flex items-center justify-between pt-2 border-t mt-1">
+                <span className="text-xs text-slate-500">
+                  {selectedCredits.filter(c => c.commission_status === 'Pagada').length} pagadas · {selectedCredits.filter(c => (c.commission_status || 'Pendiente') === 'Pendiente').length} pendientes
+                </span>
+                <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
                   Total neto: {formatCurrency(selectedCredits.reduce((s, c) => s + calcNetCommission(c), 0))}
                 </span>
               </div>
