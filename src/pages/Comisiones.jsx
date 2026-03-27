@@ -386,6 +386,7 @@ export default function Comisiones() {
               clients={clients}
               advisors={advisors}
               calcNetCommission={calcNetCommission}
+              onMarkAsPaid={handleMarkAsPaid}
             />
           </CardContent>
         </Card>

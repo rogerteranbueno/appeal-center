@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/components/utils/creditUtils';
@@ -12,7 +12,7 @@ const MONTHS = [
 ];
 const DAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-export default function CalendarioComisiones({ credits, clients, advisors, calcNetCommission }) {
+export default function CalendarioComisiones({ credits, clients, advisors, calcNetCommission, onMarkAsPaid }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
@@ -95,17 +95,19 @@ export default function CalendarioComisiones({ credits, clients, advisors, calcN
               </span>
               {dayCredits.length > 0 && (
                 <>
-                  <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 leading-tight">
+                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 leading-tight">
                     {formatCurrency(totalNet)}
                   </span>
-                  <div className="flex gap-0.5 mt-0.5 flex-wrap">
+                  <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                     {hasPendiente && (
-                      <span className="inline-block h-2 w-2 rounded-full bg-amber-400" title="Pendiente" />
+                      <span className="inline-block h-2 w-2 rounded-full bg-amber-400 flex-shrink-0" title="Pendiente" />
                     )}
                     {dayCredits.some(c => c.commission_status === 'Pagada') && (
-                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" title="Pagada" />
+                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 flex-shrink-0" title="Pagada" />
                     )}
-                    <span className="text-[10px] text-slate-400">{dayCredits.length} créd.</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      {dayCredits.length} {dayCredits.length === 1 ? 'créd.' : 'créds.'}
+                    </span>
                   </div>
                 </>
               )}
@@ -128,28 +130,42 @@ export default function CalendarioComisiones({ credits, clients, advisors, calcN
                 const client = clients.find(c => c.id === credit.client_id);
                 const advisor = advisors.find(a => a.id === credit.advisor_id);
                 const net = calcNetCommission(credit);
+                const isPagada = credit.commission_status === 'Pagada';
                 return (
-                  <div key={credit.id} className="flex items-center justify-between bg-white dark:bg-slate-800 rounded-lg px-3 py-2 shadow-sm border border-slate-100 dark:border-slate-700">
-                    <div>
-                      <Link
-                        to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
-                        className="font-medium text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
-                      >
-                        {client?.full_name || 'Cliente'}
-                      </Link>
-                      <p className="text-xs text-slate-400">
-                        {advisor?.name || '-'} · {credit.financiera || '-'} · {credit.product_type || '-'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-sm text-emerald-700 dark:text-emerald-400">{formatCurrency(net)}</p>
-                      <Badge className={
-                        (credit.commission_status || 'Pendiente') === 'Pagada'
-                          ? 'bg-emerald-100 text-emerald-800 text-[10px]'
-                          : 'bg-amber-100 text-amber-800 text-[10px]'
-                      }>
-                        {credit.commission_status || 'Pendiente'}
-                      </Badge>
+                  <div key={credit.id} className="bg-white dark:bg-slate-800 rounded-lg px-3 py-2.5 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to={createPageUrl(`ClientDetail?id=${credit.client_id}`)}
+                          className="font-semibold text-sm text-emerald-700 dark:text-emerald-400 hover:underline"
+                        >
+                          {client?.full_name || 'Cliente'}
+                        </Link>
+                        <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5 text-xs text-slate-500">
+                          <span>{advisor?.name || 'Sin asesor'}</span>
+                          {credit.financiera && <><span>·</span><span>{credit.financiera}</span></>}
+                          {credit.product_type && <><span>·</span><span>{credit.product_type}</span></>}
+                          {credit.modality && <><span>·</span><span>{credit.modality}</span></>}
+                          {credit.amount && <><span>·</span><span className="font-medium text-slate-700 dark:text-slate-300">{formatCurrency(credit.amount)}</span></>}
+                        </div>
+                      </div>
+                      <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
+                        <p className="font-bold text-sm text-emerald-700 dark:text-emerald-400">{formatCurrency(net)}</p>
+                        <div className="flex items-center gap-1">
+                          <Badge className={isPagada ? 'bg-emerald-100 text-emerald-800 text-[10px]' : 'bg-amber-100 text-amber-800 text-[10px]'}>
+                            {credit.commission_status || 'Pendiente'}
+                          </Badge>
+                          {!isPagada && onMarkAsPaid && (
+                            <button
+                              onClick={() => onMarkAsPaid(credit)}
+                              className="flex items-center gap-0.5 text-[10px] text-emerald-700 hover:text-emerald-900 font-medium border border-emerald-300 rounded px-1.5 py-0.5 hover:bg-emerald-50 transition-colors"
+                            >
+                              <CheckCircle className="h-3 w-3" />
+                              Pagada
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
