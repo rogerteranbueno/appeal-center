@@ -130,9 +130,13 @@ export default function Comisiones() {
            (credit.guia ? costGuia : 0);
   };
 
-  // Filtrar créditos autorizados O que tengan servicios adicionales (pantallazo/cfdi/guia)
+  // REGLA ESTRICTA: Solo créditos con status Autorizado o Activo pueden tener comisión.
+  // Ningún crédito en otro estado (En Proceso, En espera de saldos, Enviado, Iniciado, Cancelado)
+  // debe aparecer aquí, sin importar si tiene pantallazo/cfdi/guia marcado.
+  const ESTADOS_COMISIONABLES = ['Autorizado', 'Activo'];
+
   const authorizedCredits = useMemo(() => {
-    let list = credits.filter(c => c.status === 'Autorizado' || c.status === 'Activo' || c.pantallazo || c.cfdi || c.guia);
+    let list = credits.filter(c => ESTADOS_COMISIONABLES.includes(c.status));
     if (isAsesor && currentUser) {
       const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
       if (!advisorRecord) return [];

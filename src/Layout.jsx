@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from './utils';
 import { base44 } from '@/api/base44Client';
 import {
-  LayoutDashboard,
   Users,
   UserCog,
   Menu,
@@ -12,18 +11,9 @@ import {
   ClipboardList,
   DollarSign,
   Calendar,
-  Shield,
-  FileText,
   Key,
-  Flame,
-  CheckSquare,
-  Workflow,
-  TrendingUp,
-  UserPlus,
   BarChart3,
-  Search,
-  History,
-  Lightbulb,
+  Cake,
   Settings } from
 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -78,20 +68,14 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const navigation = [
-  { name: 'Panel', page: 'Dashboard', icon: LayoutDashboard, requirePermission: null, hideFor: ['Asesor'] },
-  { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
-  { name: 'Tareas', page: 'Tasks', icon: CheckSquare, requirePermission: { entity: 'tasks', action: 'view' }, hideFor: ['Asesor'] },
-  { name: 'Scoring de Leads', page: 'LeadScoring', icon: Flame, requirePermission: { entity: 'clients', action: 'view' }, hideFor: ['Asesor'] },
-  { name: 'Renovaciones', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' }, hideFor: ['Asesor'] },
   { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'mesa_control', action: 'view' } },
   { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'comisiones', action: 'view' } },
-  { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
   { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
-  { name: 'Workflows', page: 'WorkflowAdmin', icon: Workflow, requirePermission: { entity: 'workflows', action: 'view' } },
+  { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
+  { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
-  { name: 'Búsqueda', page: 'GlobalSearch', icon: Search, requirePermission: null },
-  { name: 'Historial', page: 'Historial', icon: History, adminOnly: true },
-  { name: 'Mejora Continua', page: 'MejoraContinua', icon: Lightbulb, adminOnly: true },
+  { name: 'Renovaciones', page: 'SabanaPagos', icon: Calendar, requirePermission: { entity: 'credits', action: 'view' } },
+  { name: 'Cumpleaños', page: 'Birthdays', icon: Cake, requirePermission: null },
   { name: 'Panel Admin', page: 'AdminPanel', icon: Settings, adminOnly: true }];
 
 

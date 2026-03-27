@@ -102,7 +102,7 @@ export const PAGES = {
 }
 
 export const pagesConfig = {
-    mainPage: "Dashboard",
+    mainPage: "MesaControl",
     Pages: PAGES,
     Layout: __Layout,
 };
