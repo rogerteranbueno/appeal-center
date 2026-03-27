@@ -340,6 +340,7 @@ export default function Comisiones() {
                     <TableHead>Tipo Crédito</TableHead>
                     <TableHead>Monto</TableHead>
                     <TableHead>Plazo</TableHead>
+                    <TableHead>Convenio</TableHead>
                     <TableHead>Financiera</TableHead>
                     <TableHead>CAT / Tasa</TableHead>
                     <TableHead>Asesor</TableHead>
@@ -379,6 +380,9 @@ export default function Comisiones() {
                               {credit.payment_frequency ? ` · ${credit.payment_frequency}` : ''}
                             </span>
                           ) : '-'}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-sm">
+                          {client?.convenio || '-'}
                         </TableCell>
                         <TableCell className="whitespace-nowrap font-medium">
                           {credit.financiera || '-'}
