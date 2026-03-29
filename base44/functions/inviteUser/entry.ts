@@ -9,8 +9,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
-    // Invite user — must use user auth context (admin caller)
-    await base44.auth.inviteUser(email, role);
+    // Verify the caller is an admin
+    const user = await base44.auth.me();
+    if (!user || user.role !== 'admin') {
+      return Response.json({ error: 'Solo administradores pueden invitar usuarios' }, { status: 403 });
+    }
+
+    // Invite user using service role
+    await base44.asServiceRole.auth.inviteUser(email, role);
 
     // Send invitation email via Base44 built-in SendEmail integration
     await base44.integrations.Core.SendEmail({
