@@ -4,24 +4,18 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    const user = await base44.auth.me();
-    if (!user) {
-      return Response.json({ error: 'No autenticado' }, { status: 401 });
-    }
-
     const { email, role } = await req.json();
     if (!email || !role) {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
-    // Invite user via base44
-    await base44.auth.inviteUser(email, role);
+    // Invite user via base44 (uses service role internally)
+    await base44.users.inviteUser(email, role);
 
     // Send invitation email via Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
     if (RESEND_API_KEY) {
-      const appUrl = 'https://app.base44.com';
-      await fetch('https://api.resend.com/emails', {
+      const resendRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${RESEND_API_KEY}`,
@@ -36,7 +30,7 @@ Deno.serve(async (req) => {
               <h2 style="color: #065f46;">¡Bienvenido al Portal Makleri!</h2>
               <p>Has sido invitado a unirte al Portal Makleri como <strong>${role}</strong>.</p>
               <p>Haz clic en el siguiente botón para acceder a tu cuenta:</p>
-              <a href="${appUrl}" style="display: inline-block; background-color: #059669; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; margin: 16px 0;">
+              <a href="https://app.base44.com" style="display: inline-block; background-color: #059669; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; margin: 16px 0;">
                 Acceder al Portal
               </a>
               <p style="color: #6b7280; font-size: 14px; margin-top: 24px;">
@@ -46,6 +40,8 @@ Deno.serve(async (req) => {
           `,
         }),
       });
+      const resendData = await resendRes.json();
+      console.log('Resend response:', JSON.stringify(resendData));
     }
 
     return Response.json({ success: true });
