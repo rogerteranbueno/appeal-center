@@ -70,6 +70,12 @@ export default function AdminPanel() {
   const [deleteUser, setDeleteUser] = useState(null);
   const [activityUser, setActivityUser] = useState(null);
   const [search, setSearch] = useState('');
+  // Manual add
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualName, setManualName] = useState('');
+  const [manualEmail, setManualEmail] = useState('');
+  const [manualRole, setManualRole] = useState('user');
+  const [manualLoading, setManualLoading] = useState(false);
 
   const isDeveloper = userRole === 'developer';
 
@@ -143,6 +149,27 @@ export default function AdminPanel() {
     setLoading(false);
   };
 
+  const handleManualAdd = async () => {
+    if (!manualEmail || !manualName) return;
+    setManualLoading(true);
+    const currentUser = await base44.auth.me();
+    await base44.entities.PendingInvitation.create({
+      email: manualEmail,
+      name: manualName,
+      role: manualRole,
+      invited_by: currentUser.email,
+      invited_by_name: currentUser.full_name || currentUser.email,
+      status: 'Pendiente',
+    });
+    queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+    toast.success(`"${manualName}" agregado. Cuando acceda, cámbia su rol.`);
+    setManualOpen(false);
+    setManualName('');
+    setManualEmail('');
+    setManualRole('user');
+    setManualLoading(false);
+  };
+
   const handleCloseInvite = () => {
     setInviteOpen(false);
     setInviteEmail('');
@@ -185,10 +212,16 @@ export default function AdminPanel() {
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Centro de control de la plataforma Makleri</p>
         </div>
-        <Button onClick={() => setInviteOpen(true)} className="bg-emerald-600 hover:bg-emerald-700 self-start sm:self-auto">
-          <UserPlus className="h-4 w-4 mr-2" />
-          Invitar Usuario
-        </Button>
+        <div className="flex gap-2 self-start sm:self-auto">
+          <Button variant="outline" onClick={() => setManualOpen(true)}>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Agregar manual
+          </Button>
+          <Button onClick={() => setInviteOpen(true)} className="bg-emerald-600 hover:bg-emerald-700">
+            <Mail className="h-4 w-4 mr-2" />
+            Invitar por email
+          </Button>
+        </div>
       </div>
 
       {/* Nav tabs */}
@@ -416,8 +449,9 @@ export default function AdminPanel() {
                           {inv.email?.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-800 dark:text-white truncate">{inv.email}</p>
-                          <p className="text-xs text-slate-400">Invitado por {inv.invited_by_name || inv.invited_by} · {formatDate(inv.created_date)}</p>
+                          <p className="text-sm font-medium text-slate-800 dark:text-white truncate">{inv.name || inv.email}</p>
+                          {inv.name && <p className="text-xs text-slate-500 truncate">{inv.email}</p>}
+                          <p className="text-xs text-slate-400">Por {inv.invited_by_name || inv.invited_by} · {formatDate(inv.created_date)}</p>
                         </div>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${rc.color}`}>{rc.label}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor}`}>{inv.status}</span>
@@ -680,6 +714,67 @@ export default function AdminPanel() {
               </DialogFooter>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Add Dialog */}
+      <Dialog open={manualOpen} onOpenChange={open => { if (!open) { setManualOpen(false); setManualName(''); setManualEmail(''); setManualRole('user'); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserPlus className="h-5 w-5 text-emerald-600" />
+              Agregar usuario manualmente
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div>
+              <Label>Nombre *</Label>
+              <Input
+                placeholder="Nombre completo"
+                value={manualName}
+                onChange={e => setManualName(e.target.value)}
+                className="mt-1"
+                autoFocus
+              />
+            </div>
+            <div>
+              <Label>Email *</Label>
+              <Input
+                type="email"
+                placeholder="correo@ejemplo.com"
+                value={manualEmail}
+                onChange={e => setManualEmail(e.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label>Rol</Label>
+              <Select value={manualRole} onValueChange={setManualRole}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ALL_ROLES.map(r => (
+                    <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-xs text-blue-700 dark:text-blue-300">
+              El usuario quedará registrado como invitación pendiente. Cuando acceda al portal con ese email, cámbia su rol desde la tabla de Usuarios.
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setManualOpen(false)} disabled={manualLoading}>Cancelar</Button>
+            <Button onClick={handleManualAdd} disabled={manualLoading || !manualName || !manualEmail} className="bg-emerald-600 hover:bg-emerald-700">
+              {manualLoading ? (
+                <span className="flex items-center gap-2">
+                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Guardando...
+                </span>
+              ) : 'Agregar usuario'}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

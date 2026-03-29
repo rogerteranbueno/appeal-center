@@ -6,6 +6,10 @@
       "type": "string",
       "description": "Email del invitado"
     },
+    "name": {
+      "type": "string",
+      "description": "Nombre del invitado (llenado en agregar manual)"
+    },
     "role": {
       "type": "string",
       "description": "Rol asignado"
