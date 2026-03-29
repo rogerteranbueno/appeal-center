@@ -33,11 +33,8 @@ const ROLE_CONFIG = {
 };
 
 const INVITE_ROLES = [
-  { value: 'admin',                    label: 'Administrador — acceso total' },
-  { value: 'Mesa de Control',          label: 'Mesa de Control — gestión de trámites' },
-  { value: 'Asistente de Dirección',   label: 'Asistente de Dirección — captura y registro' },
-  { value: 'Asesor',                   label: 'Asesor — solo sus clientes y comisiones' },
-  { value: 'developer',                label: '🛠️ Desarrollador — acceso total (invisible)' },
+  { value: 'user',  label: 'Usuario' },
+  { value: 'admin', label: 'Administrador' },
 ];
 
 const ALL_ROLES = [
@@ -66,7 +63,7 @@ export default function AdminPanel() {
   const [section, setSection] = useState('overview');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState('admin');
+  const [inviteRole, setInviteRole] = useState('user');
   const [loading, setLoading] = useState(false);
   const [inviteSent, setInviteSent] = useState(false);
   const [deleteUser, setDeleteUser] = useState(null);
@@ -128,7 +125,6 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      // Base44 sends the invitation email automatically
       await base44.users.inviteUser(inviteEmail, inviteRole);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       toast.success(`Invitación enviada a ${inviteEmail}`);
@@ -589,7 +585,7 @@ export default function AdminPanel() {
                   </Select>
                 </div>
                 <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
-                  Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email.
+                  Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email. Puedes cambiar su rol específico después desde la tabla de Usuarios.
                 </div>
               </div>
               <DialogFooter>
