@@ -12,22 +12,12 @@ Deno.serve(async (req) => {
     // Invite user — must use user auth context (admin caller)
     await base44.auth.inviteUser(email, role);
 
-    // Send invitation email via Resend
-    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-    if (RESEND_API_KEY) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: 'Portal Makleri <onboarding@resend.dev>',
-          // NOTE: While Resend domain is unverified, 'to' must be your verified email.
-          // After verifying a domain at resend.com/domains, change 'from' to noreply@yourdomain.com
-          to: [email],
-          subject: '¡Te han invitado al Portal Makleri!',
-          html: `
+    // Send invitation email via Base44 built-in SendEmail integration
+    await base44.integrations.Core.SendEmail({
+      to: email,
+      from_name: 'Portal Makleri',
+      subject: '¡Te han invitado al Portal Makleri!',
+      body: `
 <!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
@@ -62,18 +52,9 @@ Deno.serve(async (req) => {
               <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:8px;padding:0;margin-bottom:32px;">
                 <tr><td style="padding:20px 24px;">
                   <p style="color:#64748b;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Con tu acceso podrás:</p>
-                  <div style="display:flex;align-items:center;margin-bottom:8px;">
-                    <span style="color:#059669;font-size:16px;margin-right:10px;">✓</span>
-                    <span style="color:#374151;font-size:14px;">Gestionar créditos y clientes</span>
-                  </div>
-                  <div style="display:flex;align-items:center;margin-bottom:8px;">
-                    <span style="color:#059669;font-size:16px;margin-right:10px;">✓</span>
-                    <span style="color:#374151;font-size:14px;">Consultar comisiones y renovaciones</span>
-                  </div>
-                  <div style="display:flex;align-items:center;">
-                    <span style="color:#059669;font-size:16px;margin-right:10px;">✓</span>
-                    <span style="color:#374151;font-size:14px;">Acceder a reportes y seguimiento</span>
-                  </div>
+                  <p style="color:#374151;font-size:14px;margin:4px 0;">✓ Gestionar créditos y clientes</p>
+                  <p style="color:#374151;font-size:14px;margin:4px 0;">✓ Consultar comisiones y renovaciones</p>
+                  <p style="color:#374151;font-size:14px;margin:4px 0;">✓ Acceder a reportes y seguimiento</p>
                 </td></tr>
               </table>
 
@@ -105,13 +86,10 @@ Deno.serve(async (req) => {
   </table>
 </body>
 </html>
-          `,
-        }),
-      });
-      const resendData = await resendRes.json();
-      console.log('Resend response:', JSON.stringify(resendData));
-    }
+      `,
+    });
 
+    console.log('Email enviado correctamente a:', email);
     return Response.json({ success: true });
   } catch (error) {
     console.error('inviteUser error:', error.message);
