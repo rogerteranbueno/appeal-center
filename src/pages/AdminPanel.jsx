@@ -131,7 +131,8 @@ export default function AdminPanel() {
       // Base44 sends the invitation email automatically
       await base44.users.inviteUser(inviteEmail, inviteRole);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      setInviteSent(true);
+      toast.success(`Invitación enviada a ${inviteEmail}`);
+      handleCloseInvite();
     } catch (err) {
       toast.error('Error: ' + (err?.message || 'intenta de nuevo'));
     }
