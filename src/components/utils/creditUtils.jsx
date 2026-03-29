@@ -30,12 +30,11 @@ export function calculateOpportunityStatus(credit) {
 
 export function formatCurrency(amount) {
   if (!amount && amount !== 0) return '-';
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
+  const formatted = new Intl.NumberFormat('es-MX', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0
   }).format(amount);
+  return `$${formatted}`;
 }
 
 export function formatDate(dateString) {
