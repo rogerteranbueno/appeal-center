@@ -3,51 +3,29 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-
-import { Plus, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Plus, Search, Calendar, Users, DollarSign, X } from 'lucide-react';
 import { formatCurrency } from '@/components/utils/creditUtils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const MONTHS = [
-  { value: '0', label: 'Enero' },
-  { value: '1', label: 'Febrero' },
-  { value: '2', label: 'Marzo' },
-  { value: '3', label: 'Abril' },
-  { value: '4', label: 'Mayo' },
-  { value: '5', label: 'Junio' },
-  { value: '6', label: 'Julio' },
-  { value: '7', label: 'Agosto' },
-  { value: '8', label: 'Septiembre' },
-  { value: '9', label: 'Octubre' },
-  { value: '10', label: 'Noviembre' },
-  { value: '11', label: 'Diciembre' },
-];
-
 export default function SabanaPagos() {
   const now = new Date();
-  const [selectedMonth, setSelectedMonth] = useState(now.getMonth());
-  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
-  const [showTable, setShowTable] = useState(false);
 
-  const goToPrevMonth = () => {
-    if (selectedMonth === 0) {
-      setSelectedMonth(11);
-      setSelectedYear(y => y - 1);
-    } else {
-      setSelectedMonth(m => m - 1);
-    }
+  // Filtros de fecha y búsqueda
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
+  const [filterSearch, setFilterSearch] = useState('');
+
+  const clearFilters = () => {
+    setFilterDateFrom('');
+    setFilterDateTo('');
+    setFilterSearch('');
   };
 
-  const goToNextMonth = () => {
-    if (selectedMonth === 11) {
-      setSelectedMonth(0);
-      setSelectedYear(y => y + 1);
-    } else {
-      setSelectedMonth(m => m + 1);
-    }
-  };
+  const hasFilters = filterDateFrom || filterDateTo || filterSearch;
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
@@ -64,101 +42,165 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  // Get clients for selected month AND year (reaching 24 months)
-  const clientsForMonth = useMemo(() => {
-    return credits.filter(credit => {
-      if (!credit.start_date || credit.status !== 'Autorizado') return false;
-      const startDate = new Date(credit.start_date);
-      const month24Date = new Date(startDate);
-      month24Date.setMonth(month24Date.getMonth() + 24);
-      return month24Date.getMonth() === selectedMonth &&
-             month24Date.getFullYear() === selectedYear;
+  // Todos los créditos autorizados que alcanzan mes 24
+  const allRenewals = useMemo(() => {
+    return credits
+      .filter(credit => credit.start_date && credit.status === 'Autorizado')
+      .map(credit => {
+        const startDate = new Date(credit.start_date);
+        const month24Date = new Date(startDate);
+        month24Date.setMonth(month24Date.getMonth() + 24);
+        return { ...credit, month24Date };
+      });
+  }, [credits]);
+
+  // Aplicar filtros
+  const filteredRenewals = useMemo(() => {
+    return allRenewals.filter(item => {
+      const { month24Date, client_id } = item;
+
+      // Filtro fecha desde
+      if (filterDateFrom) {
+        const from = new Date(filterDateFrom);
+        if (month24Date < from) return false;
+      }
+
+      // Filtro fecha hasta
+      if (filterDateTo) {
+        const to = new Date(filterDateTo + 'T23:59:59');
+        if (month24Date > to) return false;
+      }
+
+      // Filtro búsqueda (cliente, asesor, financiera)
+      if (filterSearch.trim()) {
+        const q = filterSearch.trim().toLowerCase();
+        const client = clients.find(c => c.id === client_id);
+        const advisor = advisors.find(a => a.id === item.advisor_id);
+        const matchClient = client?.full_name?.toLowerCase().includes(q);
+        const matchAdvisor = advisor?.name?.toLowerCase().includes(q);
+        const matchFinanciera = (item.financiera || '').toLowerCase().includes(q);
+        if (!matchClient && !matchAdvisor && !matchFinanciera) return false;
+      }
+
+      return true;
     });
-  }, [credits, selectedMonth, selectedYear]);
+  }, [allRenewals, filterDateFrom, filterDateTo, filterSearch, clients, advisors]);
 
-  const totalAmountForMonth = clientsForMonth.reduce((sum, c) => sum + (c.amount || 0), 0);
+  // Si no hay filtros activos, mostrar el mes actual por defecto
+  const displayRenewals = hasFilters ? filteredRenewals : allRenewals.filter(item => {
+    return item.month24Date.getMonth() === now.getMonth() &&
+           item.month24Date.getFullYear() === now.getFullYear();
+  });
 
-  const isLoading = loadingCredits;
+  const totalAmount = displayRenewals.reduce((sum, c) => sum + (c.amount || 0), 0);
+
+  const periodLabel = hasFilters
+    ? `${filteredRenewals.length} resultado(s) filtrados`
+    : `${now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })} (mes actual)`;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Renovaciones</h1>
-        <p className="text-slate-500">Clientes próximos a renovar a partir del mes 24</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Renovaciones</h1>
+        <p className="text-slate-500 dark:text-slate-400">Clientes próximos a renovar a partir del mes 24</p>
         <p className="text-xs text-slate-400 mt-1">
           Nota: El mes se calcula a partir de la fecha de primer descuento.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Filters and Stats */}
-        <div className="space-y-4 lg:col-span-1">
-          <Card className="border-0 shadow-sm">
-            <CardContent className="pt-6">
-              <p className="text-sm text-slate-600 mb-3 font-medium">Período seleccionado:</p>
-              <div className="flex items-center justify-between gap-2">
-                <Button variant="outline" size="icon" onClick={goToPrevMonth}>
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <div className="text-center flex-1">
-                  <p className="font-bold text-lg text-slate-900 capitalize">
-                    {MONTHS[selectedMonth].label}
-                  </p>
-                  <p className="text-sm text-slate-500">{selectedYear}</p>
-                </div>
-                <Button variant="outline" size="icon" onClick={goToNextMonth}>
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-              <Button variant="ghost" size="sm" className="w-full mt-3 text-emerald-700" onClick={() => { setSelectedMonth(now.getMonth()); setSelectedYear(now.getFullYear()); }}>
-                Mes actual
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-sm">
-            <CardContent className="pt-6">
-              <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Clientes {MONTHS[selectedMonth].label} {selectedYear}
-              </p>
-              <p className="text-4xl font-bold text-emerald-600 mt-2">
-                {clientsForMonth.length}
-              </p>
-              <p className="text-sm text-slate-500 mt-1">
-                Clientes que cumplen mes 24
-              </p>
-              <Button variant="outline" className="w-full mt-4" onClick={() => setShowTable(v => !v)}>
-                {showTable ? <><ChevronUp className="h-4 w-4 mr-2" />Ocultar</> : <><ChevronDown className="h-4 w-4 mr-2" />Ver Clientes</>}
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-sm">
-            <CardContent className="pt-6">
-              <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Monto Total {MONTHS[selectedMonth].label} {selectedYear}
-              </p>
-              <p className="text-4xl font-bold text-emerald-600 mt-2">
-                {formatCurrency(totalAmountForMonth)}
-              </p>
-              <p className="text-sm text-slate-500 mt-1">
-                Monto de créditos que cumplen mes 24
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4 flex items-center gap-3">
+            <Calendar className="h-8 w-8 text-emerald-600" />
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Período</p>
+              <p className="font-semibold text-slate-800 dark:text-white capitalize text-sm">{periodLabel}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4 flex items-center gap-3">
+            <Users className="h-8 w-8 text-blue-600" />
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Clientes (mes 24)</p>
+              <p className="text-3xl font-bold text-emerald-600">{displayRenewals.length}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-sm dark:bg-slate-800">
+          <CardContent className="p-4 flex items-center gap-3">
+            <DollarSign className="h-8 w-8 text-amber-600" />
+            <div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">Monto Total</p>
+              <p className="text-2xl font-bold text-emerald-600">{formatCurrency(totalAmount)}</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Clients Table */}
-      {showTable && (
-        <Card className="border-0 shadow-sm">
-          <CardContent className="pt-6">
-            <h3 className="font-semibold text-slate-900 mb-4">
-              Clientes con renovación en {MONTHS[selectedMonth].label} {selectedYear}
-            </h3>
-            {clientsForMonth.length === 0 ? (
-              <p className="text-slate-500 text-sm py-4 text-center">No hay clientes para este mes.</p>
-            ) : (
+      {/* Filters */}
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
+        <CardContent className="p-4">
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha desde (mes 24)</Label>
+              <Input
+                type="date"
+                value={filterDateFrom}
+                onChange={e => setFilterDateFrom(e.target.value)}
+                className="w-40"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Fecha hasta (mes 24)</Label>
+              <Input
+                type="date"
+                value={filterDateTo}
+                onChange={e => setFilterDateTo(e.target.value)}
+                className="w-40"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-500">Buscar</Label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Input
+                  placeholder="Cliente, asesor o financiera..."
+                  value={filterSearch}
+                  onChange={e => setFilterSearch(e.target.value)}
+                  className="pl-10 w-56"
+                />
+              </div>
+            </div>
+            {hasFilters && (
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1">
+                <X className="h-4 w-4" />
+                Limpiar filtros
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Table */}
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
+        <CardHeader>
+          <CardTitle className="text-lg dark:text-white">
+            Clientes con renovación
+            {!hasFilters && ` · ${now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}`}
+            {hasFilters && ` · ${filteredRenewals.length} resultado(s)`}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loadingCredits ? (
+            <p className="text-slate-500 text-center py-8">Cargando...</p>
+          ) : displayRenewals.length === 0 ? (
+            <p className="text-slate-500 text-sm py-8 text-center">
+              {hasFilters ? 'No hay clientes para los filtros seleccionados.' : 'No hay clientes para este mes.'}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -173,18 +215,17 @@ export default function SabanaPagos() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {clientsForMonth.map(credit => {
+                  {displayRenewals.map(credit => {
                     const client = clients.find(c => c.id === credit.client_id);
                     const advisor = advisors.find(a => a.id === credit.advisor_id);
-                    const month24 = credit.start_date ? (() => {
-                      const d = new Date(credit.start_date);
-                      d.setMonth(d.getMonth() + 24);
-                      return d.toLocaleDateString('es-MX', { month: 'short', year: 'numeric' });
-                    })() : '-';
+                    const month24Label = credit.month24Date.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
                     return (
                       <TableRow key={credit.id}>
                         <TableCell>
-                          <Link to={createPageUrl('ClientDetail') + `?id=${credit.client_id}`} className="text-emerald-700 hover:underline font-medium">
+                          <Link
+                            to={createPageUrl('ClientDetail') + `?id=${credit.client_id}`}
+                            className="text-emerald-700 dark:text-emerald-400 hover:underline font-medium"
+                          >
                             {client?.full_name || 'Sin nombre'}
                           </Link>
                         </TableCell>
@@ -193,25 +234,24 @@ export default function SabanaPagos() {
                         <TableCell>{credit.financiera || '-'}</TableCell>
                         <TableCell>{formatCurrency(credit.amount)}</TableCell>
                         <TableCell>{credit.start_date ? new Date(credit.start_date).toLocaleDateString('es-MX') : '-'}</TableCell>
-                        <TableCell>{month24}</TableCell>
+                        <TableCell className="font-semibold text-emerald-700 dark:text-emerald-400">{month24Label}</TableCell>
                         <TableCell>{advisor?.name || '-'}</TableCell>
                       </TableRow>
                     );
                   })}
                 </TableBody>
               </Table>
-            )}
-          </CardContent>
-        </Card>
-      )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Register Historical Credit */}
-
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm dark:bg-slate-800">
         <CardContent className="py-6 flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-slate-900">Registrar Crédito Histórico</h3>
-            <p className="text-sm text-slate-500">
+            <h3 className="font-semibold text-slate-900 dark:text-white">Registrar Crédito Histórico</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Registrar créditos ya colocados para que aparezcan en la sábana.
             </p>
           </div>
