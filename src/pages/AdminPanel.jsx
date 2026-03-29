@@ -128,10 +128,8 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      // Invite via SDK directly (frontend has the admin auth token)
+      // Base44 sends the invitation email automatically
       await base44.users.inviteUser(inviteEmail, inviteRole);
-      // Send email via backend (just for the nice welcome email)
-      await base44.functions.invoke('sendInviteEmail', { email: inviteEmail, role: inviteRole });
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setInviteSent(true);
     } catch (err) {
