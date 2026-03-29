@@ -66,6 +66,7 @@ export default function AdminPanel() {
   const [inviteRole, setInviteRole] = useState('user');
   const [loading, setLoading] = useState(false);
   const [inviteSent, setInviteSent] = useState(false);
+  const [inviteEmailSent, setInviteEmailSent] = useState(false);
   const [deleteUser, setDeleteUser] = useState(null);
   const [activityUser, setActivityUser] = useState(null);
   const [search, setSearch] = useState('');
@@ -135,8 +136,9 @@ export default function AdminPanel() {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
       setInviteSent(true);
+      setInviteEmailSent(res.data?.emailSent ?? false);
     } catch (err) {
-      toast.error('Error al enviar invitación: ' + (err?.response?.data?.error || err?.message || 'intenta de nuevo'));
+      toast.error('Error: ' + (err?.response?.data?.error || err?.message || 'intenta de nuevo'));
     }
     setLoading(false);
   };
@@ -146,6 +148,7 @@ export default function AdminPanel() {
     setInviteEmail('');
     setInviteRole('user');
     setInviteSent(false);
+    setInviteEmailSent(false);
   };
 
   const visibleUsers = users; // All users visible here (including developer)
@@ -599,14 +602,28 @@ export default function AdminPanel() {
 
           {inviteSent ? (
             <div className="py-6 flex flex-col items-center text-center gap-4">
-              <div className="h-16 w-16 rounded-full bg-emerald-100 flex items-center justify-center">
-                <Check className="h-8 w-8 text-emerald-600" />
+              <div className={`h-16 w-16 rounded-full flex items-center justify-center ${inviteEmailSent ? 'bg-emerald-100' : 'bg-amber-100'}`}>
+                {inviteEmailSent ? <Check className="h-8 w-8 text-emerald-600" /> : <Mail className="h-8 w-8 text-amber-600" />}
               </div>
-              <div>
-                <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
-                <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a</p>
-                <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">{inviteEmail}</p>
-                <p className="text-xs text-slate-400 mt-2">El usuario puede registrarse desde el portal con Google o email.</p>
+              <div className="w-full">
+                {inviteEmailSent ? (
+                  <>
+                    <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
+                    <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a <span className="font-medium text-emerald-700">{inviteEmail}</span></p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lg font-semibold text-slate-800 dark:text-white">Invitación registrada</p>
+                    <p className="text-sm text-slate-500 mt-1">El correo automático no pudo enviarse (dominio Resend no verificado). Comparte este enlace manualmente con <span className="font-medium text-slate-700">{inviteEmail}</span>:</p>
+                    <div className="mt-3 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                      <span className="text-xs text-slate-600 flex-1 truncate">https://app.base44.com/login</span>
+                      <Button size="sm" variant="outline" className="h-7 text-xs flex-shrink-0" onClick={() => { navigator.clipboard.writeText('https://app.base44.com/login'); toast.success('Enlace copiado'); }}>
+                        Copiar
+                      </Button>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-2">La invitación quedó registrada. Cuando el usuario acceda, cámbia su rol desde la tabla de Usuarios.</p>
+                  </>
+                )}
               </div>
               <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700">
                 Cerrar
