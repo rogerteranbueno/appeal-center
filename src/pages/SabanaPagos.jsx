@@ -5,8 +5,8 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, ChevronDown, ChevronUp } from 'lucide-react';
+
+import { Plus, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatCurrency } from '@/components/utils/creditUtils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -27,17 +27,27 @@ const MONTHS = [
 
 export default function SabanaPagos() {
   const now = new Date();
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
-  const [selectedYear, setSelectedYear] = useState(currentYear.toString());
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth());
+  const [selectedYear, setSelectedYear] = useState(now.getFullYear());
   const [showTable, setShowTable] = useState(false);
 
-  // Generar años disponibles (año actual -2 hasta +5)
-  const YEARS = Array.from({ length: 8 }, (_, i) => {
-    const y = currentYear - 2 + i;
-    return { value: y.toString(), label: y.toString() };
-  });
+  const goToPrevMonth = () => {
+    if (selectedMonth === 0) {
+      setSelectedMonth(11);
+      setSelectedYear(y => y - 1);
+    } else {
+      setSelectedMonth(m => m - 1);
+    }
+  };
+
+  const goToNextMonth = () => {
+    if (selectedMonth === 11) {
+      setSelectedMonth(0);
+      setSelectedYear(y => y + 1);
+    } else {
+      setSelectedMonth(m => m + 1);
+    }
+  };
 
   const { data: credits = [], isLoading: loadingCredits } = useQuery({
     queryKey: ['credits'],
@@ -61,8 +71,8 @@ export default function SabanaPagos() {
       const startDate = new Date(credit.start_date);
       const month24Date = new Date(startDate);
       month24Date.setMonth(month24Date.getMonth() + 24);
-      return month24Date.getMonth() === parseInt(selectedMonth) &&
-             month24Date.getFullYear() === parseInt(selectedYear);
+      return month24Date.getMonth() === selectedMonth &&
+             month24Date.getFullYear() === selectedYear;
     });
   }, [credits, selectedMonth, selectedYear]);
 
@@ -85,39 +95,31 @@ export default function SabanaPagos() {
         <div className="space-y-4 lg:col-span-1">
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
-              <p className="text-sm text-slate-600 mb-2">Filtrar por Año:</p>
-              <Select value={selectedYear} onValueChange={setSelectedYear}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {YEARS.map(year => (
-                    <SelectItem key={year.value} value={year.value}>
-                      {year.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-sm text-slate-600 mb-2 mt-4">Filtrar por Mes:</p>
-              <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MONTHS.map(month => (
-                    <SelectItem key={month.value} value={month.value}>
-                      {month.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <p className="text-sm text-slate-600 mb-3 font-medium">Período seleccionado:</p>
+              <div className="flex items-center justify-between gap-2">
+                <Button variant="outline" size="icon" onClick={goToPrevMonth}>
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <div className="text-center flex-1">
+                  <p className="font-bold text-lg text-slate-900 capitalize">
+                    {MONTHS[selectedMonth].label}
+                  </p>
+                  <p className="text-sm text-slate-500">{selectedYear}</p>
+                </div>
+                <Button variant="outline" size="icon" onClick={goToNextMonth}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <Button variant="ghost" size="sm" className="w-full mt-3 text-emerald-700" onClick={() => { setSelectedMonth(now.getMonth()); setSelectedYear(now.getFullYear()); }}>
+                Mes actual
+              </Button>
             </CardContent>
           </Card>
 
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
               <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Clientes {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
+                Clientes {MONTHS[selectedMonth].label} {selectedYear}
               </p>
               <p className="text-4xl font-bold text-emerald-600 mt-2">
                 {clientsForMonth.length}
@@ -134,7 +136,7 @@ export default function SabanaPagos() {
           <Card className="border-0 shadow-sm">
             <CardContent className="pt-6">
               <p className="text-xs text-slate-500 uppercase tracking-wide">
-                Monto Total {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
+                Monto Total {MONTHS[selectedMonth].label} {selectedYear}
               </p>
               <p className="text-4xl font-bold text-emerald-600 mt-2">
                 {formatCurrency(totalAmountForMonth)}
@@ -152,7 +154,7 @@ export default function SabanaPagos() {
         <Card className="border-0 shadow-sm">
           <CardContent className="pt-6">
             <h3 className="font-semibold text-slate-900 mb-4">
-              Clientes con renovación en {MONTHS[parseInt(selectedMonth)].label} {selectedYear}
+              Clientes con renovación en {MONTHS[selectedMonth].label} {selectedYear}
             </h3>
             {clientsForMonth.length === 0 ? (
               <p className="text-slate-500 text-sm py-4 text-center">No hay clientes para este mes.</p>
