@@ -102,6 +102,11 @@ export default function AdminPanel() {
     queryFn: () => base44.entities.AuditLog.list('-created_date', 20),
   });
 
+  const { data: pendingInvitations = [] } = useQuery({
+    queryKey: ['pending-invitations'],
+    queryFn: () => base44.entities.PendingInvitation.list('-created_date'),
+  });
+
   const { data: userAuditLogs = [] } = useQuery({
     queryKey: ['admin-user-auditlogs', activityUser?.email],
     queryFn: () => base44.entities.AuditLog.filter({ changed_by: activityUser?.email }, '-created_date', 50),
@@ -125,12 +130,13 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      await base44.users.inviteUser(inviteEmail, inviteRole);
+      const res = await base44.functions.invoke('inviteUserAdmin', { email: inviteEmail, role: inviteRole });
+      if (res.data?.error) throw new Error(res.data.error);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      toast.success(`Invitación enviada a ${inviteEmail}`);
-      handleCloseInvite();
+      queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+      setInviteSent(true);
     } catch (err) {
-      toast.error('Error: ' + (err?.message || 'intenta de nuevo'));
+      toast.error('Error al enviar invitación: ' + (err?.response?.data?.error || err?.message || 'intenta de nuevo'));
     }
     setLoading(false);
   };
@@ -138,7 +144,7 @@ export default function AdminPanel() {
   const handleCloseInvite = () => {
     setInviteOpen(false);
     setInviteEmail('');
-    setInviteRole('admin');
+    setInviteRole('user');
     setInviteSent(false);
   };
 
@@ -375,6 +381,62 @@ export default function AdminPanel() {
               )}
             </CardContent>
           </Card>
+
+          {/* Pending Invitations */}
+          <Card className="border-0 shadow-sm dark:bg-slate-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base dark:text-white flex items-center gap-2">
+                <Mail className="h-4 w-4 text-emerald-600" />
+                Invitaciones enviadas
+                {pendingInvitations.filter(i => i.status === 'Pendiente').length > 0 && (
+                  <span className="bg-amber-500 text-white text-xs rounded-full px-1.5 py-0.5 leading-none">
+                    {pendingInvitations.filter(i => i.status === 'Pendiente').length} pendientes
+                  </span>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              {pendingInvitations.length === 0 ? (
+                <p className="text-slate-400 text-center py-8 text-sm">No hay invitaciones enviadas</p>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {pendingInvitations.map(inv => {
+                    const rc = ROLE_CONFIG[inv.role] || ROLE_CONFIG.user;
+                    const statusColor = inv.status === 'Pendiente'
+                      ? 'bg-amber-100 text-amber-700'
+                      : inv.status === 'Aceptada'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-slate-100 text-slate-500';
+                    return (
+                      <div key={inv.id} className="flex items-center gap-3 px-4 py-3">
+                        <div className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                          {inv.email?.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-slate-800 dark:text-white truncate">{inv.email}</p>
+                          <p className="text-xs text-slate-400">Invitado por {inv.invited_by_name || inv.invited_by} · {formatDate(inv.created_date)}</p>
+                        </div>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${rc.color}`}>{rc.label}</span>
+                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor}`}>{inv.status}</span>
+                        {inv.status === 'Pendiente' && (
+                          <Button
+                            variant="ghost" size="icon" className="h-7 w-7 flex-shrink-0"
+                            onClick={async () => {
+                              await base44.entities.PendingInvitation.update(inv.id, { status: 'Cancelada' });
+                              queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+                            }}
+                            title="Cancelar invitación"
+                          >
+                            <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -544,14 +606,9 @@ export default function AdminPanel() {
                 <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
                 <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a</p>
                 <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">{inviteEmail}</p>
+                <p className="text-xs text-slate-400 mt-2">El usuario puede registrarse desde el portal con Google o email.</p>
               </div>
-              {inviteRole !== 'admin' && (
-                <div className="w-full rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-700 dark:text-amber-300 text-left flex gap-2">
-                  <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                  <span>Recuerda: cuando acepte la invitación, entra a <strong>Usuarios</strong> y cámbialo al rol <strong>{ROLE_CONFIG[inviteRole]?.label || inviteRole}</strong>.</span>
-                </div>
-              )}
-              <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700 mt-2">
+              <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700">
                 Cerrar
               </Button>
             </div>

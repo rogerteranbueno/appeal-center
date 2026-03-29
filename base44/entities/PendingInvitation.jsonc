@@ -1,0 +1,37 @@
+{
+  "name": "PendingInvitation",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Email del invitado"
+    },
+    "role": {
+      "type": "string",
+      "description": "Rol asignado"
+    },
+    "invited_by": {
+      "type": "string",
+      "description": "Email del admin que invit\u00f3"
+    },
+    "invited_by_name": {
+      "type": "string",
+      "description": "Nombre del admin que invit\u00f3"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pendiente",
+        "Aceptada",
+        "Cancelada"
+      ],
+      "default": "Pendiente",
+      "description": "Estado de la invitaci\u00f3n"
+    }
+  },
+  "required": [
+    "email",
+    "role",
+    "invited_by"
+  ]
+}
