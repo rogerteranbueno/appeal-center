@@ -128,8 +128,10 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      const res = await base44.functions.invoke('inviteUser', { email: inviteEmail, role: inviteRole });
-      if (res?.data?.error) throw new Error(res.data.error);
+      // Invite via SDK directly (frontend has the admin auth token)
+      await base44.users.inviteUser(inviteEmail, inviteRole);
+      // Send email via backend (just for the nice welcome email)
+      await base44.functions.invoke('sendInviteEmail', { email: inviteEmail, role: inviteRole });
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setInviteSent(true);
     } catch (err) {
@@ -592,14 +594,19 @@ export default function AdminPanel() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={handleCloseInvite}>Cancelar</Button>
-                <Button onClick={handleInvite} disabled={loading || !inviteEmail || !isValidEmail(inviteEmail)} className="bg-emerald-600 hover:bg-emerald-700 min-w-[140px]">
+                <Button variant="outline" onClick={handleCloseInvite} disabled={loading}>Cancelar</Button>
+                <Button onClick={handleInvite} disabled={loading || !inviteEmail || !isValidEmail(inviteEmail)} className="bg-emerald-600 hover:bg-emerald-700 min-w-[160px]">
                   {loading ? (
                     <span className="flex items-center gap-2">
                       <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Enviando...
+                      Enviando invitación...
                     </span>
-                  ) : 'Enviar invitación'}
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Mail className="h-4 w-4" />
+                      Enviar invitación
+                    </span>
+                  )}
                 </Button>
               </DialogFooter>
             </>

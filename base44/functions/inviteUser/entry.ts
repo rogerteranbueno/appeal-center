@@ -9,17 +9,11 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
-    // Verify the caller is an admin
-    const user = await base44.auth.me();
-    if (!user || user.role !== 'admin') {
-      return Response.json({ error: 'Solo administradores pueden invitar usuarios' }, { status: 403 });
-    }
+    // Invite user
+    await base44.auth.inviteUser(email, role);
 
-    // Invite user using service role
-    await base44.asServiceRole.auth.inviteUser(email, role);
-
-    // Send invitation email via Base44 built-in SendEmail integration
-    await base44.integrations.Core.SendEmail({
+    // Send invitation email via Base44 built-in SendEmail (service role)
+    await base44.asServiceRole.integrations.Core.SendEmail({
       to: email,
       from_name: 'Portal Makleri',
       subject: '¡Te han invitado al Portal Makleri!',
@@ -32,8 +26,6 @@ Deno.serve(async (req) => {
     <tr>
       <td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
-          
-          <!-- Header -->
           <tr>
             <td style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);padding:40px 40px 32px;text-align:center;">
               <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 28px;margin-bottom:16px;">
@@ -44,17 +36,13 @@ Deno.serve(async (req) => {
               <p style="color:#a7f3d0;font-size:15px;margin:8px 0 0;">Has sido invitado a unirte al Portal Makleri</p>
             </td>
           </tr>
-
-          <!-- Body -->
           <tr>
             <td style="padding:40px;">
               <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 16px;">Hola,</p>
               <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 24px;">
-                Un administrador te ha invitado a unirte al <strong style="color:#065f46;">Portal Makleri</strong> 
+                Un administrador te ha invitado a unirte al <strong style="color:#065f46;">Portal Makleri</strong>
                 con el rol de <span style="display:inline-block;background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-weight:600;font-size:14px;">${role}</span>.
               </p>
-
-              <!-- Features -->
               <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:8px;padding:0;margin-bottom:32px;">
                 <tr><td style="padding:20px 24px;">
                   <p style="color:#64748b;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Con tu acceso podrás:</p>
@@ -63,39 +51,32 @@ Deno.serve(async (req) => {
                   <p style="color:#374151;font-size:14px;margin:4px 0;">✓ Acceder a reportes y seguimiento</p>
                 </td></tr>
               </table>
-
-              <!-- CTA Button -->
               <div style="text-align:center;margin-bottom:32px;">
-                <a href="https://portal-makleri.base44.app" 
+                <a href="https://portal-makleri.base44.app"
                    style="display:inline-block;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:8px;text-decoration:none;letter-spacing:0.5px;box-shadow:0 4px 12px rgba(5,150,105,0.35);">
                   Acceder al Portal →
                 </a>
               </div>
-
               <p style="color:#9ca3af;font-size:13px;text-align:center;margin:0;">
                 Si tienes algún problema para acceder, contacta a tu administrador.
               </p>
             </td>
           </tr>
-
-          <!-- Footer -->
           <tr>
             <td style="background:#064e3b;padding:20px 40px;text-align:center;">
               <p style="color:#6ee7b7;font-size:12px;margin:0;font-weight:600;">Portal Makleri · Sistema de Gestión de Créditos</p>
               <p style="color:#34d399;font-size:11px;margin:4px 0 0;opacity:0.7;">Este es un correo automático, por favor no respondas.</p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>
   </table>
 </body>
-</html>
-      `,
+</html>`,
     });
 
-    console.log('Email enviado correctamente a:', email);
+    console.log('Invitación y email enviados a:', email);
     return Response.json({ success: true });
   } catch (error) {
     console.error('inviteUser error:', error.message);
