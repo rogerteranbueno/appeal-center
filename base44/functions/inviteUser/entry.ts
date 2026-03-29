@@ -9,8 +9,8 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
-    // Invite user via base44 (uses service role internally)
-    await base44.users.inviteUser(email, role);
+    // Invite user — must use user auth context (admin caller)
+    await base44.auth.inviteUser(email, role);
 
     // Send invitation email via Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');

@@ -128,9 +128,7 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      // Use backend function to bypass admin-only restriction for developer role
-      const baseRole = inviteRole === 'admin' ? 'admin' : 'user';
-      const res = await base44.functions.invoke('inviteUser', { email: inviteEmail, role: baseRole });
+      const res = await base44.functions.invoke('inviteUser', { email: inviteEmail, role: inviteRole });
       if (res?.data?.error) throw new Error(res.data.error);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       setInviteSent(true);
