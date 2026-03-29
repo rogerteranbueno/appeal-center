@@ -23,6 +23,8 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           from: 'Portal Makleri <onboarding@resend.dev>',
+          // NOTE: While Resend domain is unverified, 'to' must be your verified email.
+          // After verifying a domain at resend.com/domains, change 'from' to noreply@yourdomain.com
           to: [email],
           subject: '¡Te han invitado al Portal Makleri!',
           html: `
