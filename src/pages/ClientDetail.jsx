@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -67,7 +67,7 @@ export default function ClientDetail() {
   const clientId = urlParams.get('id');
   const queryClient = useQueryClient();
   const { logChange } = useAuditLog();
-  const { can, isAdmin } = usePermissions();
+  const { can, isAdmin, isAsesor, currentUser } = usePermissions();
 
   const [accessFormOpen, setAccessFormOpen] = useState(false);
   const [creditFormOpen, setCreditFormOpen] = useState(false);
@@ -106,6 +106,14 @@ export default function ClientDetail() {
     queryKey: ['advisors'],
     queryFn: () => base44.entities.Advisor.list()
   });
+
+  // Asesor: verificar que este cliente le pertenece
+  const myAdvisor = useMemo(() => {
+    if (!isAsesor || !currentUser || advisors.length === 0) return null;
+    return advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name) || null;
+  }, [isAsesor, currentUser, advisors]);
+
+  const isMyClient = !isAsesor || (myAdvisor && client?.advisor_id === myAdvisor.id);
 
   const { data: communications = [] } = useQuery({
     queryKey: ['communications', clientId],
@@ -215,6 +223,18 @@ export default function ClientDetail() {
         <p className="text-slate-500">Cliente no encontrado</p>
         <Link to={createPageUrl('Clients')}>
           <Button variant="link" className="mt-2">Volver a clientes</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  // Si es asesor y el cliente no le pertenece, bloquear acceso
+  if (isAsesor && myAdvisor && !isMyClient) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-slate-500">No tienes acceso a este cliente.</p>
+        <Link to={createPageUrl('Clients')}>
+          <Button variant="link" className="mt-2">Volver a mis clientes</Button>
         </Link>
       </div>
     );
@@ -374,14 +394,16 @@ export default function ClientDetail() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-lg">Historial de Créditos</CardTitle>
               <div className="flex gap-2">
-                <Button 
-                  onClick={() => { setEditingCredit(null); setCreditFormOpen(true); }}
-                  className="bg-emerald-600 hover:bg-emerald-700"
-                  size="sm"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nuevo Crédito
-                </Button>
+                {can('credits', 'create') && (
+                  <Button 
+                    onClick={() => { setEditingCredit(null); setCreditFormOpen(true); }}
+                    className="bg-emerald-600 hover:bg-emerald-700"
+                    size="sm"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nuevo Crédito
+                  </Button>
+                )}
               </div>
             </CardHeader>
 
@@ -411,7 +433,7 @@ export default function ClientDetail() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            {credit.status === 'En Proceso' || credit.status === 'En espera de saldos' ? (
+                            {can('credits', 'edit') && (credit.status === 'En Proceso' || credit.status === 'En espera de saldos') && (
                               <Button 
                                 variant="outline" 
                                 size="sm"
@@ -423,7 +445,7 @@ export default function ClientDetail() {
                                 <Clipboard className="h-4 w-4 mr-1" />
                                 Bitácora
                               </Button>
-                            ) : null}
+                            )}
                             {credit.status === 'Autorizado' && (
                               <Button 
                                 variant="outline" 
@@ -438,20 +460,24 @@ export default function ClientDetail() {
                                 Contrato IA
                               </Button>
                             )}
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              onClick={() => { setEditingCredit(credit); setCreditFormOpen(true); }}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              onClick={() => setDeleteItem({ type: 'credit', id: credit.id, name: credit.product_type })}
-                            >
-                              <Trash2 className="h-4 w-4 text-red-500" />
-                            </Button>
+                            {can('credits', 'edit') && (
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                onClick={() => { setEditingCredit(credit); setCreditFormOpen(true); }}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                            )}
+                            {can('credits', 'delete') && (
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                onClick={() => setDeleteItem({ type: 'credit', id: credit.id, name: credit.product_type })}
+                              >
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            )}
                           </div>
                         </div>
                         
