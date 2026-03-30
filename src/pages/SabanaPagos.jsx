@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/components/permissions/usePermissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 export default function SabanaPagos() {
   const now = new Date();
+  const { isAsesor, currentUser } = usePermissions();
 
   // Filtros de fecha y búsqueda
   const [filterDateFrom, setFilterDateFrom] = useState('');
@@ -42,17 +44,28 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  // Todos los créditos autorizados que alcanzan mes 24
+  // Si es Asesor, encontrar su registro en advisors
+  const myAdvisorId = useMemo(() => {
+    if (!isAsesor || !currentUser) return null;
+    const found = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
+    return found?.id || null;
+  }, [isAsesor, currentUser, advisors]);
+
+  // Todos los créditos autorizados que alcanzan mes 24 (filtrados por asesor si aplica)
   const allRenewals = useMemo(() => {
     return credits
-      .filter(credit => credit.start_date && credit.status === 'Autorizado')
+      .filter(credit => {
+        if (!credit.start_date || credit.status !== 'Autorizado') return false;
+        if (isAsesor && myAdvisorId && credit.advisor_id !== myAdvisorId) return false;
+        return true;
+      })
       .map(credit => {
         const startDate = new Date(credit.start_date);
         const month24Date = new Date(startDate);
         month24Date.setMonth(month24Date.getMonth() + 24);
         return { ...credit, month24Date };
       });
-  }, [credits]);
+  }, [credits, isAsesor, myAdvisorId]);
 
   // Aplicar filtros
   const filteredRenewals = useMemo(() => {

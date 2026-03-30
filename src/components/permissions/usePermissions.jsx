@@ -63,9 +63,9 @@ const ROLE_PERMISSIONS = {
     comisiones:    { view: false },
   },
   'Asesor': {
-    clients:       { view: true,  create: false, edit: false, delete: false },
+    clients:       { view: true,  create: true,  edit: false, delete: false },
     credits:       { view: true,  create: false, edit: false, delete: false },
-    advisors:      { view: false, create: false, edit: false, delete: false },
+    advisors:      { view: true,  create: false, edit: false, delete: false },
     tasks:         { view: false, create: false, edit: false, delete: false },
     documents:     { view: true,  create: false, edit: false, delete: false },
     workflows:     { view: false, create: false, edit: false, delete: false },
@@ -75,7 +75,9 @@ const ROLE_PERMISSIONS = {
     reports:       { download: false },
     client_accesses:{ view: false },
     mesa_control:  { view: false },
-    comisiones:    { view: true  },
+    comisiones:    { view: false },
+    renovaciones:  { view: true  },
+    cumpleanos:    { view: true  },
   },
   // Roles creados desde RolesAdmin (base de datos) — deben coincidir exactamente
   'Administrador': {

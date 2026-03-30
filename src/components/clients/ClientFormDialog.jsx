@@ -20,6 +20,7 @@ import { Loader2, AlertTriangle, UserCheck } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { usePermissions } from '@/components/permissions/usePermissions';
 
 const INITIAL_STATE = {
   full_name: '',
@@ -40,6 +41,7 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
   const [formData, setFormData] = useState(INITIAL_STATE);
   const [saving, setSaving] = useState(false);
   const [duplicateClient, setDuplicateClient] = useState(null);
+  const { isAsesor, currentUser } = usePermissions();
 
   // Check for duplicate CURP
   const handleCurpChange = (value) => {
@@ -71,9 +73,17 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
         notes: client.notes || ''
       });
     } else {
-      setFormData(INITIAL_STATE);
+      // Si es Asesor, pre-seleccionar su propio registro
+      if (isAsesor && currentUser && advisors.length > 0) {
+        const myAdvisor = advisors.find(
+          a => a.email === currentUser.email || a.name === currentUser.full_name
+        );
+        setFormData({ ...INITIAL_STATE, advisor_id: myAdvisor?.id || '' });
+      } else {
+        setFormData(INITIAL_STATE);
+      }
     }
-  }, [client, open]);
+  }, [client, open, isAsesor, currentUser, advisors]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -248,20 +258,26 @@ export default function ClientFormDialog({ open, onOpenChange, client, advisors 
 
             <div>
               <Label htmlFor="advisor_id">Asesor que refirió</Label>
-              <Select
-                value={formData.advisor_id || 'none'}
-                onValueChange={(v) => setFormData({...formData, advisor_id: v === 'none' ? '' : v})}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Sin asesor asignado" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Sin asesor</SelectItem>
-                  {advisors.map(a => (
-                    <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {isAsesor ? (
+                <div className="mt-1 flex h-9 w-full rounded-md border border-input bg-slate-50 px-3 py-1 text-sm items-center text-slate-600">
+                  {advisors.find(a => a.id === formData.advisor_id)?.name || currentUser?.full_name || 'Tu nombre'}
+                </div>
+              ) : (
+                <Select
+                  value={formData.advisor_id || 'none'}
+                  onValueChange={(v) => setFormData({...formData, advisor_id: v === 'none' ? '' : v})}
+                >
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Sin asesor asignado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Sin asesor</SelectItem>
+                    {advisors.map(a => (
+                      <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             <div className="md:col-span-2">

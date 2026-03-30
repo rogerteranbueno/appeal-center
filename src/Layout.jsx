@@ -21,6 +21,7 @@ import ThemeToggle from '@/components/layout/ThemeToggle';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import NotesPanel from '@/components/layout/NotesPanel';
 import { usePermissions } from '@/components/permissions/usePermissions';
+
 import InitialUsersSetup from '@/components/admin/InitialUsersSetup';
 import GlobalSearchBar from '@/components/search/GlobalSearchBar';
 import NavItem from '@/components/layout/NavItem';
@@ -31,7 +32,7 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
   const location = useLocation();
-  const { can, isAdmin } = usePermissions();
+  const { can, isAdmin, isAsesor } = usePermissions();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -70,7 +71,7 @@ export default function Layout({ children, currentPageName }) {
   const navigation = [
   { name: 'Mesa de Control', page: 'MesaControl', icon: ClipboardList, requirePermission: { entity: 'mesa_control', action: 'view' } },
   { name: 'Comisiones', page: 'Comisiones', icon: DollarSign, requirePermission: { entity: 'comisiones', action: 'view' } },
-  { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' } },
+  { name: 'Asesores', page: 'Advisors', icon: UserCog, requirePermission: { entity: 'advisors', action: 'view' }, hideForAsesor: true },
   { name: 'Clientes', page: 'Clients', icon: Users, requirePermission: { entity: 'clients', action: 'view' } },
   { name: 'Reportes', page: 'Reportes', icon: BarChart3, requirePermission: { entity: 'reports', action: 'download' } },
   { name: 'Roles', page: 'RolesAdmin', icon: Key, adminOnly: true },
@@ -143,6 +144,7 @@ export default function Layout({ children, currentPageName }) {
             {navigation.map((item) => {
               if (item.adminOnly && !isAdmin) return null;
               if (item.hideFor && item.hideFor.includes(user?.role)) return null;
+              if (item.hideForAsesor && isAsesor) return null;
               if (item.requirePermission && !can(item.requirePermission.entity, item.requirePermission.action)) return null;
               const isActive = currentPageName === item.page;
               return (

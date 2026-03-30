@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/components/permissions/usePermissions';
 import { Cake, Phone, ArrowLeft, Search } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -33,11 +34,33 @@ const MONTHS = [
 export default function Birthdays() {
   const currentMonth = new Date().getMonth();
   const [selectedMonth, setSelectedMonth] = useState(currentMonth.toString());
+  const { isAsesor, currentUser } = usePermissions();
 
-  const { data: clients = [], isLoading } = useQuery({
+  const { data: allClients = [], isLoading } = useQuery({
     queryKey: ['clients'],
     queryFn: () => base44.entities.Client.list()
   });
+
+  const { data: credits = [] } = useQuery({
+    queryKey: ['credits'],
+    queryFn: () => base44.entities.Credit.list(),
+    enabled: isAsesor,
+  });
+
+  const { data: advisors = [] } = useQuery({
+    queryKey: ['advisors'],
+    queryFn: () => base44.entities.Advisor.list(),
+    enabled: isAsesor,
+  });
+
+  // Si es Asesor, filtrar solo sus clientes
+  const clients = useMemo(() => {
+    if (!isAsesor || !currentUser) return allClients;
+    const myAdvisor = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
+    if (!myAdvisor) return [];
+    const myClientIds = new Set(credits.filter(c => c.advisor_id === myAdvisor.id).map(c => c.client_id));
+    return allClients.filter(c => myClientIds.has(c.id));
+  }, [allClients, isAsesor, currentUser, advisors, credits]);
 
   const filteredClients = clients.filter(client => {
     if (!client.birth_date) return false;

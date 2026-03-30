@@ -6,7 +6,7 @@ import {
   BarChart3, Bell, Lightbulb, History, ChevronRight,
   UserPlus, Trash2, RefreshCw, AlertTriangle, Check,
   Mail, ChevronDown, Search, CalendarDays, Clock,
-  AtSign, Phone, Chrome, UserCog
+  AtSign, Phone, Chrome, UserCog, Pencil
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -76,6 +76,10 @@ export default function AdminPanel() {
   const [manualEmail, setManualEmail] = useState('');
   const [manualRole, setManualRole] = useState('user');
   const [manualLoading, setManualLoading] = useState(false);
+  // Edit invitation
+  const [editInvOpen, setEditInvOpen] = useState(false);
+  const [editInv, setEditInv] = useState(null);
+  const [editInvLoading, setEditInvLoading] = useState(false);
 
   const isDeveloper = userRole === 'developer';
 
@@ -168,6 +172,21 @@ export default function AdminPanel() {
     setManualEmail('');
     setManualRole('user');
     setManualLoading(false);
+  };
+
+  const handleEditInv = async () => {
+    if (!editInv) return;
+    setEditInvLoading(true);
+    await base44.entities.PendingInvitation.update(editInv.id, {
+      email: editInv.email,
+      name: editInv.name,
+      role: editInv.role,
+    });
+    queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+    toast.success('Invitación actualizada');
+    setEditInvOpen(false);
+    setEditInv(null);
+    setEditInvLoading(false);
   };
 
   const handleCloseInvite = () => {
@@ -455,18 +474,27 @@ export default function AdminPanel() {
                         </div>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${rc.color}`}>{rc.label}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColor}`}>{inv.status}</span>
-                        {inv.status === 'Pendiente' && (
+                        <div className="flex gap-1 flex-shrink-0">
                           <Button
-                            variant="ghost" size="icon" className="h-7 w-7 flex-shrink-0"
-                            onClick={async () => {
-                              await base44.entities.PendingInvitation.update(inv.id, { status: 'Cancelada' });
-                              queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
-                            }}
-                            title="Cancelar invitación"
+                            variant="ghost" size="icon" className="h-7 w-7"
+                            onClick={() => { setEditInv({ ...inv }); setEditInvOpen(true); }}
+                            title="Editar invitación"
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                            <Pencil className="h-3.5 w-3.5 text-slate-400" />
                           </Button>
-                        )}
+                          {inv.status === 'Pendiente' && (
+                            <Button
+                              variant="ghost" size="icon" className="h-7 w-7"
+                              onClick={async () => {
+                                await base44.entities.PendingInvitation.update(inv.id, { status: 'Cancelada' });
+                                queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+                              }}
+                              title="Cancelar invitación"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -773,6 +801,64 @@ export default function AdminPanel() {
                   Guardando...
                 </span>
               ) : 'Agregar usuario'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Invitation Dialog */}
+      <Dialog open={editInvOpen} onOpenChange={open => { if (!open) { setEditInvOpen(false); setEditInv(null); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5 text-emerald-600" />
+              Editar invitación
+            </DialogTitle>
+          </DialogHeader>
+          {editInv && (
+            <div className="space-y-4 py-2">
+              <div>
+                <Label>Nombre</Label>
+                <Input
+                  value={editInv.name || ''}
+                  onChange={e => setEditInv({ ...editInv, name: e.target.value })}
+                  className="mt-1"
+                  placeholder="Nombre del usuario"
+                />
+              </div>
+              <div>
+                <Label>Email *</Label>
+                <Input
+                  type="email"
+                  value={editInv.email || ''}
+                  onChange={e => setEditInv({ ...editInv, email: e.target.value })}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label>Rol</Label>
+                <Select value={editInv.role} onValueChange={v => setEditInv({ ...editInv, role: v })}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ALL_ROLES.map(r => (
+                      <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setEditInvOpen(false); setEditInv(null); }} disabled={editInvLoading}>Cancelar</Button>
+            <Button onClick={handleEditInv} disabled={editInvLoading || !editInv?.email} className="bg-emerald-600 hover:bg-emerald-700">
+              {editInvLoading ? (
+                <span className="flex items-center gap-2">
+                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Guardando...
+                </span>
+              ) : 'Guardar cambios'}
             </Button>
           </DialogFooter>
         </DialogContent>
