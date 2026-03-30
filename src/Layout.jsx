@@ -59,13 +59,13 @@ export default function Layout({ children, currentPageName }) {
   }, []);
 
   // Si el usuario no tiene acceso a Mesa de Control y está en la raíz, redirigir a Clients
+  const needsRedirect = !loadingPerms && permUser && !isUnknownRole && location.pathname === '/' && !can('mesa_control', 'view') && can('clients', 'view');
+
   useEffect(() => {
-    if (!loadingPerms && permUser && !isUnknownRole && location.pathname === '/') {
-      if (!can('mesa_control', 'view') && can('clients', 'view')) {
-        navigate('/Clients', { replace: true });
-      }
+    if (needsRedirect) {
+      navigate('/Clients', { replace: true });
     }
-  }, [loadingPerms, permUser, isUnknownRole, location.pathname]);
+  }, [needsRedirect]);
 
   const toggleDarkMode = (dark) => {
     setIsDark(dark);
@@ -211,7 +211,11 @@ export default function Layout({ children, currentPageName }) {
       {/* Main content */}
       <main className="lg:ml-64 min-h-screen pt-16 lg:pt-14">
         <div className="p-4 lg:p-6">
-          {isUnknownRole ? (
+          {(loadingPerms || needsRedirect) && !isUnknownRole ? (
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="w-8 h-8 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
+            </div>
+          ) : isUnknownRole ? (
             <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
               <div className="h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                 <Key className="h-8 w-8 text-slate-400" />
