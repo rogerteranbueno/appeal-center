@@ -44,11 +44,11 @@ export default function SabanaPagos() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  // Si es Asesor, encontrar su registro en advisors
+  // Si es Asesor, encontrar su ID de asesor para filtrar solo sus créditos
   const myAdvisorId = useMemo(() => {
     if (!isAsesor || !currentUser) return null;
     const found = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
-    return found?.id || null;
+    return found?.id ?? null;
   }, [isAsesor, currentUser, advisors]);
 
   // Todos los créditos autorizados que alcanzan mes 24 (filtrados por asesor si aplica)

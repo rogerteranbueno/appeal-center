@@ -41,26 +41,19 @@ export default function Birthdays() {
     queryFn: () => base44.entities.Client.list()
   });
 
-  const { data: credits = [] } = useQuery({
-    queryKey: ['credits'],
-    queryFn: () => base44.entities.Credit.list(),
-    enabled: isAsesor,
-  });
-
   const { data: advisors = [] } = useQuery({
     queryKey: ['advisors'],
     queryFn: () => base44.entities.Advisor.list(),
     enabled: isAsesor,
   });
 
-  // Si es Asesor, filtrar solo sus clientes
+  // Si es Asesor, filtrar solo sus clientes por advisor_id directo
   const clients = useMemo(() => {
     if (!isAsesor || !currentUser) return allClients;
     const myAdvisor = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
     if (!myAdvisor) return [];
-    const myClientIds = new Set(credits.filter(c => c.advisor_id === myAdvisor.id).map(c => c.client_id));
-    return allClients.filter(c => myClientIds.has(c.id));
-  }, [allClients, isAsesor, currentUser, advisors, credits]);
+    return allClients.filter(c => c.advisor_id === myAdvisor.id);
+  }, [allClients, isAsesor, currentUser, advisors]);
 
   const filteredClients = clients.filter(client => {
     if (!client.birth_date) return false;
@@ -75,7 +68,7 @@ export default function Birthdays() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link to={createPageUrl('MesaControl')}>
+        <Link to={isAsesor ? '/Clients' : createPageUrl('MesaControl')}>
           <button className="p-2 hover:bg-slate-100 rounded-lg">
             <ArrowLeft className="h-5 w-5" />
           </button>

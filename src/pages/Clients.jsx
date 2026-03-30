@@ -62,14 +62,13 @@ export default function Clients() {
     queryFn: () => base44.entities.Advisor.list()
   });
 
-  // Si el usuario es Asesor, solo puede ver clientes que tienen créditos con su nombre
+  // Si el usuario es Asesor, solo puede ver sus propios clientes (por advisor_id en el cliente)
   const clients = React.useMemo(() => {
     if (!isAsesor || !currentUser) return allClients;
     const advisorRecord = advisors.find(a => a.email === currentUser.email || a.name === currentUser.full_name);
     if (!advisorRecord) return [];
-    const advisorClientIds = new Set(credits.filter(c => c.advisor_id === advisorRecord.id).map(c => c.client_id));
-    return allClients.filter(c => advisorClientIds.has(c.id));
-  }, [allClients, credits, advisors, isAsesor, currentUser]);
+    return allClients.filter(c => c.advisor_id === advisorRecord.id);
+  }, [allClients, advisors, isAsesor, currentUser]);
 
   const createMutation = useMutation({
     mutationFn: async (data) => {
