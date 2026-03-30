@@ -160,15 +160,19 @@ export function usePermissions() {
   }, []);
 
   const getPermissions = () => {
-    if (!currentUser) return ROLE_PERMISSIONS['Asesor'];
+    if (!currentUser) return {}; // Sin permisos si no hay usuario
     const role = currentUser.role;
     if (role === 'admin' || role === 'Administrador') return ROLE_PERMISSIONS['Administrador'];
     if (role === 'developer') return ROLE_PERMISSIONS['developer'];
-    return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS['Asesor'];
+    // Roles conocidos del sistema
+    if (ROLE_PERMISSIONS[role]) return ROLE_PERMISSIONS[role];
+    // Rol 'user' o cualquier rol no reconocido → sin acceso
+    return {};
   };
 
   const can = (entity, action) => {
-    if (loading) return true;
+    if (loading) return false; // No mostrar nada mientras carga
+    if (!currentUser) return false;
     const perms = getPermissions();
     return perms?.[entity]?.[action] || false;
   };
@@ -176,10 +180,13 @@ export function usePermissions() {
   const canAny = (entity, actions) => actions.some(action => can(entity, action));
   const canAll = (entity, actions) => actions.every(action => can(entity, action));
 
+  const KNOWN_ROLES = ['admin', 'Administrador', 'developer', 'Mesa de Control', 'Asistente de Dirección', 'Asesor', 'Coordinador', 'Editor', 'Visualizador'];
   const isAdmin = ['admin', 'Administrador', 'developer'].includes(currentUser?.role);
   const isAsesor = currentUser?.role === 'Asesor';
   const isMesaControl = currentUser?.role === 'Mesa de Control';
   const isAsistente = currentUser?.role === 'Asistente de Dirección';
+  // Usuario con rol no reconocido (ej: 'user') → sin acceso a nada
+  const isUnknownRole = !!currentUser && !KNOWN_ROLES.includes(currentUser?.role);
 
   return {
     currentUser,
@@ -191,6 +198,7 @@ export function usePermissions() {
     isAsesor,
     isMesaControl,
     isAsistente,
+    isUnknownRole,
     userRole: currentUser?.role,
   };
 }

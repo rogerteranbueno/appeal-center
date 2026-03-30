@@ -32,7 +32,7 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
   const location = useLocation();
-  const { can, isAdmin, isAsesor } = usePermissions();
+  const { can, isAdmin, isAsesor, isUnknownRole, loading: loadingPerms } = usePermissions();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -197,7 +197,25 @@ export default function Layout({ children, currentPageName }) {
       {/* Main content */}
       <main className="lg:ml-64 min-h-screen pt-16 lg:pt-14">
         <div className="p-4 lg:p-6">
-          {children}
+          {isUnknownRole ? (
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
+              <div className="h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <Key className="h-8 w-8 text-slate-400" />
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-slate-800 dark:text-white">Sin acceso asignado</h2>
+                <p className="text-slate-500 dark:text-slate-400 mt-2 max-w-sm">
+                  Tu cuenta aún no tiene un rol asignado. Contacta a un administrador para que te asigne los permisos correspondientes.
+                </p>
+              </div>
+              <button
+                onClick={() => base44.auth.logout()}
+                className="text-sm text-emerald-600 hover:underline mt-2"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          ) : children}
         </div>
       </main>
 
