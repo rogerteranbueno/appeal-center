@@ -32,7 +32,7 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
   const location = useLocation();
-  const { can, isAdmin, isAsesor, isUnknownRole, loading: loadingPerms } = usePermissions();
+  const { can, isAdmin, isAsesor, isUnknownRole, loading: loadingPerms, currentUser: permUser } = usePermissions();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -60,12 +60,12 @@ export default function Layout({ children, currentPageName }) {
 
   // Si el usuario no tiene acceso a Mesa de Control y está en la raíz, redirigir a Clients
   useEffect(() => {
-    if (!loadingPerms && !isUnknownRole && location.pathname === '/') {
+    if (!loadingPerms && permUser && !isUnknownRole && location.pathname === '/') {
       if (!can('mesa_control', 'view') && can('clients', 'view')) {
         navigate('/Clients', { replace: true });
       }
     }
-  }, [loadingPerms, isUnknownRole, location.pathname]);
+  }, [loadingPerms, permUser, isUnknownRole, location.pathname]);
 
   const toggleDarkMode = (dark) => {
     setIsDark(dark);
