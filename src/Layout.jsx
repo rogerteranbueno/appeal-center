@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from './utils';
 import { base44 } from '@/api/base44Client';
 import {
@@ -33,6 +33,7 @@ export default function Layout({ children, currentPageName }) {
   const [isDark, setIsDark] = useState(false);
   const location = useLocation();
   const { can, isAdmin, isAsesor, isUnknownRole, loading: loadingPerms } = usePermissions();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadUser = async () => {
@@ -56,6 +57,15 @@ export default function Layout({ children, currentPageName }) {
       document.documentElement.classList.add('dark');
     }
   }, []);
+
+  // Si el usuario no tiene acceso a Mesa de Control y está en la raíz, redirigir a Clients
+  useEffect(() => {
+    if (!loadingPerms && !isUnknownRole && location.pathname === '/') {
+      if (!can('mesa_control', 'view') && can('clients', 'view')) {
+        navigate('/Clients', { replace: true });
+      }
+    }
+  }, [loadingPerms, isUnknownRole, location.pathname]);
 
   const toggleDarkMode = (dark) => {
     setIsDark(dark);
@@ -141,11 +151,15 @@ export default function Layout({ children, currentPageName }) {
 
           {/* Navigation */}
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {navigation.map((item) => {
+            {!isUnknownRole && navigation.map((item) => {
               if (item.adminOnly && !isAdmin) return null;
               if (item.hideFor && item.hideFor.includes(user?.role)) return null;
               if (item.hideForAsesor && isAsesor) return null;
+              // Ocultar "Asesores" también para rol user/desconocido
+              if (item.hideForAsesor && !isAdmin && !['Mesa de Control', 'Asistente de Dirección', 'Coordinador', 'Editor', 'Visualizador'].includes(user?.role)) return null;
               if (item.requirePermission && !can(item.requirePermission.entity, item.requirePermission.action)) return null;
+              // Cumpleaños: solo si tiene acceso a clientes
+              if (item.page === 'Birthdays' && !can('clients', 'view')) return null;
               const isActive = currentPageName === item.page;
               return (
                 <NavItem
