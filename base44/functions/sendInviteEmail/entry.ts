@@ -5,12 +5,9 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const { email, role } = await req.json();
 
-    await base44.integrations.Core.SendEmail({
-      to: email,
-      from_name: 'Portal Makleri',
-      subject: '¡Te han invitado al Portal Makleri!',
-      body: `
-<!DOCTYPE html>
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+
+    const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,sans-serif;">
@@ -65,13 +62,32 @@ Deno.serve(async (req) => {
     </tr>
   </table>
 </body>
-</html>`,
+</html>`;
+
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Portal Makleri <no-reply@correo.maklerigestoriafinanciera.com>',
+        to: [email],
+        subject: '¡Te han invitado al Portal Makleri!',
+        html,
+      }),
     });
 
-    return Response.json({ success: true });
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error('Resend error:', JSON.stringify(data));
+      return Response.json({ success: false, error: data }, { status: 500 });
+    }
+
+    return Response.json({ success: true, id: data.id });
   } catch (error) {
     console.error('sendInviteEmail error:', error.message);
-    // Don't fail the whole invite just because email failed
-    return Response.json({ success: true, emailWarning: error.message });
+    return Response.json({ success: false, error: error.message }, { status: 500 });
   }
 });
