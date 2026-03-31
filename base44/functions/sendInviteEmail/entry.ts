@@ -5,7 +5,7 @@ Deno.serve(async (req) => {
     const base44 = createClientFromRequest(req);
     const { email, role } = await req.json();
 
-    const RESEND_API_KEY = Deno.env.get('resend') || Deno.env.get('RESEND_API_KEY');
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
     const html = `<!DOCTYPE html>
 <html>
