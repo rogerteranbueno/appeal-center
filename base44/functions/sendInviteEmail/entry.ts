@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Portal Makleri <no-reply@correo.maklerigestoriafinanciera.com>',
+        from: 'Portal Makleri <no-reply@mail.maklerigestoriafinanciera.com>',
         to: [email],
         subject: '¡Te han invitado al Portal Makleri!',
         html,
