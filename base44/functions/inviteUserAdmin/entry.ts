@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     }
 
     // Invite using Base44 native system (sends email automatically)
-    await base44.asServiceRole.users.inviteUser(email, role === 'admin' ? 'admin' : 'user');
+    await base44.users.inviteUser(email, role === 'admin' ? 'admin' : 'user');
 
     // Store pending invitation record
     await base44.asServiceRole.entities.PendingInvitation.create({
