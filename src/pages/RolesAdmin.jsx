@@ -171,11 +171,9 @@ export default function RolesAdmin() {
                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => { setEditingRole(role); setEditorOpen(true); }}>
                       <Edit className="h-3.5 w-3.5" />
                     </Button>
-                    {!role.is_system && (
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setDeleteRole(role)}>
-                        <Trash2 className="h-3.5 w-3.5 text-red-400" />
-                      </Button>
-                    )}
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setDeleteRole(role)}>
+                      <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                    </Button>
                   </div>
                 </div>
 
