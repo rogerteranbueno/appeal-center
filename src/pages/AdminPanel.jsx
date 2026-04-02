@@ -664,28 +664,13 @@ export default function AdminPanel() {
 
           {inviteSent ? (
             <div className="py-6 flex flex-col items-center text-center gap-4">
-              <div className={`h-16 w-16 rounded-full flex items-center justify-center ${inviteEmailSent ? 'bg-emerald-100' : 'bg-amber-100'}`}>
-                {inviteEmailSent ? <Check className="h-8 w-8 text-emerald-600" /> : <Mail className="h-8 w-8 text-amber-600" />}
+              <div className="h-16 w-16 rounded-full flex items-center justify-center bg-emerald-100">
+                <Check className="h-8 w-8 text-emerald-600" />
               </div>
               <div className="w-full">
-                {inviteEmailSent ? (
-                  <>
-                    <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
-                    <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a <span className="font-medium text-emerald-700">{inviteEmail}</span></p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-lg font-semibold text-slate-800 dark:text-white">Invitación registrada</p>
-                    <p className="text-sm text-slate-500 mt-1">El correo automático no pudo enviarse (dominio Resend no verificado). Comparte este enlace manualmente con <span className="font-medium text-slate-700">{inviteEmail}</span>:</p>
-                    <div className="mt-3 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-                      <span className="text-xs text-slate-600 flex-1 truncate">https://app.base44.com/login</span>
-                      <Button size="sm" variant="outline" className="h-7 text-xs flex-shrink-0" onClick={() => { navigator.clipboard.writeText('https://app.base44.com/login'); toast.success('Enlace copiado'); }}>
-                        Copiar
-                      </Button>
-                    </div>
-                    <p className="text-xs text-slate-400 mt-2">La invitación quedó registrada. Cuando el usuario acceda, cámbia su rol desde la tabla de Usuarios.</p>
-                  </>
-                )}
+                <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
+                <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a <span className="font-medium text-emerald-700">{inviteEmail}</span>. El usuario podrá registrarse y acceder al portal.</p>
+                <p className="text-xs text-slate-400 mt-2">Una vez que acceda, cambia su rol específico desde la tabla de Usuarios.</p>
               </div>
               <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700">
                 Cerrar
