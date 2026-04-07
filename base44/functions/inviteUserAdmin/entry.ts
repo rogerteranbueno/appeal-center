@@ -17,6 +17,10 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
+    // Derive the portal URL from the request origin
+    const reqOrigin = req.headers.get('origin') || req.headers.get('referer') || '';
+    const portalUrl = reqOrigin ? new URL(reqOrigin).origin : 'https://app.maklerigestoriafinanciera.com';
+
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 
     const roleLabel = role === 'admin' ? 'Administrador' : role;
@@ -56,7 +60,7 @@ Deno.serve(async (req) => {
                 </td></tr>
               </table>
               <div style="text-align:center;margin-bottom:24px;">
-                <a href="https://portal-makleri.base44.app"
+                <a href="${portalUrl}"
                    style="display:inline-block;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:8px;text-decoration:none;letter-spacing:0.5px;box-shadow:0 4px 12px rgba(5,150,105,0.35);">
                   Acceder al Portal →
                 </a>
