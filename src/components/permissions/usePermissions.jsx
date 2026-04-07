@@ -160,11 +160,11 @@ export function usePermissions() {
   }, []);
 
   const getPermissions = () => {
-    if (!currentUser) return {}; // Sin permisos si no hay usuario
+    if (!currentUser) return {};
     const role = currentUser.role;
+    // admin y Administrador son equivalentes → acceso total
     if (role === 'admin' || role === 'Administrador') return ROLE_PERMISSIONS['Administrador'];
     if (role === 'developer') return ROLE_PERMISSIONS['developer'];
-    // Roles conocidos del sistema
     if (ROLE_PERMISSIONS[role]) return ROLE_PERMISSIONS[role];
     // Rol 'user' o cualquier rol no reconocido → sin acceso
     return {};

@@ -16,8 +16,10 @@ export async function assignRoleFromInvitation(user) {
 
     if (!invitations || invitations.length === 0) return false;
 
-    // Use the most recent invitation
-    const invitation = invitations[invitations.length - 1];
+    // Use the most recent invitation (sorted by created_date desc)
+    const invitation = invitations.sort((a, b) =>
+      new Date(b.created_date) - new Date(a.created_date)
+    )[0];
     const roleToAssign = invitation.role;
 
     if (!roleToAssign || roleToAssign === 'user') return false;

@@ -32,8 +32,10 @@ Deno.serve(async (req) => {
       return Response.json({ assigned: false, reason: 'No pending invitation' });
     }
 
-    // Use the most recent invitation
-    const invitation = invitations[invitations.length - 1];
+    // Use the most recent invitation (sort by created_date desc)
+    const invitation = invitations.sort((a, b) =>
+      new Date(b.created_date) - new Date(a.created_date)
+    )[0];
     const roleToAssign = invitation.role;
 
     console.log(`Assigning role "${roleToAssign}" to user ${userEmail}`);
@@ -46,6 +48,12 @@ Deno.serve(async (req) => {
     }
 
     const user = users[0];
+
+    // Skip if user already has a real role (don't overwrite)
+    if (user.role && user.role !== 'user') {
+      console.log(`User ${userEmail} already has role "${user.role}", skipping`);
+      return Response.json({ assigned: false, reason: 'User already has a role' });
+    }
 
     // Assign the role
     await base44.asServiceRole.entities.User.update(user.id, { role: roleToAssign });
