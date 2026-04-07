@@ -32,6 +32,7 @@ export default function Layout({ children, currentPageName }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [isDark, setIsDark] = useState(false);
+  const [assigningRole, setAssigningRole] = useState(false);
   const location = useLocation();
   const { can, isAdmin, isAsesor, isUnknownRole, loading: loadingPerms, currentUser: permUser } = usePermissions();
   const navigate = useNavigate();
@@ -48,8 +49,10 @@ export default function Layout({ children, currentPageName }) {
         setUser(userData);
         // Auto-assign role from pending invitation if user has no specific role
         if (userData && (userData.role === 'user' || !userData.role)) {
+          setAssigningRole(true);
           assignRoleFromInvitation(userData).then(assigned => {
             if (assigned) window.location.reload();
+            else setAssigningRole(false);
           });
         }
       } catch (e) {
@@ -218,7 +221,7 @@ export default function Layout({ children, currentPageName }) {
       {/* Main content */}
       <main className="lg:ml-64 min-h-screen pt-16 lg:pt-14">
         <div className="p-4 lg:p-6">
-          {(loadingPerms || needsRedirect) && !isUnknownRole ? (
+          {(loadingPerms || needsRedirect || assigningRole) && !isUnknownRole ? (
             <div className="flex items-center justify-center min-h-[60vh]">
               <div className="w-8 h-8 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
             </div>
