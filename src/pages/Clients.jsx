@@ -160,15 +160,13 @@ export default function Clients() {
     }
 
     if (filters.dateFrom) {
-      const clientDate = new Date(client.created_date);
-      const fromDate = new Date(filters.dateFrom);
-      if (clientDate < fromDate) return false;
+      const clientDate = client.created_date ? client.created_date.split('T')[0] : '';
+      if (clientDate < filters.dateFrom) return false;
     }
 
     if (filters.dateTo) {
-      const clientDate = new Date(client.created_date);
-      const toDate = new Date(filters.dateTo);
-      if (clientDate > toDate) return false;
+      const clientDate = client.created_date ? client.created_date.split('T')[0] : '';
+      if (clientDate > filters.dateTo) return false;
     }
 
     return true;

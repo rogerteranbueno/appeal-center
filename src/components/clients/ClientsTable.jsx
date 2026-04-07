@@ -35,7 +35,7 @@ import {
   ChevronUp,
   ChevronDown
 } from 'lucide-react';
-import { formatCurrency, calculateOpportunityStatus } from '@/components/utils/creditUtils';
+import { formatCurrency, calculateOpportunityStatus, formatDate } from '@/components/utils/creditUtils';
 import { LeadScoreDisplay } from '@/components/leads/LeadScoreCalculator';
 
 export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
@@ -203,6 +203,15 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
                     <SortIcon field="income" />
                   </div>
                 </TableHead>
+                <TableHead
+                  className="cursor-pointer hover:bg-slate-100 whitespace-nowrap"
+                  onClick={() => handleSort('created_date')}
+                >
+                  <div className="flex items-center">
+                    Fecha registro
+                    <SortIcon field="created_date" />
+                  </div>
+                </TableHead>
                 <TableHead>Clasificación</TableHead>
                 <TableHead>Score</TableHead>
                 <TableHead>Último crédito</TableHead>
@@ -213,7 +222,7 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
             <TableBody>
               {filteredClients.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={9} className="text-center py-8 text-slate-500">
                     No se encontraron clientes
                   </TableCell>
                 </TableRow>
@@ -231,6 +240,7 @@ export default function ClientsTable({ clients, credits, onEdit, onDelete }) {
                     <TableCell className="dark:text-slate-300">{client.phone || '-'}</TableCell>
                     <TableCell className="dark:text-slate-300">{client.bank || '-'}</TableCell>
                     <TableCell className="text-right dark:text-slate-300">{formatCurrency(client.income)}</TableCell>
+                    <TableCell className="text-sm text-slate-500 whitespace-nowrap">{formatDate(client.created_date)}</TableCell>
                     <TableCell>
                       <Badge className={classificationColors[client.classification] || 'bg-slate-100'}>
                         {client.classification || 'Regular'}

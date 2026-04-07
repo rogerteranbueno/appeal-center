@@ -481,18 +481,17 @@ export default function AdminPanel() {
                           >
                             <Pencil className="h-3.5 w-3.5 text-slate-400" />
                           </Button>
-                          {inv.status === 'Pendiente' && (
-                            <Button
-                              variant="ghost" size="icon" className="h-7 w-7"
-                              onClick={async () => {
-                                await base44.entities.PendingInvitation.update(inv.id, { status: 'Cancelada' });
-                                queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
-                              }}
-                              title="Cancelar invitación"
-                            >
-                              <Trash2 className="h-3.5 w-3.5 text-red-400" />
-                            </Button>
-                          )}
+                          <Button
+                            variant="ghost" size="icon" className="h-7 w-7"
+                            onClick={async () => {
+                              await base44.entities.PendingInvitation.delete(inv.id);
+                              queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
+                              toast.success('Invitación eliminada');
+                            }}
+                            title="Eliminar invitación"
+                          >
+                            <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                          </Button>
                         </div>
                       </div>
                     );

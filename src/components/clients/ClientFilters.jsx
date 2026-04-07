@@ -120,7 +120,7 @@ export default function ClientFilters({ filters, setFilters, credits }) {
               </div>
 
               <div>
-                <Label>Fecha desde</Label>
+                <Label>Fecha de registro desde</Label>
                 <Input
                   type="date"
                   value={filters.dateFrom}
@@ -130,7 +130,7 @@ export default function ClientFilters({ filters, setFilters, credits }) {
               </div>
 
               <div>
-                <Label>Fecha hasta</Label>
+                <Label>Fecha de registro hasta</Label>
                 <Input
                   type="date"
                   value={filters.dateTo}
@@ -138,6 +138,12 @@ export default function ClientFilters({ filters, setFilters, credits }) {
                   className="mt-1"
                 />
               </div>
+
+              {(filters.dateFrom || filters.dateTo) && (
+                <div className="pt-1 text-xs text-emerald-700 bg-emerald-50 rounded p-2">
+                  ✅ El filtro de fecha se aplica automáticamente al seleccionarla.
+                </div>
+              )}
             </div>
           </PopoverContent>
         </Popover>
