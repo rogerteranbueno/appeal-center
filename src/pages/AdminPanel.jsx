@@ -32,17 +32,14 @@ const ROLE_CONFIG = {
   user:                     { label: 'Usuario',                color: 'bg-slate-100 text-slate-700' },
 };
 
-const INVITE_ROLES = [
-  { value: 'user',  label: 'Usuario' },
-  { value: 'admin', label: 'Administrador' },
-];
-
 const ALL_ROLES = [
   { value: 'admin',                    label: 'Administrador' },
-  { value: 'developer',                label: 'Desarrollador' },
   { value: 'Mesa de Control',          label: 'Mesa de Control' },
   { value: 'Asistente de Dirección',   label: 'Asistente de Dirección' },
   { value: 'Asesor',                   label: 'Asesor' },
+  { value: 'Coordinador',              label: 'Coordinador' },
+  { value: 'Editor',                   label: 'Editor' },
+  { value: 'Visualizador',             label: 'Visualizador' },
 ];
 
 function getInitials(name, email) {
@@ -63,7 +60,8 @@ export default function AdminPanel() {
   const [section, setSection] = useState('overview');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState('user');
+  const [inviteName, setInviteName] = useState('');
+  const [inviteRole, setInviteRole] = useState('Asesor');
   const [loading, setLoading] = useState(false);
   const [inviteSent, setInviteSent] = useState(false);
   const [inviteEmailSent, setInviteEmailSent] = useState(false);
@@ -141,7 +139,7 @@ export default function AdminPanel() {
     if (!inviteEmail || !isValidEmail(inviteEmail)) return;
     setLoading(true);
     try {
-      const res = await base44.functions.invoke('inviteUserAdmin', { email: inviteEmail, role: inviteRole });
+      const res = await base44.functions.invoke('inviteUserAdmin', { email: inviteEmail, role: inviteRole, name: inviteName });
       if (res.data?.error) throw new Error(res.data.error);
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       queryClient.invalidateQueries({ queryKey: ['pending-invitations'] });
@@ -192,7 +190,8 @@ export default function AdminPanel() {
   const handleCloseInvite = () => {
     setInviteOpen(false);
     setInviteEmail('');
-    setInviteRole('user');
+    setInviteName('');
+    setInviteRole('Asesor');
     setInviteSent(false);
     setInviteEmailSent(false);
   };
@@ -669,8 +668,8 @@ export default function AdminPanel() {
               </div>
               <div className="w-full">
                 <p className="text-lg font-semibold text-slate-800 dark:text-white">¡Invitación enviada!</p>
-                <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a <span className="font-medium text-emerald-700">{inviteEmail}</span>. El usuario podrá registrarse y acceder al portal.</p>
-                <p className="text-xs text-slate-400 mt-2">Una vez que acceda, cambia su rol específico desde la tabla de Usuarios.</p>
+                <p className="text-sm text-slate-500 mt-1">Se envió un correo de invitación a <span className="font-medium text-emerald-700">{inviteEmail}</span>.</p>
+                <p className="text-xs text-emerald-600 font-medium mt-2">✅ El rol "{ALL_ROLES.find(r => r.value === inviteRole)?.label}" se asignará automáticamente cuando el usuario ingrese.</p>
               </div>
               <Button onClick={handleCloseInvite} className="w-full bg-emerald-600 hover:bg-emerald-700">
                 Cerrar
@@ -680,6 +679,16 @@ export default function AdminPanel() {
             <>
               <div className="space-y-4 py-2">
                 <div>
+                  <Label>Nombre (opcional)</Label>
+                  <Input
+                    placeholder="Nombre completo del invitado"
+                    value={inviteName}
+                    onChange={e => setInviteName(e.target.value)}
+                    className="mt-1"
+                    autoFocus
+                  />
+                </div>
+                <div>
                   <Label>Email *</Label>
                   <Input
                     type="email"
@@ -688,25 +697,24 @@ export default function AdminPanel() {
                     onChange={e => setInviteEmail(e.target.value)}
                     className={`mt-1 ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
                     onKeyDown={e => e.key === 'Enter' && handleInvite()}
-                    autoFocus
                   />
                   {emailError && <p className="text-xs text-red-500 mt-1">⚠️ {emailError}</p>}
                 </div>
                 <div>
-                  <Label>Rol</Label>
+                  <Label>Rol *</Label>
                   <Select value={inviteRole} onValueChange={setInviteRole}>
                     <SelectTrigger className="mt-1">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {INVITE_ROLES.map(r => (
+                      {ALL_ROLES.map(r => (
                         <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="rounded-lg bg-slate-50 dark:bg-slate-700/50 p-3 text-xs text-slate-600 dark:text-slate-400">
-                  Se enviará un correo de invitación. El usuario podrá unirse con cualquier cuenta de Google o email. Puedes cambiar su rol específico después desde la tabla de Usuarios.
+                <div className="rounded-lg bg-emerald-50 dark:bg-emerald-900/20 p-3 text-xs text-emerald-800 dark:text-emerald-300">
+                  ✅ El rol <strong>"{ALL_ROLES.find(r => r.value === inviteRole)?.label}"</strong> se asignará <strong>automáticamente</strong> cuando el usuario ingrese por primera vez con este correo.
                 </div>
               </div>
               <DialogFooter>

@@ -12,12 +12,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Solo administradores pueden invitar usuarios' }, { status: 403 });
     }
 
-    const { email, role } = await req.json();
+    const { email, role, name } = await req.json();
     if (!email || !role) {
       return Response.json({ error: 'Email y rol son requeridos' }, { status: 400 });
     }
 
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+
+    const roleLabel = role === 'admin' ? 'Administrador' : role;
 
     const html = `<!DOCTYPE html>
 <html>
@@ -39,11 +41,11 @@ Deno.serve(async (req) => {
           </tr>
           <tr>
             <td style="padding:40px;">
-              <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 16px;">Hola,</p>
+              <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 16px;">Hola${name ? ` <strong>${name}</strong>` : ''},</p>
               <p style="color:#374151;font-size:16px;line-height:1.6;margin:0 0 24px;">
                 <strong style="color:#065f46;">${user.full_name || user.email}</strong> te ha invitado a unirte al
                 <strong style="color:#065f46;">Portal Makleri</strong>
-                con el rol de <span style="display:inline-block;background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-weight:600;font-size:14px;">${role}</span>.
+                con el rol de <span style="display:inline-block;background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-weight:600;font-size:14px;">${roleLabel}</span>.
               </p>
               <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:8px;padding:0;margin-bottom:32px;">
                 <tr><td style="padding:20px 24px;">
@@ -53,11 +55,14 @@ Deno.serve(async (req) => {
                   <p style="color:#374151;font-size:14px;margin:4px 0;">✓ Acceder a reportes y seguimiento</p>
                 </td></tr>
               </table>
-              <div style="text-align:center;margin-bottom:32px;">
+              <div style="text-align:center;margin-bottom:24px;">
                 <a href="https://portal-makleri.base44.app"
                    style="display:inline-block;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;font-size:16px;font-weight:700;padding:16px 40px;border-radius:8px;text-decoration:none;letter-spacing:0.5px;box-shadow:0 4px 12px rgba(5,150,105,0.35);">
                   Acceder al Portal →
                 </a>
+              </div>
+              <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+                <p style="color:#92400e;font-size:13px;margin:0;"><strong>⚡ Tu rol "${roleLabel}" ya está asignado.</strong> Al ingresar con este correo (${email}), tendrás acceso automático según tus permisos.</p>
               </div>
               <p style="color:#9ca3af;font-size:13px;text-align:center;margin:0;">
                 Si tienes algún problema para acceder, contacta a tu administrador.
@@ -77,6 +82,7 @@ Deno.serve(async (req) => {
 </body>
 </html>`;
 
+    // Send invitation email via Resend
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -91,15 +97,17 @@ Deno.serve(async (req) => {
       }),
     });
 
-    const data = await res.json();
+    const emailData = await res.json();
     if (!res.ok) {
-      console.error('Resend error:', JSON.stringify(data));
-      return Response.json({ success: false, error: data }, { status: 500 });
+      console.error('Resend error:', JSON.stringify(emailData));
+      return Response.json({ success: false, error: emailData }, { status: 500 });
     }
 
-    // Store pending invitation record
+    // Store pending invitation with the intended role
+    // This record will be used when the user first logs in to auto-assign their role
     await base44.asServiceRole.entities.PendingInvitation.create({
       email,
+      name: name || '',
       role,
       invited_by: user.email,
       invited_by_name: user.full_name || user.email,

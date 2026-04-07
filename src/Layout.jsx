@@ -23,6 +23,7 @@ import NotesPanel from '@/components/layout/NotesPanel';
 import { usePermissions } from '@/components/permissions/usePermissions';
 
 import InitialUsersSetup from '@/components/admin/InitialUsersSetup';
+import { assignRoleFromInvitation } from '@/lib/assignRoleFromInvitation';
 import GlobalSearchBar from '@/components/search/GlobalSearchBar';
 import NavItem from '@/components/layout/NavItem';
 import HelpButton from '@/components/help/HelpButton';
@@ -45,6 +46,12 @@ export default function Layout({ children, currentPageName }) {
         }
         const userData = await base44.auth.me();
         setUser(userData);
+        // Auto-assign role from pending invitation if user has no specific role
+        if (userData && (userData.role === 'user' || !userData.role)) {
+          assignRoleFromInvitation(userData).then(assigned => {
+            if (assigned) window.location.reload();
+          });
+        }
       } catch (e) {
         base44.auth.redirectToLogin(window.location.pathname + window.location.search);
       }
