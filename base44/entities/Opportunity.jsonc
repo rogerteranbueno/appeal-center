@@ -1,0 +1,78 @@
+{
+  "name": "Opportunity",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nombre de la oportunidad"
+    },
+    "value": {
+      "type": "number",
+      "description": "Valor estimado en MXN"
+    },
+    "probability": {
+      "type": "number",
+      "description": "Probabilidad de cierre (0-100)"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "Prospecto",
+        "Calificado",
+        "Propuesta",
+        "Negociaci\u00f3n",
+        "Ganado",
+        "Perdido"
+      ],
+      "default": "Prospecto",
+      "description": "Etapa de la oportunidad"
+    },
+    "expected_close_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha esperada de cierre"
+    },
+    "product_type": {
+      "type": "string",
+      "description": "Tipo de producto"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "Referido",
+        "Web",
+        "Llamada",
+        "Redes sociales",
+        "Evento",
+        "Otro"
+      ],
+      "description": "Fuente de la oportunidad"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Email del asesor asignado"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas"
+    },
+    "lost_reason": {
+      "type": "string",
+      "description": "Raz\u00f3n de p\u00e9rdida (si aplica)"
+    },
+    "won_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de ganado"
+    }
+  },
+  "required": [
+    "client_id",
+    "name",
+    "value"
+  ]
+}

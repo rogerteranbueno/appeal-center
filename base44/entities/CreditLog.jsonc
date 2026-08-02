@@ -1,0 +1,36 @@
+{
+  "name": "CreditLog",
+  "type": "object",
+  "properties": {
+    "credit_id": {
+      "type": "string",
+      "description": "ID del cr\u00e9dito relacionado"
+    },
+    "action_type": {
+      "type": "string",
+      "enum": [
+        "En proceso",
+        "Se envi\u00f3 documentaci\u00f3n",
+        "Se envi\u00f3 condicionante",
+        "En revisi\u00f3n",
+        "Autorizado",
+        "Dispersado",
+        "Cancelado",
+        "Comentarios"
+      ],
+      "description": "Tipo de acci\u00f3n"
+    },
+    "action_detail": {
+      "type": "string",
+      "description": "Detalle de la acci\u00f3n"
+    },
+    "performed_by": {
+      "type": "string",
+      "description": "Usuario que realiz\u00f3 la acci\u00f3n"
+    }
+  },
+  "required": [
+    "credit_id",
+    "action_type"
+  ]
+}

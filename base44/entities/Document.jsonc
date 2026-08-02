@@ -1,0 +1,71 @@
+{
+  "name": "Document",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "credit_id": {
+      "type": "string",
+      "description": "ID del cr\u00e9dito (opcional)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nombre del documento"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "Identificaci\u00f3n oficial",
+        "Comprobante de ingresos",
+        "Comprobante de domicilio",
+        "P\u00f3liza de cr\u00e9dito",
+        "Contrato",
+        "Estado de cuenta",
+        "CURP",
+        "RFC",
+        "Otro"
+      ],
+      "description": "Tipo de documento"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL del archivo"
+    },
+    "version": {
+      "type": "number",
+      "default": 1,
+      "description": "Versi\u00f3n del documento"
+    },
+    "parent_document_id": {
+      "type": "string",
+      "description": "ID del documento padre (si es una versi\u00f3n nueva)"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de vencimiento del documento"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Vigente",
+        "Por vencer",
+        "Vencido",
+        "Archivado"
+      ],
+      "default": "Vigente",
+      "description": "Estado del documento"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas adicionales"
+    }
+  },
+  "required": [
+    "client_id",
+    "name",
+    "file_url"
+  ]
+}

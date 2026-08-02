@@ -1,0 +1,111 @@
+{
+  "name": "Client",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Nombre completo del cliente"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de nacimiento"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Tel\u00e9fono de contacto"
+    },
+    "rfc": {
+      "type": "string",
+      "description": "RFC del cliente"
+    },
+    "curp": {
+      "type": "string",
+      "description": "CURP del cliente"
+    },
+    "employee_number": {
+      "type": "string",
+      "description": "N\u00famero de empleado"
+    },
+    "bank": {
+      "type": "string",
+      "description": "Banco principal"
+    },
+    "convenio": {
+      "type": "string",
+      "description": "Convenio del cliente"
+    },
+    "income": {
+      "type": "number",
+      "description": "Ingreso mensual en MXN"
+    },
+    "income_frequency": {
+      "type": "string",
+      "enum": [
+        "Quincenal",
+        "Mensual",
+        "Catorcenal"
+      ],
+      "description": "Frecuencia de ingresos"
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "Nuevo",
+        "VIP",
+        "Regular",
+        "Blacklist"
+      ],
+      "default": "Regular",
+      "description": "Clasificaci\u00f3n del cliente"
+    },
+    "advisor_id": {
+      "type": "string",
+      "description": "ID del asesor que refiri\u00f3 al cliente"
+    },
+    "pipeline_stage": {
+      "type": "string",
+      "enum": [
+        "Prospecto",
+        "Interesado",
+        "Oferta",
+        "Contrato",
+        "Activo"
+      ],
+      "default": "Prospecto",
+      "description": "Etapa en el pipeline"
+    },
+    "lead_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Puntuaci\u00f3n del lead (0-100)"
+    },
+    "lead_temperature": {
+      "type": "string",
+      "enum": [
+        "Fr\u00edo",
+        "Tibio",
+        "Caliente"
+      ],
+      "description": "Temperatura del lead"
+    },
+    "last_interaction_date": {
+      "type": "string",
+      "format": "date",
+      "description": "\u00daltima fecha de interacci\u00f3n"
+    },
+    "interaction_count": {
+      "type": "number",
+      "default": 0,
+      "description": "N\u00famero de interacciones"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas adicionales"
+    }
+  },
+  "required": [
+    "full_name",
+    "phone"
+  ]
+}

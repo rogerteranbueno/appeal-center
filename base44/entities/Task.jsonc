@@ -1,0 +1,75 @@
+{
+  "name": "Task",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo de la tarea"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n detallada"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Email del usuario asignado"
+    },
+    "assigned_team": {
+      "type": "string",
+      "description": "Equipo asignado (si aplica)"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "Cliente relacionado (opcional)"
+    },
+    "credit_id": {
+      "type": "string",
+      "description": "Cr\u00e9dito relacionado (opcional)"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha l\u00edmite"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "Baja",
+        "Media",
+        "Alta",
+        "Urgente"
+      ],
+      "default": "Media",
+      "description": "Prioridad de la tarea"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Por hacer",
+        "En progreso",
+        "En revisi\u00f3n",
+        "Completada",
+        "Cancelada"
+      ],
+      "default": "Por hacer",
+      "description": "Estado actual"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Etiquetas"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de completado"
+    }
+  },
+  "required": [
+    "title",
+    "assigned_to",
+    "due_date"
+  ]
+}

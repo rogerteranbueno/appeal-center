@@ -1,0 +1,121 @@
+{
+  "name": "Workflow",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre del flujo de trabajo"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n del workflow"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "Credit",
+        "Client",
+        "Task"
+      ],
+      "default": "Credit",
+      "description": "Tipo de entidad al que aplica"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string"
+          },
+          "auto_tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "assigned_to_role": {
+                  "type": "string"
+                },
+                "due_days": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required_documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "to_role": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Etapas del workflow"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "from_stage": {
+            "type": "string"
+          },
+          "to_stage": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Reglas de automatizaci\u00f3n"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Workflow activo"
+    }
+  },
+  "required": [
+    "name",
+    "entity_type"
+  ]
+}

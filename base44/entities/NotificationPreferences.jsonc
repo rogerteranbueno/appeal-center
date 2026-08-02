@@ -1,0 +1,43 @@
+{
+  "name": "NotificationPreferences",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario"
+    },
+    "email_reminders": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enviar emails por recordatorios"
+    },
+    "email_credit_changes": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enviar emails por cambios en cr\u00e9ditos"
+    },
+    "email_task_assignments": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enviar emails por asignaci\u00f3n de tareas"
+    },
+    "email_hot_leads": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enviar emails por leads calientes"
+    },
+    "app_notifications": {
+      "type": "boolean",
+      "default": true,
+      "description": "Mostrar notificaciones en la app"
+    },
+    "reminder_days_before": {
+      "type": "number",
+      "default": 1,
+      "description": "D\u00edas antes para notificar recordatorios"
+    }
+  },
+  "required": [
+    "user_email"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "name": "ClientOnboarding",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "current_step": {
+      "type": "number",
+      "default": 1,
+      "description": "Paso actual en el proceso (1-5)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "En Progreso",
+        "Completado",
+        "Pausado"
+      ],
+      "default": "En Progreso",
+      "description": "Estado del onboarding"
+    },
+    "steps_completed": {
+      "type": "object",
+      "properties": {
+        "personal_info": {
+          "type": "boolean",
+          "default": false
+        },
+        "financial_info": {
+          "type": "boolean",
+          "default": false
+        },
+        "documents": {
+          "type": "boolean",
+          "default": false
+        },
+        "initial_assessment": {
+          "type": "boolean",
+          "default": false
+        },
+        "final_review": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "description": "Estado de cada paso"
+    },
+    "documents_required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "uploaded": {
+            "type": "boolean"
+          },
+          "file_url": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Documentos requeridos y su estado"
+    },
+    "assessment_score": {
+      "type": "number",
+      "description": "Puntuaci\u00f3n de evaluaci\u00f3n inicial (0-100)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas del proceso de onboarding"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Email del asesor asignado"
+    },
+    "started_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de inicio"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de completado"
+    }
+  },
+  "required": [
+    "client_id"
+  ]
+}

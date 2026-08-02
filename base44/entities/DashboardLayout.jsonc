@@ -1,0 +1,58 @@
+{
+  "name": "DashboardLayout",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario"
+    },
+    "layout_name": {
+      "type": "string",
+      "description": "Nombre del layout personalizado"
+    },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            }
+          },
+          "config": {
+            "type": "object"
+          }
+        }
+      },
+      "description": "Configuraci\u00f3n de widgets en el dashboard"
+    },
+    "is_default": {
+      "type": "boolean",
+      "default": false,
+      "description": "Layout por defecto del usuario"
+    }
+  },
+  "required": [
+    "user_email",
+    "layout_name"
+  ]
+}

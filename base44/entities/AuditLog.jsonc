@@ -1,0 +1,66 @@
+{
+  "name": "AuditLog",
+  "type": "object",
+  "properties": {
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "Client",
+        "Credit",
+        "Task",
+        "Role",
+        "User",
+        "Advisor",
+        "Opportunity",
+        "Communication",
+        "Comision",
+        "Reporte",
+        "Sistema"
+      ],
+      "description": "Tipo de entidad modificada"
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "ID del registro afectado"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "create",
+        "update",
+        "delete",
+        "download",
+        "export",
+        "paid",
+        "cancel",
+        "authorize",
+        "toggle",
+        "login",
+        "view"
+      ],
+      "description": "Tipo de acci\u00f3n"
+    },
+    "changed_by": {
+      "type": "string",
+      "description": "Email del usuario que hizo el cambio"
+    },
+    "changed_by_name": {
+      "type": "string",
+      "description": "Nombre del usuario que hizo el cambio"
+    },
+    "changes": {
+      "type": "object",
+      "description": "Objeto con los cambios realizados o metadatos del evento"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n legible del cambio"
+    }
+  },
+  "required": [
+    "entity_type",
+    "entity_id",
+    "action",
+    "changed_by"
+  ]
+}

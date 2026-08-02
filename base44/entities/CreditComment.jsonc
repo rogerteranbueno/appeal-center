@@ -1,0 +1,22 @@
+{
+  "name": "CreditComment",
+  "type": "object",
+  "properties": {
+    "credit_id": {
+      "type": "string",
+      "description": "ID del cr\u00e9dito relacionado"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Contenido del comentario"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Nombre del usuario que coment\u00f3"
+    }
+  },
+  "required": [
+    "credit_id",
+    "comment"
+  ]
+}

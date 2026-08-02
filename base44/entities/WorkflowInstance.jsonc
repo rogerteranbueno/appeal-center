@@ -1,0 +1,57 @@
+{
+  "name": "WorkflowInstance",
+  "type": "object",
+  "properties": {
+    "workflow_id": {
+      "type": "string",
+      "description": "ID del workflow"
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "ID de la entidad (cr\u00e9dito, cliente, etc.)"
+    },
+    "entity_type": {
+      "type": "string",
+      "description": "Tipo de entidad"
+    },
+    "current_stage_id": {
+      "type": "string",
+      "description": "ID de la etapa actual"
+    },
+    "stage_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage_id": {
+            "type": "string"
+          },
+          "stage_name": {
+            "type": "string"
+          },
+          "entered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exited_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_email": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Historial de etapas"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Datos adicionales del workflow"
+    }
+  },
+  "required": [
+    "workflow_id",
+    "entity_id",
+    "entity_type"
+  ]
+}

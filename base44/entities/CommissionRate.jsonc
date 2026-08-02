@@ -1,0 +1,34 @@
+{
+  "name": "CommissionRate",
+  "type": "object",
+  "properties": {
+    "financiera": {
+      "type": "string",
+      "description": "Nombre de la financiera"
+    },
+    "plazo_meses": {
+      "type": "number",
+      "description": "Plazo en meses"
+    },
+    "cat_min": {
+      "type": "number",
+      "description": "CAT m\u00ednimo del rango (inclusive)"
+    },
+    "cat_max": {
+      "type": "number",
+      "description": "CAT m\u00e1ximo del rango (inclusive)"
+    },
+    "commission_pct": {
+      "type": "number",
+      "description": "Porcentaje de comisi\u00f3n para el asesor (ej: 4.5 = 4.5%)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas adicionales"
+    }
+  },
+  "required": [
+    "financiera",
+    "commission_pct"
+  ]
+}

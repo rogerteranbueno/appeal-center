@@ -1,0 +1,69 @@
+{
+  "name": "ClientSegment",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre del segmento"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n del segmento"
+    },
+    "criteria": {
+      "type": "object",
+      "properties": {
+        "income_min": {
+          "type": "number"
+        },
+        "income_max": {
+          "type": "number"
+        },
+        "lead_score_min": {
+          "type": "number"
+        },
+        "lead_score_max": {
+          "type": "number"
+        },
+        "classifications": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pipeline_stages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "has_credits": {
+          "type": "boolean"
+        },
+        "last_interaction_days": {
+          "type": "number"
+        }
+      },
+      "description": "Criterios de segmentaci\u00f3n"
+    },
+    "client_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs de clientes en este segmento"
+    },
+    "auto_update": {
+      "type": "boolean",
+      "default": true,
+      "description": "Actualizaci\u00f3n autom\u00e1tica del segmento"
+    },
+    "color": {
+      "type": "string",
+      "description": "Color del segmento"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

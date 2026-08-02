@@ -1,0 +1,33 @@
+{
+  "name": "ClientAccess",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente relacionado"
+    },
+    "nss_employee_id": {
+      "type": "string",
+      "description": "NSS o N\u00famero de empleado"
+    },
+    "email": {
+      "type": "string",
+      "description": "Correo electr\u00f3nico"
+    },
+    "password": {
+      "type": "string",
+      "description": "Contrase\u00f1a"
+    },
+    "platform": {
+      "type": "string",
+      "description": "Plataforma o sistema"
+    },
+    "comments": {
+      "type": "string",
+      "description": "Comentarios adicionales"
+    }
+  },
+  "required": [
+    "client_id"
+  ]
+}

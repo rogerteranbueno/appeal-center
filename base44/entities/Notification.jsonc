@@ -1,0 +1,53 @@
+{
+  "name": "Notification",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario que recibe la notificaci\u00f3n"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "reminder_due",
+        "credit_status_change",
+        "task_assignment",
+        "lead_hot",
+        "client_birthday"
+      ],
+      "description": "Tipo de notificaci\u00f3n"
+    },
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo de la notificaci\u00f3n"
+    },
+    "message": {
+      "type": "string",
+      "description": "Mensaje de la notificaci\u00f3n"
+    },
+    "link_url": {
+      "type": "string",
+      "description": "URL de navegaci\u00f3n al hacer clic"
+    },
+    "read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Le\u00edda o no"
+    },
+    "email_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Email enviado"
+    },
+    "related_id": {
+      "type": "string",
+      "description": "ID relacionado (cliente, cr\u00e9dito, etc.)"
+    }
+  },
+  "required": [
+    "user_email",
+    "type",
+    "title",
+    "message"
+  ]
+}

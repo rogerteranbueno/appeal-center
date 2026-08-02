@@ -1,0 +1,30 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "Mesa de Control",
+        "Asistente de Direcci\u00f3n",
+        "Asesor",
+        "user"
+      ],
+      "default": "user",
+      "description": "Rol del usuario en el sistema"
+    },
+    "position": {
+      "type": "string",
+      "description": "Puesto del usuario"
+    },
+    "area": {
+      "type": "string",
+      "description": "\u00c1rea del usuario"
+    }
+  },
+  "required": [
+    "position",
+    "area"
+  ]
+}

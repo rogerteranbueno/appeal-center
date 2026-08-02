@@ -1,0 +1,62 @@
+{
+  "name": "Advisor",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre completo del asesor"
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de nacimiento"
+    },
+    "location": {
+      "type": "string",
+      "description": "Ubicaci\u00f3n o sucursal"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Tel\u00e9fono de contacto"
+    },
+    "email": {
+      "type": "string",
+      "description": "Correo electr\u00f3nico"
+    },
+    "bank_name": {
+      "type": "string",
+      "description": "Banco para dep\u00f3sito de comisiones"
+    },
+    "bank_account": {
+      "type": "string",
+      "description": "N\u00famero de cuenta bancaria para comisiones"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Estado activo/inactivo"
+    },
+    "is_coordinator": {
+      "type": "boolean",
+      "default": false,
+      "description": "Es coordinador de equipo"
+    },
+    "coordinator_id": {
+      "type": "string",
+      "description": "ID del coordinador (si es asesor de equipo)"
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "Oro",
+        "Plata",
+        "Bronce"
+      ],
+      "default": "Bronce",
+      "description": "Clasificaci\u00f3n por ventas mensuales"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

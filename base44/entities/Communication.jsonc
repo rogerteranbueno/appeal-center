@@ -1,0 +1,74 @@
+{
+  "name": "Communication",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "Llamada",
+        "Email",
+        "WhatsApp",
+        "Reuni\u00f3n",
+        "SMS",
+        "Otro"
+      ],
+      "description": "Tipo de comunicaci\u00f3n"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Asunto o t\u00edtulo"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas o contenido de la comunicaci\u00f3n"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "Entrante",
+        "Saliente"
+      ],
+      "description": "Direcci\u00f3n de la comunicaci\u00f3n"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Duraci\u00f3n en minutos (si aplica)"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "Exitoso",
+        "Sin respuesta",
+        "Reagendar",
+        "No interesado",
+        "Otro"
+      ],
+      "description": "Resultado de la comunicaci\u00f3n"
+    },
+    "next_action": {
+      "type": "string",
+      "description": "Pr\u00f3xima acci\u00f3n a tomar"
+    },
+    "next_action_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de pr\u00f3xima acci\u00f3n"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Etiquetas"
+    }
+  },
+  "required": [
+    "client_id",
+    "type",
+    "subject"
+  ]
+}

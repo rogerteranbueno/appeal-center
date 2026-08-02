@@ -1,0 +1,39 @@
+{
+  "name": "ClientInteraction",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "interaction_type": {
+      "type": "string",
+      "enum": [
+        "page_view",
+        "form_submit",
+        "document_upload",
+        "credit_application",
+        "phone_call",
+        "email",
+        "meeting"
+      ],
+      "description": "Tipo de interacci\u00f3n"
+    },
+    "page_visited": {
+      "type": "string",
+      "description": "P\u00e1gina visitada (si aplica)"
+    },
+    "time_spent_minutes": {
+      "type": "number",
+      "description": "Tiempo en minutos (si aplica)"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Datos adicionales de la interacci\u00f3n"
+    }
+  },
+  "required": [
+    "client_id",
+    "interaction_type"
+  ]
+}

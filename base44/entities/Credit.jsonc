@@ -1,0 +1,147 @@
+{
+  "name": "Credit",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente relacionado"
+    },
+    "advisor_id": {
+      "type": "string",
+      "description": "ID del asesor asignado"
+    },
+    "product_type": {
+      "type": "string",
+      "enum": [
+        "Nuevo",
+        "Compra",
+        "Renovaci\u00f3n"
+      ],
+      "description": "Tipo de producto"
+    },
+    "sales_channel": {
+      "type": "string",
+      "enum": [
+        "Casa",
+        "Asesores",
+        "Fuerza de Venta"
+      ],
+      "description": "Canal de venta"
+    },
+    "financiera": {
+      "type": "string",
+      "description": "Instituci\u00f3n financiera"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Monto del cr\u00e9dito en MXN"
+    },
+    "term_months": {
+      "type": "number",
+      "description": "Plazo en meses"
+    },
+    "payment_frequency": {
+      "type": "string",
+      "enum": [
+        "Mensual",
+        "Quincenal",
+        "Catorcenal"
+      ],
+      "description": "Frecuencia de pago"
+    },
+    "discount": {
+      "type": "number",
+      "description": "Descuento aplicado en pesos"
+    },
+    "cat": {
+      "type": "number",
+      "description": "CAT (Costo Anual Total)"
+    },
+    "tasa": {
+      "type": "number",
+      "description": "Tasa de inter\u00e9s"
+    },
+    "commission_amount": {
+      "type": "number",
+      "description": "Monto de comisi\u00f3n bruta en MXN"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de inicio"
+    },
+    "authorized_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de autorizaci\u00f3n"
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "N\u00f3mina",
+        "Domiciliado"
+      ],
+      "description": "Modalidad del cr\u00e9dito"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Iniciado",
+        "En espera de saldos",
+        "En Proceso",
+        "Enviado",
+        "Autorizado",
+        "Activo",
+        "Cancelado"
+      ],
+      "default": "En Proceso",
+      "description": "Estado del cr\u00e9dito"
+    },
+    "commission_status": {
+      "type": "string",
+      "enum": [
+        "Pendiente",
+        "Pagada"
+      ],
+      "default": "Pendiente",
+      "description": "Estado de la comisi\u00f3n"
+    },
+    "guia": {
+      "type": "boolean",
+      "default": false,
+      "description": "Gu\u00eda completada"
+    },
+    "pantallazo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pantallazo completado"
+    },
+    "cfdi": {
+      "type": "boolean",
+      "default": false,
+      "description": "CFDI completado"
+    },
+    "opportunity_attended": {
+      "type": "boolean",
+      "default": false,
+      "description": "Oportunidad atendida"
+    },
+    "opportunity_attended_by": {
+      "type": "string",
+      "description": "Usuario que atendi\u00f3 la oportunidad"
+    },
+    "opportunity_attended_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de atenci\u00f3n de oportunidad"
+    },
+    "registered_by": {
+      "type": "string",
+      "description": "Usuario que registr\u00f3 el tr\u00e1mite en mesa de control"
+    }
+  },
+  "required": [
+    "client_id",
+    "amount"
+  ]
+}

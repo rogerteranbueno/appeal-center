@@ -1,0 +1,42 @@
+{
+  "name": "Feedback",
+  "type": "object",
+  "properties": {
+    "page_name": {
+      "type": "string",
+      "description": "Nombre de la p\u00e1gina donde se registr\u00f3 el feedback"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Comentario o sugerencia del usuario"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email del usuario que hizo el comentario"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Nombre del usuario"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Pendiente",
+        "En revisi\u00f3n",
+        "Implementado",
+        "Descartado"
+      ],
+      "default": "Pendiente",
+      "description": "Estado del feedback"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Notas del administrador"
+    }
+  },
+  "required": [
+    "page_name",
+    "comment",
+    "user_email"
+  ]
+}

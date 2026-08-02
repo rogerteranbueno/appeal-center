@@ -1,0 +1,52 @@
+{
+  "name": "PageHelp",
+  "type": "object",
+  "properties": {
+    "page_name": {
+      "type": "string",
+      "description": "Nombre de la p\u00e1gina (debe coincidir con el nombre del archivo)"
+    },
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo del panel de ayuda"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n general de para qu\u00e9 sirve la p\u00e1gina"
+    },
+    "how_to_use": {
+      "type": "string",
+      "description": "C\u00f3mo aprovechar la p\u00e1gina"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tip": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Lista de funciones con su descripci\u00f3n y consejo de uso"
+    },
+    "tips": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Consejos r\u00e1pidos para aprovechar la p\u00e1gina"
+    }
+  },
+  "required": [
+    "page_name",
+    "title",
+    "description"
+  ]
+}

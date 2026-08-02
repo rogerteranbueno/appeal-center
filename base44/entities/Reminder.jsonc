@@ -1,0 +1,50 @@
+{
+  "name": "Reminder",
+  "type": "object",
+  "properties": {
+    "client_id": {
+      "type": "string",
+      "description": "ID del cliente"
+    },
+    "credit_id": {
+      "type": "string",
+      "description": "ID del cr\u00e9dito (opcional)"
+    },
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo del recordatorio"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descripci\u00f3n"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de vencimiento"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "Baja",
+        "Media",
+        "Alta"
+      ],
+      "default": "Media",
+      "description": "Prioridad"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Completado"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Usuario asignado (email)"
+    }
+  },
+  "required": [
+    "title",
+    "due_date"
+  ]
+}
